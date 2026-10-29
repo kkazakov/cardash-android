@@ -1,0 +1,33 @@
+name: cardash_launcher
+description: "CarDash — a calm, configurable Android car dashboard launcher."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.5+1
+  shared_preferences: ^2.5.6
+  flutter_secure_storage: ^11.2.0
+  flutter_svg: ^2.3.2
+  intl: ^0.20.3
+  crypto: ^3.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icons/
+
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-wght.ttf

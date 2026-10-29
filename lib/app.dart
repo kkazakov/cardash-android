@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import 'core/theme/app_theme.dart';
+import 'core/theme/theme_controller.dart';
+import 'features/home/home_screen.dart';
+import 'features/home/launcher_controller.dart';
+import 'features/home/system_controller.dart';
+import 'features/lock/lock_controller.dart';
+import 'features/lock/lock_screen.dart';
+
+class CarDashApp extends StatefulWidget {
+  const CarDashApp({super.key});
+
+  @override
+  State<CarDashApp> createState() => _CarDashAppState();
+}
+
+class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
+  late final ThemeData _lightTheme = AppTheme.light();
+  late final ThemeData _darkTheme = AppTheme.dark();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _applyImmersive();
+      context.read<SystemController>().start();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!mounted) return;
+    final system = context.read<SystemController>();
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _applyImmersive();
+        context.read<ThemeController>().refreshNow();
+        system.start();
+        context.read<LauncherController>().refresh();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        system.stop();
+    }
+  }
+
+  Future<void> _applyImmersive() async {
+    await SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final themeController = context.watch<ThemeController>();
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'CarDash',
+      theme: _lightTheme,
+      darkTheme: _darkTheme,
+      themeMode: themeController.themeMode,
+      themeAnimationDuration: const Duration(milliseconds: 260),
+      themeAnimationCurve: Curves.easeOutCubic,
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: media.textScaler.clamp(
+              minScaleFactor: 0.9,
+              maxScaleFactor: 1.15,
+            ),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      home: Consumer<LockController>(
+        builder: (context, lock, _) {
+          return lock.isLocked ? const LockScreen() : const HomeScreen();
+        },
+      ),
+    );
+  }
+}

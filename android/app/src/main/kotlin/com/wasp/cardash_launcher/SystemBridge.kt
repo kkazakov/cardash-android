@@ -1,0 +1,97 @@
+package com.wasp.cardash_launcher
+
+import android.app.Activity
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.BatteryManager
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+
+/** Battery, Wi-Fi and media-volume bridge. */
+class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHandler {
+
+    companion object {
+        const val CHANNEL = "com.wasp.cardash_launcher/system"
+    }
+
+    private var channel: MethodChannel? = null
+
+    fun attach(messenger: BinaryMessenger) {
+        channel = MethodChannel(messenger, CHANNEL).also { it.setMethodCallHandler(this) }
+    }
+
+    fun dispose() {
+        channel?.setMethodCallHandler(null)
+        channel = null
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "getStatus" -> result.success(readStatus())
+            "getVolume" -> result.success(readVolume())
+            "setVolume" -> {
+                val index = call.argument<Int>("index")
+                if (index == null) {
+                    result.error("bad_arguments", "A volume index is required.", null)
+                    return
+                }
+                result.success(setVolume(index))
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun readStatus(): Map<String, Any?> {
+        val batteryIntent = activity.registerReceiver(
+            null,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+        )
+        val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val percentage = if (level >= 0 && scale > 0) (level * 100f / scale).toInt() else 0
+        val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+
+        val wifi = try {
+            val connectivity = activity.getSystemService(ConnectivityManager::class.java)
+            val network = connectivity?.activeNetwork
+            val capabilities = network?.let { connectivity.getNetworkCapabilities(it) }
+            capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        } catch (_: Throwable) {
+            false
+        }
+
+        return mapOf(
+            "batteryLevel" to percentage,
+            "charging" to charging,
+            "wifi" to wifi,
+        )
+    }
+
+    private fun audioManager(): AudioManager =
+        activity.getSystemService(AudioManager::class.java)
+
+    private fun readVolume(): Map<String, Any?> {
+        val audio = audioManager()
+        return mapOf(
+            "index" to audio.getStreamVolume(AudioManager.STREAM_MUSIC),
+            "max" to audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+        )
+    }
+
+    private fun setVolume(index: Int): Boolean {
+        return try {
+            val audio = audioManager()
+            val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, index.coerceIn(0, max), 0)
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+}

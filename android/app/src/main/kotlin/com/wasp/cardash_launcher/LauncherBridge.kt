@@ -1,0 +1,209 @@
+package com.wasp.cardash_launcher
+
+import android.app.Activity
+import android.app.role.RoleManager
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
+import java.util.concurrent.Executors
+
+/**
+ * Exposes the package manager and the launcher role to Flutter.
+ *
+ * Icon and label lookups are done on a worker thread; results are posted back
+ * to the platform thread because MethodChannel.Result is not thread-safe.
+ */
+class LauncherBridge(private val activity: Activity) : MethodChannel.MethodCallHandler {
+
+    companion object {
+        const val CHANNEL = "com.wasp.cardash_launcher/apps"
+        private const val ICON_SIZE_PX = 96
+    }
+
+    private var channel: MethodChannel? = null
+    private val executor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile private var disposed = false
+
+    fun attach(messenger: BinaryMessenger) {
+        channel = MethodChannel(messenger, CHANNEL).also { it.setMethodCallHandler(this) }
+    }
+
+    fun dispose() {
+        disposed = true
+        channel?.setMethodCallHandler(null)
+        channel = null
+        executor.shutdownNow()
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "listApps" -> loadApps(result)
+            "launchApp" -> launchApp(call, result)
+            "isDefaultHome" -> result.success(isDefaultHome())
+            "requestDefaultHome" -> result.success(requestDefaultHome())
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun loadApps(result: MethodChannel.Result) {
+        executor.execute {
+            val apps = try {
+                queryApps()
+            } catch (error: Throwable) {
+                post { result.error("list_failed", error.message ?: "Could not list apps.", null) }
+                return@execute
+            }
+            post { result.success(apps) }
+        }
+    }
+
+    private fun queryApps(): List<Map<String, Any?>> {
+        val pm = activity.packageManager
+        @Suppress("DEPRECATION")
+        val resolved = pm.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
+            0,
+        )
+
+        val seenPackages = HashSet<String>()
+        val apps = ArrayList<Map<String, Any?>>(resolved.size)
+        for (info in resolved) {
+            val packageName = info.activityInfo?.packageName ?: continue
+            val activityName = info.activityInfo?.name ?: continue
+            if (packageName == activity.packageName) continue
+            if (!seenPackages.add(packageName)) continue
+
+            val label = try {
+                info.loadLabel(pm)?.toString()?.trim().orEmpty()
+            } catch (_: Throwable) {
+                ""
+            }.ifBlank { packageName }
+
+            val iconBytes = try {
+                drawableToPng(info.loadIcon(pm))
+            } catch (_: Throwable) {
+                null
+            }
+
+            apps.add(
+                mapOf(
+                    "package" to packageName,
+                    "activity" to activityName,
+                    "label" to label,
+                    "icon" to iconBytes,
+                ),
+            )
+        }
+        apps.sortBy { (it["label"] as? String)?.lowercase() ?: "" }
+        return apps
+    }
+
+    private fun drawableToPng(drawable: Drawable): ByteArray {
+        val bitmap = Bitmap.createBitmap(ICON_SIZE_PX, ICON_SIZE_PX, Bitmap.Config.ARGB_8888)
+        return try {
+            val canvas = Canvas(bitmap)
+            drawable.setBounds(0, 0, ICON_SIZE_PX, ICON_SIZE_PX)
+            drawable.draw(canvas)
+            ByteArrayOutputStream().use { stream ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 92, stream)
+                stream.toByteArray()
+            }
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun launchApp(call: MethodCall, result: MethodChannel.Result) {
+        val packageName = call.argument<String>("package")
+        val activityName = call.argument<String>("activity")
+        if (packageName.isNullOrBlank() || activityName.isNullOrBlank()) {
+            result.error("bad_arguments", "A package and activity are required.", null)
+            return
+        }
+
+        try {
+            val component = ComponentName(packageName, activityName)
+            val intent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_LAUNCHER)
+                this.component = component
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            }
+            activity.startActivity(intent)
+            result.success(true)
+        } catch (_: Throwable) {
+            // Some apps change their launcher activity after an update. Fall back
+            // to the package's current launch intent before reporting a failure.
+            val fallback = try {
+                activity.packageManager.getLaunchIntentForPackage(packageName)
+            } catch (_: Throwable) {
+                null
+            }
+            if (fallback != null) {
+                try {
+                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    activity.startActivity(fallback)
+                    result.success(true)
+                    return
+                } catch (_: Throwable) {
+                    // Fall through to the error below.
+                }
+            }
+            result.error("launch_failed", "Could not open $packageName.", null)
+        }
+    }
+
+    private fun isDefaultHome(): Boolean {
+        return try {
+            val roleManager = activity.getSystemService(RoleManager::class.java)
+            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                roleManager.isRoleHeld(RoleManager.ROLE_HOME)
+            } else {
+                val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                val resolved = activity.packageManager.resolveActivity(
+                    homeIntent,
+                    PackageManager.MATCH_DEFAULT_ONLY,
+                )
+                resolved?.activityInfo?.packageName == activity.packageName
+            }
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun requestDefaultHome(): Boolean {
+        return try {
+            val roleManager = activity.getSystemService(RoleManager::class.java)
+            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                if (roleManager.isRoleHeld(RoleManager.ROLE_HOME)) {
+                    false
+                } else {
+                    activity.startActivityForResult(
+                        roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME),
+                        9,
+                    )
+                    true
+                }
+            } else {
+                activity.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                true
+            }
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun post(block: () -> Unit) {
+        if (!disposed) mainHandler.post(block)
+    }
+}
