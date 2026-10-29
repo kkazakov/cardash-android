@@ -15,6 +15,7 @@ class ShortcutTile extends StatelessWidget {
     required this.assigned,
     required this.onTap,
     this.onLongPress,
+    this.longPressHint,
   });
 
   final String title;
@@ -24,20 +25,24 @@ class ShortcutTile extends StatelessWidget {
   final bool assigned;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
+  final String? longPressHint;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
     final placeholder = !assigned;
-    final iconSize = (size * 0.27).clamp(30.0, 46.0);
+    final iconSize = (size * 0.27).clamp(24.0, 46.0);
+    final badgeSize = (size * 0.18).clamp(20.0, 26.0);
+    final titleSize = size >= 160 ? 16.0 : (size >= 110 ? 14.0 : 12.0);
+    final subtitleSize = size >= 160 ? 12.0 : (size >= 110 ? 11.0 : 10.0);
     final semantics = StringBuffer(title);
     if (subtitle != null && subtitle!.isNotEmpty) {
       semantics.write(', $subtitle');
     }
     semantics.write('. Tap to open.');
     if (onLongPress != null) {
-      semantics.write(' Long press to change.');
+      semantics.write(' Long press to ${longPressHint ?? 'change the app'}.');
     }
 
     return Pressable(
@@ -84,8 +89,8 @@ class ShortcutTile extends StatelessWidget {
                     top: size * 0.09,
                     right: size * 0.09,
                     child: Container(
-                      width: 26,
-                      height: 26,
+                      width: badgeSize,
+                      height: badgeSize,
                       decoration: BoxDecoration(
                         color: colors.accent,
                         shape: BoxShape.circle,
@@ -93,7 +98,7 @@ class ShortcutTile extends StatelessWidget {
                       alignment: Alignment.center,
                       child: AppIcon(
                         'assets/icons/plus.svg',
-                        size: 14,
+                        size: badgeSize * 0.54,
                         color: colors.accentInk,
                       ),
                     ),
@@ -107,27 +112,27 @@ class ShortcutTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontSize: size >= 160 ? 16 : 14,
-            ),
+            style: theme.textTheme.titleMedium?.copyWith(fontSize: titleSize),
           ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            SizedBox(
-              height: 17,
-              child: Text(
-                subtitle!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: placeholder ? colors.accent : colors.inkMuted,
-                  fontWeight: placeholder ? FontWeight.w600 : FontWeight.w400,
-                  fontSize: size >= 160 ? 12 : 11,
-                ),
-              ),
-            ),
-          ],
+          const SizedBox(height: 2),
+          SizedBox(
+            height: 17,
+            child: subtitle == null
+                ? null
+                : Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: placeholder ? colors.accent : colors.inkMuted,
+                      fontWeight: placeholder
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                      fontSize: subtitleSize,
+                    ),
+                  ),
+          ),
         ],
       ),
     );

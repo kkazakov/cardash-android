@@ -71,7 +71,10 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${apps.length} installed ${apps.length == 1 ? 'app' : 'apps'}',
+                            '${apps.length} installed ${apps.length == 1 ? 'app' : 'apps'}'
+                            ' · hold an app to add it to Home',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.inkMuted,
                             ),
@@ -172,8 +175,10 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
       itemBuilder: (context, index) {
         final app = apps[index];
         return Pressable(
-          semanticLabel: '${app.label}. Open app.',
+          semanticLabel:
+              '${app.label}. Tap to open. Long press to add to Home.',
           onTap: () => _launch(app),
+          onLongPress: () => _addToHome(app),
           child: Container(
             decoration: BoxDecoration(
               color: colors.surface,
@@ -202,6 +207,15 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
         );
       },
     );
+  }
+
+  Future<void> _addToHome(AppEntry app) async {
+    final launcher = context.read<LauncherController>();
+    final error = await launcher.addPinnedApp(app);
+    if (!mounted) return;
+    final message = error ?? '${app.label} added to Home';
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _launch(AppEntry app) async {

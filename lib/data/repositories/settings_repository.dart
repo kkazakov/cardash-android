@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/theme_preference.dart';
@@ -15,6 +17,7 @@ class SettingsRepository {
   static const _nightStartKey = 'settings.nightStartMinutes';
   static const _nightEndKey = 'settings.nightEndMinutes';
   static const _slotPrefix = 'slot';
+  static const _pinnedKey = 'home.pinned';
 
   ThemePreference get themePreference {
     return ThemePreference.fromStorage(_prefs.getString(_themeKey));
@@ -34,6 +37,14 @@ class SettingsRepository {
   }) async {
     await _prefs.setInt(_nightStartKey, startMinutes);
     await _prefs.setInt(_nightEndKey, endMinutes);
+  }
+
+  bool slotEnabled(SlotType slot) {
+    return _prefs.getBool('$_slotPrefix.${slot.key}.enabled') ?? true;
+  }
+
+  Future<void> setSlotEnabled(SlotType slot, bool enabled) {
+    return _prefs.setBool('$_slotPrefix.${slot.key}.enabled', enabled);
   }
 
   SlotAssignment? slot(SlotType slot) {
@@ -64,5 +75,33 @@ class SettingsRepository {
     await _prefs.remove('$_slotPrefix.${slot.key}.package');
     await _prefs.remove('$_slotPrefix.${slot.key}.activity');
     await _prefs.remove('$_slotPrefix.${slot.key}.label');
+  }
+
+  /// Apps explicitly pinned to the home screen via All Apps. The three
+  /// predefined slots are stored separately.
+  List<SlotAssignment> get pinnedApps {
+    final raw = _prefs.getString(_pinnedKey);
+    if (raw == null || raw.isEmpty) return const <SlotAssignment>[];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const <SlotAssignment>[];
+      return decoded
+          .whereType<Map>()
+          .map((entry) => SlotAssignment.fromMap(entry))
+          .where(
+            (entry) =>
+                entry.packageName.isNotEmpty && entry.activityName.isNotEmpty,
+          )
+          .toList(growable: false);
+    } catch (_) {
+      return const <SlotAssignment>[];
+    }
+  }
+
+  Future<void> setPinnedApps(List<SlotAssignment> apps) {
+    return _prefs.setString(
+      _pinnedKey,
+      jsonEncode(apps.map((app) => app.toMap()).toList(growable: false)),
+    );
   }
 }

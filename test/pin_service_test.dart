@@ -55,6 +55,47 @@ void main() {
       expect(repository.nightStartMinutes, 20 * 60);
       expect(repository.nightEndMinutes, 6 * 60);
     });
+
+    test('home buttons default to enabled and persist a toggle', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(prefs);
+
+      expect(repository.slotEnabled(SlotType.navigation), isTrue);
+      expect(repository.slotEnabled(SlotType.music), isTrue);
+      expect(repository.slotEnabled(SlotType.radio), isTrue);
+
+      await repository.setSlotEnabled(SlotType.music, false);
+      expect(repository.slotEnabled(SlotType.music), isFalse);
+      expect(repository.slotEnabled(SlotType.navigation), isTrue);
+    });
+
+    test('pinned apps round-trip through the repository', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(prefs);
+      const pinned = [
+        SlotAssignment(
+          packageName: 'com.example.one',
+          activityName: 'com.example.one.Main',
+          label: 'One',
+        ),
+        SlotAssignment(
+          packageName: 'com.example.two',
+          activityName: 'com.example.two.Main',
+          label: 'Two',
+        ),
+      ];
+
+      await repository.setPinnedApps(pinned);
+      final restored = repository.pinnedApps;
+      expect(restored.length, 2);
+      expect(restored.first.label, 'One');
+      expect(restored.last.packageName, 'com.example.two');
+
+      await repository.setPinnedApps(const []);
+      expect(repository.pinnedApps, isEmpty);
+    });
   });
 
   group('pin service', () {

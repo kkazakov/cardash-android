@@ -15,7 +15,11 @@ class LauncherController extends ChangeNotifier {
   final LauncherPlatform _platform;
   final SettingsRepository _settings;
 
+  static const maxHomeButtons = 16;
+
   final Map<SlotType, SlotAssignment> _slots = {};
+  final Map<SlotType, bool> _slotEnabled = {};
+  final List<SlotAssignment> _pinnedApps = [];
   List<AppEntry> _apps = const [];
   bool _appsLoaded = false;
   bool _loadingApps = false;
@@ -35,13 +39,39 @@ class LauncherController extends ChangeNotifier {
 
   SlotAssignment? assignmentFor(SlotType slot) => _slots[slot];
 
+  bool isSlotEnabled(SlotType slot) => _slotEnabled[slot] ?? true;
+
+  /// Settings and All apps are always present; the three fixed slots count only
+  /// while enabled, and each pinned app adds one.
+  int get homeButtonCount =>
+      2 + SlotType.values.where(isSlotEnabled).length + _pinnedApps.length;
+
+  int get enabledSlotCount => SlotType.values.where(isSlotEnabled).length;
+
+  List<SlotAssignment> get pinnedApps => List.unmodifiable(_pinnedApps);
+
+  bool isPinned(SlotAssignment assignment) => _pinnedApps.contains(assignment);
+
   /// Loads persisted choices synchronously, then refreshes platform state in
   /// the background so the first frame is not blocked by package enumeration.
   void initialize() {
     for (final slot in SlotType.values) {
+      _slotEnabled[slot] = _settings.slotEnabled(slot);
       final assignment = _settings.slot(slot);
       if (assignment != null) _slots[slot] = assignment;
     }
+
+    _pinnedApps.addAll(_settings.pinnedApps);
+    final loadedCount = homeButtonCount;
+    var trimmed = false;
+    while (homeButtonCount > maxHomeButtons && _pinnedApps.isNotEmpty) {
+      _pinnedApps.removeLast();
+      trimmed = true;
+    }
+    if (trimmed || loadedCount != homeButtonCount) {
+      unawaited(_settings.setPinnedApps(_pinnedApps));
+    }
+
     _notify();
 
     unawaited(refreshDefaultHome());
@@ -98,6 +128,18 @@ class LauncherController extends ChangeNotifier {
       _slots.remove(slot);
       await _settings.clearSlot(slot);
     }
+
+    final missingPinned = _pinnedApps
+        .where(
+          (assignment) => !installed.contains(
+            '${assignment.packageName}/${assignment.activityName}',
+          ),
+        )
+        .toList(growable: false);
+    if (missingPinned.isNotEmpty) {
+      _pinnedApps.removeWhere(missingPinned.contains);
+      await _settings.setPinnedApps(_pinnedApps);
+    }
   }
 
   Future<void> assign(SlotType slot, AppEntry app) async {
@@ -110,6 +152,47 @@ class LauncherController extends ChangeNotifier {
   Future<void> clearSlot(SlotType slot) async {
     _slots.remove(slot);
     await _settings.clearSlot(slot);
+    _notify();
+  }
+
+  /// Hides or shows a predefined home button. Disabled slots keep their app
+  /// assignment, so re-enabling restores the same shortcut.
+  Future<String?> setSlotEnabled(SlotType slot, bool enabled) async {
+    if (isSlotEnabled(slot) == enabled) return null;
+    if (enabled && homeButtonCount >= maxHomeButtons) {
+      return 'Home screen is full ($maxHomeButtons buttons). '
+          'Remove an app or turn off another button first.';
+    }
+    _slotEnabled[slot] = enabled;
+    await _settings.setSlotEnabled(slot, enabled);
+    _notify();
+    return null;
+  }
+
+  /// Pins an app from All Apps to the home screen. Returns an error message
+  /// when the app is already present or the 16-button limit is reached.
+  Future<String?> addPinnedApp(AppEntry app) async {
+    final assignment = app.toAssignment();
+    final alreadyPinned = _pinnedApps.contains(assignment);
+    final alreadyInVisibleSlot = SlotType.values.any(
+      (slot) => isSlotEnabled(slot) && _slots[slot] == assignment,
+    );
+    if (alreadyPinned || alreadyInVisibleSlot) {
+      return '${app.label} is already on the Home screen.';
+    }
+    if (homeButtonCount >= maxHomeButtons) {
+      return 'Home screen is full ($maxHomeButtons buttons). '
+          'Remove a button first.';
+    }
+    _pinnedApps.add(assignment);
+    await _settings.setPinnedApps(_pinnedApps);
+    _notify();
+    return null;
+  }
+
+  Future<void> removePinnedApp(SlotAssignment assignment) async {
+    if (!_pinnedApps.remove(assignment)) return;
+    await _settings.setPinnedApps(_pinnedApps);
     _notify();
   }
 

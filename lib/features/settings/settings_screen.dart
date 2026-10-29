@@ -146,22 +146,35 @@ class SettingsScreen extends StatelessWidget {
                             ),
                           ],
                           Divider(color: colors.border, height: 30),
+                          Row(
+                            children: [
+                              Text(
+                                'Home buttons',
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              const Spacer(),
+                              Text(
+                                '${launcher.homeButtonCount} / '
+                                '${LauncherController.maxHomeButtons}',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colors.inkMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
                           Text(
-                            'Home shortcuts',
-                            style: theme.textTheme.titleMedium,
+                            'Turn one off to hide it. Settings and All apps are always shown.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.inkMuted,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           for (final slot in SlotType.values)
-                            _ActionRow(
-                              iconAsset: slot.iconAsset,
-                              title: slot.label,
-                              subtitle:
-                                  launcher.assignmentFor(slot)?.label ??
-                                  'Select app',
-                              highlightSubtitle:
-                                  launcher.assignmentFor(slot) == null,
-                              trailing: const _Chevron(),
-                              onTap: () => showAppPicker(context, slot),
+                            _ShortcutToggleRow(
+                              slot: slot,
+                              launcher: launcher,
+                              onPick: () => showAppPicker(context, slot),
                             ),
                           Divider(color: colors.border, height: 30),
                           _HomeRoleRow(launcher: launcher),
@@ -261,7 +274,7 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 28),
                     Center(
                       child: Text(
-                        'CarDash 0.1.0 · Android 10+',
+                        'CarDash 0.2.0 · Android 10+',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.inkFaint,
                         ),
@@ -418,20 +431,16 @@ class _ActionRow extends StatelessWidget {
   const _ActionRow({
     required this.iconAsset,
     required this.title,
-    this.subtitle,
     this.value,
     this.trailing,
     this.onTap,
-    this.highlightSubtitle = false,
   });
 
   final String iconAsset;
   final String title;
-  final String? subtitle;
   final String? value;
   final Widget? trailing;
   final VoidCallback? onTap;
-  final bool highlightSubtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -453,30 +462,7 @@ class _ActionRow extends StatelessWidget {
             child: AppIcon(iconAsset, size: 18, color: colors.inkMuted),
           ),
           const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.bodyLarge),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: highlightSubtitle
-                          ? colors.accent
-                          : colors.inkMuted,
-                      fontWeight: highlightSubtitle
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          Expanded(child: Text(title, style: theme.textTheme.bodyLarge)),
           if (value != null)
             Text(
               value!,
@@ -497,6 +483,122 @@ class _ActionRow extends StatelessWidget {
         onTap: onTap,
         child: content,
       ),
+    );
+  }
+}
+
+class _ShortcutToggleRow extends StatelessWidget {
+  const _ShortcutToggleRow({
+    required this.slot,
+    required this.launcher,
+    required this.onPick,
+  });
+
+  final SlotType slot;
+  final LauncherController launcher;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final theme = Theme.of(context);
+    final enabled = launcher.isSlotEnabled(slot);
+    final assignment = launcher.assignmentFor(slot);
+
+    return Row(
+      children: [
+        Expanded(
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onPick,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Opacity(
+                      opacity: enabled ? 1 : 0.45,
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: colors.surfaceStrong,
+                          borderRadius: BorderRadius.circular(13),
+                          border: Border.all(color: colors.border),
+                        ),
+                        alignment: Alignment.center,
+                        child: AppIcon(
+                          slot.iconAsset,
+                          size: 18,
+                          color: colors.inkMuted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            slot.label,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: enabled ? colors.ink : colors.inkFaint,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            assignment?.label ?? 'Select app',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: !enabled
+                                  ? colors.inkFaint
+                                  : assignment == null
+                                  ? colors.accent
+                                  : colors.inkMuted,
+                              fontWeight: assignment == null && enabled
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Semantics(
+          label: enabled
+              ? 'Hide ${slot.label} on Home'
+              : 'Show ${slot.label} on Home',
+          child: Switch(
+            value: enabled,
+            onChanged: (value) async {
+              final error = await launcher.setSlotEnabled(slot, value);
+              if (error != null && context.mounted) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(error)));
+              }
+            },
+            thumbColor: WidgetStateProperty.resolveWith<Color?>(
+              (states) => states.contains(WidgetState.selected)
+                  ? colors.accentInk
+                  : colors.inkFaint,
+            ),
+            trackColor: WidgetStateProperty.resolveWith<Color?>(
+              (states) => states.contains(WidgetState.selected)
+                  ? colors.accent
+                  : colors.surfaceStrong,
+            ),
+            trackOutlineColor: WidgetStatePropertyAll(colors.border),
+          ),
+        ),
+      ],
     );
   }
 }
