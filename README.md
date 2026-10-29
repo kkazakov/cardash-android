@@ -44,22 +44,22 @@ Also: [16-button home](docs/screenshots/home-16.png) ·
   dashboard and the keys always agree. This is the phone's media stream, not a
   private volume.
 - **Configurable home buttons** — switches in Settings show or hide Navigation,
-  Music and Radio. Settings and All apps are always the last two buttons.
-  User-installed apps show their own icons on Home; system apps and unassigned
-  slots keep the generic category icon.
+  Music and Radio. Settings and All apps are always the last two buttons. The
+  fixed buttons and predefined slots always use the stylized line icons.
 - **Pin any app from All Apps** — long-press an app to add it to Home. The home
   page holds up to **16 buttons including Settings and All apps**, and the grid
   shrinks as it fills.
 - **Edit a pinned app** — long-press it on Home for Rename, Change icon and
-  Remove. Rename changes only the Home label; Change icon offers the app icon
-  first, then up to 24 other installed app icons in the same rounded-square
-  shape; Remove takes effect without confirmation. Re-add the app from All Apps.
+  Remove. Pinned apps show their own icon by default. Rename changes only the
+  Home label; Change icon offers **Default** plus 29 monochrome line icons
+  (white on dark, black on light); Remove takes effect without confirmation.
+  Re-add the app from All Apps.
 - **One-time launcher tip** — the first run shows a short notification that the
   default-launcher setting lives in Settings. It is not shown again.
 - **All apps** — searchable grid of every launchable app, launched full-screen.
 - **Media-aware Music tile** — while media audio is active and the Music shortcut
-  is assigned, the tile shows the selected app's icon with a small animated
-  equalizer. Android exposes media-active state, not the playing package, to a
+  is assigned, the stylized music icon shows a small animated equalizer. Android
+  exposes media-active state, not the playing package, to a
   normal launcher; see the limitation below.
 - **Six accent colors** — Green, Blue, Amber, Rose, Violet or Teal, applied
   across the whole interface.
@@ -240,9 +240,10 @@ Android 15 AVD is left running headlessly after development; use
   requires a newer Android release.
 - **Landscape only** (`sensorLandscape`). The home page is designed for
   1280×800 and remains usable at 1024×600.
-- **16-button cap** includes Settings and All apps. Non-system apps use their
-  own icon on Home; system apps, unassigned slots and fixed buttons keep the
-  generic line icons.
+- **16-button cap** includes Settings and All apps. Only apps pinned from All
+  Apps show an original app icon by default; the predefined slot buttons,
+  Settings and All apps stay stylized. A pinned icon can be replaced with the
+  Default app icon or the 29 stylized choices.
 - **Media equalizer** reacts to system media activity, not a per-app media
   session. Android does not expose the playing package to a normal launcher
   without notification access; adding that permission is deliberately out of
@@ -255,8 +256,8 @@ Android 15 AVD is left running headlessly after development; use
   their own full-screen windows.
 - **Renaming changes the Home label only.** Android does not allow a launcher to
   rename another app's installed label.
-- **Custom icons** follow installed apps; if the chosen source app is removed,
-  the tile falls back to its own icon or the generic one.
+- **Custom icons** are bundled monochrome SVGs, so they follow the light/dark
+  theme. Default restores the pinned app's own icon.
 - **No global play/pause control.** Volume is on the home screen; playback
   buttons live in the media app itself.
 - **No weather, Bluetooth, calls or climate** in this version.
