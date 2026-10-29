@@ -74,8 +74,8 @@ Android (Kotlin)
 | M3 | Kotlin bridges: app list/icons/launch, HOME role, volume, battery/Wi-Fi | Done |
 | M4 | App picker, All Apps, slot persistence, long-press flows, launch errors | Done |
 | M5 | Settings, theme auto window, PIN setup/change/remove, cold-start lock | Done |
-| M6 | Interaction testing, light/dark screenshots, layout polish, API 29 verification | In progress |
-| M7 | Release build, final docs, screenshots, last commits | Pending |
+| M6 | Interaction testing, light/dark screenshots, layout polish, API 29 verification | Done |
+| M7 | Release build, final docs, screenshots, last commits | Done |
 
 ## 5. Verification checklist
 
@@ -86,15 +86,15 @@ Android (Kotlin)
 - [x] HOME role granted; Home opens CarDash.
 - [x] Immersive full-screen; no Android bars.
 - [x] Real app list and icons in All Apps.
-- [ ] App picker assign / long-press change / clear, with dock-independent persistence.
-- [ ] Launch Navigation/Music/Radio full-screen and return Home.
-- [ ] Volume slider, mute, hardware-key synchronization.
-- [ ] Light theme, dark theme and automatic switch.
-- [ ] PIN set → cold start shows lock; wrong PIN/cooldown; remove PIN.
-- [ ] Verify 1024×600 compact layout (`adb shell wm size 1024x600`).
-- [ ] Boot and verify on Android 10 (API 29) AVD.
-- [ ] Release APK on both AVDs.
-- [ ] Screenshots in `docs/screenshots/`; README/AGENTS/plan updated.
+- [x] App picker assign / long-press change / clear, with persistence across restart.
+- [x] Launch Navigation/Music/Radio full-screen and return Home (verified with Maps and YouTube Music).
+- [x] Volume slider, mute and hardware-key synchronization (keys are routed to `STREAM_MUSIC` while the dashboard is foreground).
+- [x] Light theme, dark theme and automatic switch.
+- [x] PIN set/change/remove; cold start shows lock; wrong PIN; no re-lock after returning from an app.
+- [x] Verify 1024×600 compact layout (`adb shell wm size 1024x600`).
+- [x] Boot and verify on Android 10 (API 29) AVD, including PIN and release APK.
+- [x] Release APK on both AVDs (54 MB universal APK).
+- [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan updated.
 
 ## 6. Known risks and mitigations
 
@@ -125,4 +125,7 @@ Android (Kotlin)
 - 2026-10-29: Pivoted from an overlay/head-unit chrome design to a
   launcher-native single home page, no top/bottom bars, full-screen external
   apps. Implemented core UI, Kotlin bridges, settings, PIN and documentation.
-  Verified initial home/All Apps/immersive behavior on the API 35 AVD.
+  Verified initial home, app picker, All Apps, volume, themes and cold-start PIN
+  on the API 35 AVD; then verified the release build and PIN flows on the API 29
+  AVD. Added hardware volume-key routing and PIN verification progress.
+  Screenshots captured at 1280×800 and 1024×600.
