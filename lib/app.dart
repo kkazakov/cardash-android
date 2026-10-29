@@ -49,6 +49,10 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
         system.start();
         context.read<LauncherController>().refresh();
       case AppLifecycleState.inactive:
+        // The system volume panel and permission dialogs can make the activity
+        // inactive without hiding it. Keep polling so the volume ring stays in
+        // sync while that panel is open.
+        break;
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
