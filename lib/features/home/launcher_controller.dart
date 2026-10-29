@@ -52,9 +52,28 @@ class LauncherController extends ChangeNotifier {
 
   bool isPinned(SlotAssignment assignment) => _pinnedApps.contains(assignment);
 
+  bool get homeRoleHintShown => _settings.homeRoleHintShown;
+
+  Future<void> markHomeRoleHintShown() {
+    return _settings.setHomeRoleHintShown(true);
+  }
+
   AppEntry? appForAssignment(SlotAssignment assignment) {
     for (final app in _apps) {
       if (app.matches(assignment)) return app;
+    }
+    return null;
+  }
+
+  AppEntry? appForCustomIcon(SlotAssignment assignment) {
+    if (!assignment.hasCustomIcon) return null;
+    final package = assignment.iconPackageName;
+    final activity = assignment.iconActivityName;
+    if (package == null || activity == null) return null;
+    for (final app in _apps) {
+      if (app.packageName == package && app.activityName == activity) {
+        return app;
+      }
     }
     return null;
   }
@@ -199,6 +218,41 @@ class LauncherController extends ChangeNotifier {
 
   Future<void> removePinnedApp(SlotAssignment assignment) async {
     if (!_pinnedApps.remove(assignment)) return;
+    await _settings.setPinnedApps(_pinnedApps);
+    _notify();
+  }
+
+  Future<void> renamePinnedApp(SlotAssignment assignment, String label) async {
+    final trimmed = label.trim();
+    if (trimmed.isEmpty) return;
+    final index = _pinnedApps.indexOf(assignment);
+    if (index < 0) return;
+    final current = _pinnedApps[index];
+    _pinnedApps[index] = SlotAssignment(
+      packageName: current.packageName,
+      activityName: current.activityName,
+      label: trimmed,
+      iconPackageName: current.iconPackageName,
+      iconActivityName: current.iconActivityName,
+    );
+    await _settings.setPinnedApps(_pinnedApps);
+    _notify();
+  }
+
+  Future<void> setPinnedIcon(
+    SlotAssignment assignment,
+    AppEntry? iconSource,
+  ) async {
+    final index = _pinnedApps.indexOf(assignment);
+    if (index < 0) return;
+    final current = _pinnedApps[index];
+    _pinnedApps[index] = SlotAssignment(
+      packageName: current.packageName,
+      activityName: current.activityName,
+      label: current.label,
+      iconPackageName: iconSource?.packageName,
+      iconActivityName: iconSource?.activityName,
+    );
     await _settings.setPinnedApps(_pinnedApps);
     _notify();
   }

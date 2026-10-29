@@ -147,6 +147,30 @@ void main() {
     expect(controller.homeButtonCount, 16);
   });
 
+  test('pinned labels and custom icons persist', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final apps = _apps(3);
+    final platform = FakeLauncherPlatform(apps);
+    final first = LauncherController(platform, SettingsRepository(prefs));
+    first.initialize();
+    addTearDown(first.dispose);
+
+    expect(await first.addPinnedApp(apps[0]), isNull);
+    final pinned = first.pinnedApps.first;
+    await first.renamePinnedApp(pinned, 'My shortcut');
+    await first.setPinnedIcon(pinned, apps[1]);
+
+    final second = LauncherController(platform, SettingsRepository(prefs));
+    second.initialize();
+    addTearDown(second.dispose);
+
+    expect(second.pinnedApps.length, 1);
+    expect(second.pinnedApps.first.label, 'My shortcut');
+    expect(second.pinnedApps.first.iconPackageName, apps[1].packageName);
+    expect(second.pinnedApps.first.iconActivityName, apps[1].activityName);
+  });
+
   test('pinned apps and slot visibility survive a new controller', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

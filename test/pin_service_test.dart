@@ -56,6 +56,16 @@ void main() {
       expect(repository.nightEndMinutes, 6 * 60);
     });
 
+    test('the first-run launcher hint is shown once', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(prefs);
+
+      expect(repository.homeRoleHintShown, isFalse);
+      await repository.setHomeRoleHintShown(true);
+      expect(repository.homeRoleHintShown, isTrue);
+    });
+
     test('home buttons default to enabled and persist a toggle', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -79,6 +89,8 @@ void main() {
           packageName: 'com.example.one',
           activityName: 'com.example.one.Main',
           label: 'One',
+          iconPackageName: 'com.example.icon',
+          iconActivityName: 'com.example.icon.Main',
         ),
         SlotAssignment(
           packageName: 'com.example.two',
@@ -91,7 +103,10 @@ void main() {
       final restored = repository.pinnedApps;
       expect(restored.length, 2);
       expect(restored.first.label, 'One');
+      expect(restored.first.hasCustomIcon, isTrue);
+      expect(restored.first.iconPackageName, 'com.example.icon');
       expect(restored.last.packageName, 'com.example.two');
+      expect(restored.last.hasCustomIcon, isFalse);
 
       await repository.setPinnedApps(const []);
       expect(repository.pinnedApps, isEmpty);

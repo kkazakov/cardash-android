@@ -22,6 +22,7 @@ class SettingsRepository {
   static const _showBatteryKey = 'settings.showBattery';
   static const _slotPrefix = 'slot';
   static const _pinnedKey = 'home.pinned';
+  static const _homeRoleHintShownKey = 'onboarding.homeRoleHintShown';
 
   ThemePreference get themePreference {
     return ThemePreference.fromStorage(_prefs.getString(_themeKey));
@@ -37,6 +38,10 @@ class SettingsRepository {
 
   bool get showBattery => _prefs.getBool(_showBatteryKey) ?? true;
 
+  bool get homeRoleHintShown {
+    return _prefs.getBool(_homeRoleHintShownKey) ?? false;
+  }
+
   Future<void> setThemePreference(ThemePreference preference) {
     return _prefs.setString(_themeKey, preference.storageValue);
   }
@@ -47,6 +52,10 @@ class SettingsRepository {
 
   Future<void> setShowBattery(bool show) {
     return _prefs.setBool(_showBatteryKey, show);
+  }
+
+  Future<void> setHomeRoleHintShown(bool shown) {
+    return _prefs.setBool(_homeRoleHintShownKey, shown);
   }
 
   Future<void> setNightWindow({

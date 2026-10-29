@@ -6,14 +6,13 @@ import 'package:provider/provider.dart';
 import '../../core/app_clock.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_controller.dart';
-import '../../core/widgets/app_icon.dart';
-import '../../core/widgets/surface_card.dart';
 import '../../data/models/slot_assignment.dart';
 import '../../data/models/slot_type.dart';
 import '../apps/all_apps_screen.dart';
 import '../apps/app_picker_sheet.dart';
 import '../settings/settings_screen.dart';
 import 'launcher_controller.dart';
+import 'pinned_app_actions.dart';
 import 'system_controller.dart';
 import 'widgets/clock_block.dart';
 import 'widgets/shortcut_grid.dart';
@@ -40,7 +39,6 @@ class HomeScreen extends StatelessWidget {
         ? (screen.width * 0.31).clamp(300.0, 400.0)
         : (screen.width * 0.37).clamp(300.0, 440.0);
     final gap = compact ? 26.0 : 40.0;
-    final showHomeBanner = launcher.defaultHomeKnown && !launcher.isDefaultHome;
 
     ShortcutSpec slotSpec(SlotType slot) {
       final assignment = launcher.assignmentFor(slot);
@@ -66,16 +64,19 @@ class HomeScreen extends StatelessWidget {
 
     ShortcutSpec pinnedSpec(SlotAssignment pinned) {
       final app = launcher.appForAssignment(pinned);
-      final useRealIcon = app != null && !app.isSystemApp;
+      final customIcon = launcher.appForCustomIcon(pinned);
+      final iconSource = customIcon ?? app;
+      final useRealIcon =
+          iconSource != null && (customIcon != null || !iconSource.isSystemApp);
       return ShortcutSpec(
         title: pinned.label.isEmpty ? pinned.packageName : pinned.label,
         subtitle: null,
         iconAsset: 'assets/icons/app-window.svg',
-        iconBytes: useRealIcon ? app.icon : null,
+        iconBytes: useRealIcon ? iconSource.icon : null,
         assigned: true,
         onTap: () => _openPinned(context, pinned),
-        onLongPress: () => _removePinned(context, pinned),
-        longPressHint: 'remove from Home',
+        onLongPress: () => showPinnedAppMenu(context, pinned),
+        longPressHint: 'open app options',
       );
     }
 
@@ -113,6 +114,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const _FirstRunLauncherTip(),
             Positioned(
               top: -190,
               right: -120,
@@ -170,13 +172,6 @@ class HomeScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                if (showHomeBanner) ...[
-                                  _HomeRoleBanner(
-                                    launcher: launcher,
-                                    onSetUp: () => _requestHome(context),
-                                  ),
-                                  const SizedBox(height: 14),
-                                ],
                                 VolumeCard(
                                   volume: system.volume,
                                   compact: compact,
@@ -201,7 +196,7 @@ class HomeScreen extends StatelessWidget {
                                   _HomeHint(
                                     text: launcher.pinnedApps.isEmpty
                                         ? 'Hold a shortcut to change the app'
-                                        : 'Hold a slot to change · hold an added app to remove',
+                                        : 'Hold a slot to change · hold an added app for options',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: colors.inkFaint,
                                     ),
@@ -235,14 +230,6 @@ class HomeScreen extends StatelessWidget {
     }
   }
 
-  void _removePinned(BuildContext context, SlotAssignment assignment) {
-    unawaited(context.read<LauncherController>().removePinnedApp(assignment));
-    _showMessage(
-      context,
-      '${assignment.label.isEmpty ? 'App' : assignment.label} removed from Home',
-    );
-  }
-
   Future<void> _openSlot(BuildContext context, SlotType slot) async {
     final launcher = context.read<LauncherController>();
     if (launcher.assignmentFor(slot) == null) {
@@ -265,14 +252,6 @@ class HomeScreen extends StatelessWidget {
         .push(MaterialPageRoute<void>(builder: (_) => const AllAppsScreen()));
   }
 
-  Future<void> _requestHome(BuildContext context) async {
-    final launcher = context.read<LauncherController>();
-    final launched = await launcher.requestDefaultHome();
-    if (!launched && context.mounted) {
-      _showMessage(context, 'Could not open the home app settings.');
-    }
-  }
-
   void _showMessage(BuildContext context, String message) {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
@@ -280,70 +259,38 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _HomeRoleBanner extends StatelessWidget {
-  const _HomeRoleBanner({required this.launcher, required this.onSetUp});
-
-  final LauncherController launcher;
-  final VoidCallback onSetUp;
+class _FirstRunLauncherTip extends StatefulWidget {
+  const _FirstRunLauncherTip();
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final theme = Theme.of(context);
+  State<_FirstRunLauncherTip> createState() => _FirstRunLauncherTipState();
+}
 
-    return SurfaceCard(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      radius: 24,
-      color: colors.accentSoft.withValues(alpha: 0.62),
-      borderColor: colors.accent.withValues(alpha: 0.18),
-      showShadow: false,
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: colors.accent.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            alignment: Alignment.center,
-            child: AppIcon(
-              'assets/icons/smartphone.svg',
-              size: 18,
-              color: colors.accent,
-            ),
+class _FirstRunLauncherTipState extends State<_FirstRunLauncherTip> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final launcher = context.read<LauncherController>();
+      if (launcher.homeRoleHintShown) return;
+      await launcher.markHomeRoleHintShown();
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'You can set CarDash as your default launcher in Settings.',
           ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Make CarDash your home app',
-                  style: theme.textTheme.titleSmall,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Open it with the Home button.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.inkMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: onSetUp,
-            style: TextButton.styleFrom(
-              foregroundColor: colors.accent,
-              textStyle: theme.textTheme.labelLarge,
-            ),
-            child: const Text('Set up'),
-          ),
-        ],
-      ),
-    );
+          duration: Duration(seconds: 5),
+        ),
+      );
+    });
   }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class _HomeHint extends StatefulWidget {
