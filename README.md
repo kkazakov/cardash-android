@@ -3,15 +3,15 @@
 A calm, configurable Android car dashboard launcher, built with Flutter.
 
 CarDash replaces the tablet home screen with one landscape page: a large clock,
-battery and Wi-Fi status, the main media-volume control, and five shortcuts —
-**Navigation**, **Music**, **Radio**, **Settings** and **All apps**. The first
-three are configurable; a long press picks a different installed app. External
-apps open full-screen using the normal Android launcher mechanism. No overlays,
-no root, no kiosk setup.
+battery and Wi-Fi status, the main media-volume control, and up to 16 buttons —
+**Navigation**, **Music**, **Radio**, **Settings**, **All apps**, plus any apps
+you pin from All Apps. The first three can be shown, hidden and assigned to
+installed apps. External apps open full-screen using the normal Android launcher
+mechanism. No overlays, no root, no kiosk setup.
 
 <p align="center">
-  <em>Verified on Android 15 and Android 10 tablet emulators at 1280×800.
-  Landscape only.</em>
+  <em>Verified on Android 15 and Android 10 tablet emulators at 1280×800 and
+  1024×600. Runs on a physical Android 17 HyperOS tablet. Landscape only.</em>
 </p>
 
 ## Screenshots
@@ -20,9 +20,11 @@ no root, no kiosk setup.
 |---|---|
 | ![CarDash light home](docs/screenshots/home-light.png) | ![CarDash dark home](docs/screenshots/home-dark.png) |
 
-Also: [All apps](docs/screenshots/all-apps.png) ·
+Also: [16-button home](docs/screenshots/home-16.png) ·
+[16 buttons at 1024×600](docs/screenshots/home-16-1024.png) ·
+[All apps](docs/screenshots/all-apps.png) ·
 [app picker](docs/screenshots/app-picker.png) ·
-[Settings](docs/screenshots/settings.png) ·
+[Settings · home buttons](docs/screenshots/settings-buttons.png) ·
 [PIN lock](docs/screenshots/pin-lock.png) ·
 [1024×600 layout](docs/screenshots/home-compact-1024.png)
 
@@ -36,9 +38,15 @@ Also: [All apps](docs/screenshots/all-apps.png) ·
   front, the hardware volume keys are routed to the same media stream, so the
   dashboard and the keys always agree. This is the phone's media stream, not a
   private volume.
-- **Configurable shortcuts** for Navigation, Music and Radio. Generic icons on
-  the dashboard; real app icons in the picker and All Apps.
+- **Configurable home buttons** — switches in Settings show or hide Navigation,
+  Music and Radio. Settings and All apps are always present. Dashboard icons
+  stay generic; real app icons appear in the picker and All Apps.
+- **Pin any app from All Apps** — long-press an app to add it to Home. The home
+  page holds up to **16 buttons including Settings and All apps**, and the grid
+  shrinks as it fills. Long-press an added app on Home to remove it completely;
+  add it back with another long press in All Apps.
 - **All apps** — searchable grid of every launchable app, launched full-screen.
+- **Screen stays awake** while CarDash is in the foreground.
 - **Light / Dark / Automatic** theme. Automatic uses a fixed local-time window
   (default 19:00–07:00), editable in Settings.
 - **Optional PIN** — four digits, stored as a salted PBKDF2 hash in
@@ -112,8 +120,12 @@ same thing. Android will not let an app force itself into the home role silently
 | Tap Navigation / Music / Radio | Open the assigned app full-screen |
 | Long-press Navigation / Music / Radio | Pick a different installed app |
 | Tap an unassigned shortcut | Open the app picker |
-| Settings | Theme, home shortcuts, default-home role, PIN |
-| All apps | Search every launchable app; tap to open |
+| Settings → Home buttons switches | Show or hide Navigation, Music, Radio |
+| Long-press an app in All Apps | Add it to Home (up to 16 buttons) |
+| Long-press an added app on Home | Remove it from Home |
+| Settings | Theme, home buttons, default-home role, PIN |
+| All apps | Search every launchable app; tap to open, hold to pin |
+| Screen | Stays awake while CarDash is in front |
 | Volume ring / mute | Toggle media mute |
 | Slider or − / + | Set media volume |
 | Hardware volume keys | Adjust the dashboard's media volume; the ring follows |
@@ -127,7 +139,8 @@ the app resumes.
 **General**
 - Light / Dark / Auto theme.
 - Auto night window (default dark from 19:00, light from 07:00).
-- The three home shortcuts.
+- Home buttons: show/hide Navigation, Music, Radio; live count out of 16.
+- Assign the app for each slot; Settings and All apps are fixed.
 - Home role status and shortcut to the system prompt.
 
 **Security**
@@ -171,10 +184,13 @@ flutter test
 ./tool/check.sh
 ```
 
-Current tests cover PIN hashing/persistence, settings persistence, theme
-resolution and the shortcut tile widget. Native package enumeration, the HOME
-role, volume, app launching and PIN flows were verified on both API 35 and
-API 29 tablet emulators, including the release APK.
+The 17 tests cover PIN hashing/persistence, settings persistence, theme
+resolution, slot visibility, pinned apps, the 16-button cap and the dense
+shortcut grid. Native package enumeration, the HOME role, volume, app launching
+and PIN flows were verified on API 35 and API 29 emulators, including the release
+APK. The home-button, pinning and keep-awake flows were checked at 1280×800 and
+1024×600. Release 0.2.0 is also installed on a physical Android 17 HyperOS
+tablet.
 
 ## Troubleshooting the emulator
 
@@ -197,6 +213,10 @@ Android 15 AVD is left running headlessly after development; use
   requires a newer Android release.
 - **Landscape only** (`sensorLandscape`). The home page is designed for
   1280×800 and remains usable at 1024×600.
+- **16-button cap** includes Settings and All apps. Added apps use the generic
+  dashboard icon and their name; real icons remain in the picker and All Apps.
+- **Screen-on** applies while CarDash is the foreground window. Android can
+  still sleep while another app is in front.
 - **No embedded third-party app UI.** Navigation/Music/Radio are launched in
   their own full-screen windows.
 - **No global play/pause control.** Volume is on the home screen; playback
@@ -222,7 +242,6 @@ large numerals and quiet line icons. It is not a copy of that UI.
 ## Roadmap
 
 - Optional compact now-playing control beside the volume card.
-- Configurable home layout or additional shortcut slots.
 - Release signing configuration.
 - Real-device soak test on an Android 10 car tablet.
 
