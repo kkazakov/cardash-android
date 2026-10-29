@@ -8,6 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'core/display_controller.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/home/home_screen.dart';
+import 'features/home/gps_speed_controller.dart';
 import 'features/home/launcher_controller.dart';
 import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
@@ -32,6 +33,7 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
       _applyImmersive();
       context.read<SystemController>().start();
       unawaited(context.read<ObdController>().start());
+      unawaited(context.read<GpsSpeedController>().start());
       unawaited(context.read<WeatherController>().start());
     });
   }
@@ -53,6 +55,8 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
         system.start();
         unawaited(context.read<DisplayController>().apply());
         unawaited(context.read<ObdController>().start());
+        unawaited(context.read<GpsSpeedController>().start());
+        unawaited(context.read<GpsSpeedController>().start());
         unawaited(context.read<WeatherController>().start());
         context.read<LauncherController>().refresh();
       case AppLifecycleState.inactive:
@@ -65,6 +69,7 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
       case AppLifecycleState.detached:
         system.stop();
         context.read<ObdController>().stop();
+        context.read<GpsSpeedController>().stop();
         context.read<WeatherController>().stop();
     }
   }

@@ -11,12 +11,14 @@ import '../../data/models/slot_type.dart';
 import '../apps/all_apps_screen.dart';
 import '../apps/app_picker_sheet.dart';
 import '../settings/settings_screen.dart';
+import 'gps_speed_controller.dart';
 import 'launcher_controller.dart';
 import 'obd_controller.dart';
 import 'pinned_app_actions.dart';
 import 'system_controller.dart';
 import 'weather_controller.dart';
 import 'widgets/clock_block.dart';
+import 'widgets/gps_speed_card.dart';
 import 'widgets/night_mode_overlay.dart';
 import 'widgets/obd_card.dart';
 import 'widgets/shortcut_grid.dart';
@@ -51,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final system = context.watch<SystemController>();
     final appearance = context.watch<ThemeController>();
     final obd = context.watch<ObdController>();
+    final gps = context.watch<GpsSpeedController>();
     final weather = context.watch<WeatherController>();
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.height < 700 || screen.width < 1100;
@@ -207,6 +210,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                     speedKmh: obd.speedKmh,
                                     throttlePercent: obd.throttlePercent,
                                     economyL100: obd.economyL100,
+                                    compact: compact,
+                                  ),
+                                  SizedBox(height: compact ? 12 : 14),
+                                ] else if (!obd.connected && gps.hasSpeed) ...[
+                                  GpsSpeedCard(
+                                    speedKmh: gps.speedKmh ?? 0,
                                     compact: compact,
                                   ),
                                   SizedBox(height: compact ? 12 : 14),

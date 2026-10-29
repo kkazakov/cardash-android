@@ -38,6 +38,8 @@ compatibility:
   bar, rolling 5 km MAF economy and ambient temperature.
 - Optional location weather fallback when OBD has no ambient value; red below
   3°C; no row when unavailable.
+- GPS speed fallback when no OBD adapter is connected and precise location was
+  already granted; stationary shows 0 km/h, with no permission prompt.
 - Dark surfaces are tinted by the selected accent instead of retaining a green base.
 - PIN is requested **only on a cold start**, never on resume or screen-off.
 - The screen stays awake while CarDash is the foreground window.
@@ -72,6 +74,7 @@ compatibility:
 | OBD values | Speed, throttle (`49`/`11`), MAF economy, ambient (`46`) | The requested dashboard subset; unsupported PIDs stay hidden. |
 | Economy | 5 km MAF rolling window, petrol constants, fuel-cut guard | Matches the design note; show `—` until 0.5 km. |
 | Weather fallback | Open-Meteo + one-shot device location, Settings toggle | No API key/account; hide the row on any failure. |
+| GPS speed fallback | Poll GPS updates only when no OBD is connected and fine location is already granted | No permission prompt; 0 below 2 km/h to suppress stationary drift. |
 | Temperature priority | OBD ambient, else location weather | OBD wins whenever a fresh value exists. |
 | Accent background | Dark canvas/surfaces/borders blend toward the accent | Fixes the green base showing through when Blue is selected. |
 | Screen | `FLAG_KEEP_SCREEN_ON` controlled by the Settings keep-awake switch | Default on; no wake-lock permission, and off restores the system display timeout. |
@@ -94,6 +97,7 @@ Flutter
     LauncherController  -> apps, slots, pinned apps, 16-button cap, default-home state
     SystemController    -> battery/Wi-Fi/volume/media state + media keys
     DisplayController   -> persisted keep-awake window flag
+    GpsSpeedController  -> GPS speed fallback (permission already granted)
     HomeScreen          -> NightModeOverlay on empty-background long press
   AllAppsScreen / AppPickerSheet
   SettingsScreen -> General / Car data / Security
@@ -137,6 +141,7 @@ Android (Kotlin)
 | M13 | Play/pause volume ring, Settings gear in status area, 16-button cap without Settings | Done |
 | M14 | Song-progress ring, scrolling now-playing title, notification-access Settings card | Done |
 | M15 | Keep-awake Settings switch (default on), night mode, 1280×720 layout | Done |
+| M16 | GPS speed fallback when no OBD adapter and location is already allowed | Done |
 
 ## 5. Verification checklist
 
@@ -184,7 +189,8 @@ Android (Kotlin)
   both the ring and scroll position, resume continues.
 - [x] Settings → Media grants notification access and shows Granted.
 - [x] Settings gear is next to Wi-Fi; the grid ends with All apps.
-- [x] Release 0.9.1 installed on the emulator and physical Android 17 tablet.
+- [x] GPS speed shows 0 km/h when stationary with no OBD adapter; no permission prompt.
+- [x] Release 0.10.0 installed on the emulator and physical Android 17 tablet.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
 ## 6. Known risks and mitigations
@@ -273,5 +279,8 @@ Android (Kotlin)
   with a dim clock, and verified the 16-button layout at 1280×720. Verified the
   native window flag toggles off/on, night mode/card long-press isolation, 44 tests
   and 0.9.0 on emulator/tablet.
+- 2026-10-29: Added GPS speed fallback when no OBD adapter is connected and fine
+  location is already allowed. No permission prompt; stationary values below
+  2 km/h render as 0. Verified 47 tests and 0.10.0 on emulator/tablet.
 - 2026-10-29: Centered the now-playing title across the whole media card instead of
   the right-hand control column. Verified 0.9.1 on emulator/tablet.

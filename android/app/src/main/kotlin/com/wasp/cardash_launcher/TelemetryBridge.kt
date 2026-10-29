@@ -39,6 +39,13 @@ class TelemetryBridge(private val activity: Activity) : MethodChannel.MethodCall
     private var obdService: ObdService? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private val locationExecutor = Executors.newSingleThreadExecutor()
+    private var gpsManager: LocationManager? = null
+    private var gpsListener: LocationListener? = null
+    private var gpsLastLocation: Location? = null
+    private var gpsLastFixAt: Long = 0L
+    @Volatile private var gpsHasFix = false
+    @Volatile private var gpsSpeedKmh: Double? = null
+    @Volatile private var gpsUpdatedAt: Long = 0L
     private var pendingPermissionResult: MethodChannel.Result? = null
     private var pendingPermissionKind = 0
     @Volatile private var disposed = false
@@ -51,6 +58,7 @@ class TelemetryBridge(private val activity: Activity) : MethodChannel.MethodCall
         disposed = true
         obdService?.stop()
         obdService = null
+        stopGpsSpeed()
         channel?.setMethodCallHandler(null)
         channel = null
         locationExecutor.shutdownNow()
@@ -70,6 +78,12 @@ class TelemetryBridge(private val activity: Activity) : MethodChannel.MethodCall
                 result.success(true)
             }
             "getObdState" -> result.success(obdService?.snapshot() ?: emptyObdState())
+            "startGpsSpeed" -> result.success(startGpsSpeed())
+            "stopGpsSpeed" -> {
+                stopGpsSpeed()
+                result.success(true)
+            }
+            "getGpsSpeed" -> result.success(gpsSpeedState())
             else -> result.notImplemented()
         }
     }
@@ -118,6 +132,137 @@ class TelemetryBridge(private val activity: Activity) : MethodChannel.MethodCall
         val coarse = activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
         return fine || coarse
+    }
+
+
+    private fun hasFineLocationPermission(): Boolean {
+        return activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+    }
+
+    /**
+     * Starts GPS speed updates without requesting permission. Returns false when
+     * precise location is not already granted or the GPS provider is disabled.
+     */
+    private fun startGpsSpeed(): Boolean {
+        if (!hasFineLocationPermission()) {
+            stopGpsSpeed()
+            return false
+        }
+        val manager = try {
+            activity.getSystemService(LocationManager::class.java)
+        } catch (_: Throwable) {
+            null
+        } ?: run {
+            stopGpsSpeed()
+            return false
+        }
+        val enabled = try {
+            manager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+        } catch (_: Throwable) {
+            false
+        }
+        if (!enabled) {
+            stopGpsSpeed()
+            return false
+        }
+
+        stopGpsSpeed()
+        gpsManager = manager
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                updateGpsSpeed(location)
+            }
+
+            override fun onProviderDisabled(provider: String) {
+                if (provider == LocationManager.GPS_PROVIDER) {
+                    gpsHasFix = false
+                    gpsSpeedKmh = null
+                    gpsUpdatedAt = 0L
+                }
+            }
+
+            override fun onProviderEnabled(provider: String) {}
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+        }
+        gpsListener = listener
+        return try {
+            manager.requestLocationUpdates(
+                LocationManager.GPS_PROVIDER,
+                500L,
+                0f,
+                listener,
+                Looper.getMainLooper(),
+            )
+            val last = try {
+                manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            } catch (_: Throwable) {
+                null
+            }
+            if (last != null && System.currentTimeMillis() - last.time < 5_000L) {
+                updateGpsSpeed(last)
+            }
+            true
+        } catch (_: Throwable) {
+            stopGpsSpeed()
+            false
+        }
+    }
+
+    private fun stopGpsSpeed() {
+        val manager = gpsManager
+        val listener = gpsListener
+        if (manager != null && listener != null) {
+            try {
+                manager.removeUpdates(listener)
+            } catch (_: Throwable) {
+                // Best effort.
+            }
+        }
+        gpsManager = null
+        gpsListener = null
+        gpsLastLocation = null
+        gpsLastFixAt = 0L
+        gpsHasFix = false
+        gpsSpeedKmh = null
+        gpsUpdatedAt = 0L
+    }
+
+    private fun updateGpsSpeed(location: Location) {
+        if (!hasFineLocationPermission()) return
+        val now = System.currentTimeMillis()
+        val previous = gpsLastLocation
+        val previousAt = gpsLastFixAt
+        var speed = when {
+            location.hasSpeed() -> location.speed * 3.6
+            previous != null && previousAt > 0L -> {
+                val seconds = (now - previousAt) / 1000.0
+                if (seconds in 0.2..5.0) {
+                    val meters = previous.distanceTo(location)
+                    if (meters < 2.0) 0.0 else meters / seconds * 3.6
+                } else {
+                    0.0
+                }
+            }
+            else -> 0.0
+        }
+        if (!speed.isFinite() || speed < 2.0) speed = 0.0
+        gpsLastLocation = location
+        gpsLastFixAt = now
+        gpsSpeedKmh = speed
+        gpsUpdatedAt = now
+        gpsHasFix = true
+    }
+
+    private fun gpsSpeedState(): Map<String, Any?> {
+        val permission = hasFineLocationPermission()
+        val valid = permission && gpsHasFix
+        return mapOf(
+            "hasPermission" to permission,
+            "hasFix" to valid,
+            "speedKmh" to if (valid) gpsSpeedKmh else null,
+            "updatedAt" to if (permission) gpsUpdatedAt else 0L,
+        )
     }
 
     private fun ensurePermission(kind: Int, result: MethodChannel.Result) {

@@ -11,6 +11,7 @@ import 'data/services/native_bridge.dart';
 import 'data/services/pin_service.dart';
 import 'data/services/secure_store.dart';
 import 'data/services/telemetry_bridge.dart';
+import 'features/home/gps_speed_controller.dart';
 import 'features/home/launcher_controller.dart';
 import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
@@ -47,6 +48,7 @@ Future<void> main() async {
     ..initialize();
   final systemController = SystemController(platform);
   final obdController = ObdController(telemetry, settings)..initialize();
+  final gpsSpeedController = GpsSpeedController(telemetry);
   final weatherController = WeatherController(telemetry, settings)
     ..initialize();
   final lockController = LockController(PinService(FlutterSecureStore()));
@@ -60,6 +62,7 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: launcherController),
         ChangeNotifierProvider.value(value: systemController),
         ChangeNotifierProvider.value(value: obdController),
+        ChangeNotifierProvider.value(value: gpsSpeedController),
         ChangeNotifierProvider.value(value: weatherController),
         ChangeNotifierProvider.value(value: lockController),
       ],

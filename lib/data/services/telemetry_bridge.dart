@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import '../models/bluetooth_device_info.dart';
+import '../models/gps_speed.dart';
 import '../models/location_reading.dart';
 import '../models/obd_state.dart';
 
@@ -31,6 +32,13 @@ abstract class TelemetryPlatform {
   Future<void> disconnectObd();
 
   Future<ObdState> getObdState();
+
+  /// Starts GPS speed updates only when precise location is already allowed.
+  Future<bool> startGpsSpeed();
+
+  Future<void> stopGpsSpeed();
+
+  Future<GpsSpeed> getGpsSpeed();
 }
 
 class NativeTelemetryBridge implements TelemetryPlatform {
@@ -124,6 +132,40 @@ class NativeTelemetryBridge implements TelemetryPlatform {
       // Nothing useful to do when already disconnected.
     } on MissingPluginException {
       // No-op outside Android.
+    }
+  }
+
+  @override
+  Future<bool> startGpsSpeed() async {
+    try {
+      return await _channel.invokeMethod<bool>('startGpsSpeed') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> stopGpsSpeed() async {
+    try {
+      await _channel.invokeMethod<dynamic>('stopGpsSpeed');
+    } on PlatformException {
+      // Nothing useful to do when already stopped.
+    } on MissingPluginException {
+      // No-op outside Android.
+    }
+  }
+
+  @override
+  Future<GpsSpeed> getGpsSpeed() async {
+    try {
+      final raw = await _channel.invokeMethod<dynamic>('getGpsSpeed');
+      return raw is Map ? GpsSpeed.fromMap(raw) : const GpsSpeed();
+    } on PlatformException {
+      return const GpsSpeed();
+    } on MissingPluginException {
+      return const GpsSpeed();
     }
   }
 
