@@ -39,6 +39,13 @@ void main() {
     expect(controller.isDark, isIn(<bool>[true, false]));
   });
 
+  test('dark surfaces are tinted by the chosen accent', () {
+    final green = AppColors.darkFor(AccentChoice.green);
+    final blue = AppColors.darkFor(AccentChoice.blue);
+    expect(blue.canvas, isNot(green.canvas));
+    expect(blue.canvas.b, greaterThan(blue.canvas.g));
+  });
+
   test('a chosen accent becomes the theme primary', () {
     final theme = AppTheme.light(accent: AccentChoice.blue);
     expect(theme.colorScheme.primary, AccentChoice.blue.lightAccent);

@@ -23,6 +23,8 @@ class SettingsRepository {
   static const _slotPrefix = 'slot';
   static const _pinnedKey = 'home.pinned';
   static const _homeRoleHintShownKey = 'onboarding.homeRoleHintShown';
+  static const _obdAddressKey = 'obd.adapterAddress';
+  static const _weatherTemperatureKey = 'weather.locationTemperature';
 
   ThemePreference get themePreference {
     return ThemePreference.fromStorage(_prefs.getString(_themeKey));
@@ -42,6 +44,15 @@ class SettingsRepository {
     return _prefs.getBool(_homeRoleHintShownKey) ?? false;
   }
 
+  String? get obdAdapterAddress {
+    final value = _prefs.getString(_obdAddressKey)?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  bool get weatherLocationTemperature {
+    return _prefs.getBool(_weatherTemperatureKey) ?? false;
+  }
+
   Future<void> setThemePreference(ThemePreference preference) {
     return _prefs.setString(_themeKey, preference.storageValue);
   }
@@ -56,6 +67,18 @@ class SettingsRepository {
 
   Future<void> setHomeRoleHintShown(bool shown) {
     return _prefs.setBool(_homeRoleHintShownKey, shown);
+  }
+
+  Future<void> setObdAdapterAddress(String? address) async {
+    if (address == null || address.isEmpty) {
+      await _prefs.remove(_obdAddressKey);
+    } else {
+      await _prefs.setString(_obdAddressKey, address);
+    }
+  }
+
+  Future<void> setWeatherLocationTemperature(bool enabled) {
+    return _prefs.setBool(_weatherTemperatureKey, enabled);
   }
 
   Future<void> setNightWindow({

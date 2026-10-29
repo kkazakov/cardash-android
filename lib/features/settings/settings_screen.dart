@@ -13,6 +13,7 @@ import '../apps/app_picker_sheet.dart';
 import '../home/launcher_controller.dart';
 import '../lock/lock_controller.dart';
 import '../lock/pin_setup_screen.dart';
+import 'car_data_section.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -70,7 +71,7 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Theme, shortcuts and access',
+                              'Theme, car data and access',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.inkMuted,
                               ),
@@ -215,6 +216,17 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 30),
                     _SectionTitle(
+                      title: 'Car data',
+                      colors: colors,
+                      theme: theme,
+                    ),
+                    const SizedBox(height: 12),
+                    SurfaceCard(
+                      padding: const EdgeInsets.fromLTRB(26, 22, 26, 20),
+                      child: const CarDataSection(),
+                    ),
+                    const SizedBox(height: 30),
+                    _SectionTitle(
                       title: 'Security',
                       colors: colors,
                       theme: theme,
@@ -306,7 +318,7 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 28),
                     Center(
                       child: Text(
-                        'CarDash 0.5.0 · Android 10+',
+                        'CarDash 0.6.0 · Android 10+',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.inkFaint,
                         ),

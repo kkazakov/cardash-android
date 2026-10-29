@@ -8,9 +8,16 @@ import '../../../core/theme/app_colors.dart';
 /// Large, quiet clock. It sleeps until the next minute instead of ticking
 /// every second.
 class ClockBlock extends StatefulWidget {
-  const ClockBlock({super.key, required this.compact});
+  const ClockBlock({
+    super.key,
+    required this.compact,
+    this.temperatureText,
+    this.temperatureAlert = false,
+  });
 
   final bool compact;
+  final String? temperatureText;
+  final bool temperatureAlert;
 
   @override
   State<ClockBlock> createState() => _ClockBlockState();
@@ -97,6 +104,23 @@ class _ClockBlockState extends State<ClockBlock> {
             ),
           ],
         ),
+        if (widget.temperatureText != null) ...[
+          const SizedBox(height: 7),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: Text(
+              widget.temperatureText!,
+              key: ValueKey(widget.temperatureText),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: widget.temperatureAlert ? colors.danger : colors.ink,
+                fontWeight: FontWeight.w600,
+                fontSize: widget.compact ? 13 : 14,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

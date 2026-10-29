@@ -12,9 +12,12 @@ import '../apps/all_apps_screen.dart';
 import '../apps/app_picker_sheet.dart';
 import '../settings/settings_screen.dart';
 import 'launcher_controller.dart';
+import 'obd_controller.dart';
 import 'pinned_app_actions.dart';
 import 'system_controller.dart';
+import 'weather_controller.dart';
 import 'widgets/clock_block.dart';
+import 'widgets/obd_card.dart';
 import 'widgets/shortcut_grid.dart';
 import 'widgets/status_cluster.dart';
 import 'widgets/volume_card.dart';
@@ -31,6 +34,8 @@ class HomeScreen extends StatelessWidget {
     final launcher = context.watch<LauncherController>();
     final system = context.watch<SystemController>();
     final appearance = context.watch<ThemeController>();
+    final obd = context.watch<ObdController>();
+    final weather = context.watch<WeatherController>();
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.height < 700 || screen.width < 1100;
     final horizontalPadding = compact ? 30.0 : 44.0;
@@ -39,6 +44,18 @@ class HomeScreen extends StatelessWidget {
         ? (screen.width * 0.31).clamp(300.0, 400.0)
         : (screen.width * 0.37).clamp(300.0, 440.0);
     final gap = compact ? 26.0 : 40.0;
+
+    final obdTemperature = obd.ambientCelsius;
+    final useObdTemperature = obdTemperature != null;
+    final temperature = useObdTemperature
+        ? obdTemperature
+        : (weather.hasTemperature ? weather.temperatureCelsius : null);
+    final temperatureText = temperature == null
+        ? null
+        : useObdTemperature
+        ? 'Outside, ${temperature.round()}°C'
+        : '${weather.locationName}, ${temperature.round()}°C';
+    final temperatureAlert = temperature != null && temperature < 3;
 
     ShortcutSpec slotSpec(SlotType slot) {
       final assignment = launcher.assignmentFor(slot);
@@ -144,7 +161,11 @@ class HomeScreen extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ClockBlock(compact: compact),
+                        ClockBlock(
+                          compact: compact,
+                          temperatureText: temperatureText,
+                          temperatureAlert: temperatureAlert,
+                        ),
                         const Spacer(),
                         StatusCluster(
                           status: system.status,
@@ -164,6 +185,15 @@ class HomeScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
+                                if (obd.hasTelemetry) ...[
+                                  ObdCard(
+                                    speedKmh: obd.speedKmh,
+                                    throttlePercent: obd.throttlePercent,
+                                    economyL100: obd.economyL100,
+                                    compact: compact,
+                                  ),
+                                  SizedBox(height: compact ? 12 : 14),
+                                ],
                                 VolumeCard(
                                   volume: system.volume,
                                   compact: compact,

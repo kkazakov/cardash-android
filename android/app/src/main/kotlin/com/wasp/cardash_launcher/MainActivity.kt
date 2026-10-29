@@ -10,6 +10,7 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private var launcherBridge: LauncherBridge? = null
     private var systemBridge: SystemBridge? = null
+    private var telemetryBridge: TelemetryBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,6 +29,18 @@ class MainActivity : FlutterActivity() {
         systemBridge = SystemBridge(this).also {
             it.attach(flutterEngine.dartExecutor.binaryMessenger)
         }
+        telemetryBridge = TelemetryBridge(this).also {
+            it.attach(flutterEngine.dartExecutor.binaryMessenger)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        telemetryBridge?.onRequestPermissionsResult(requestCode, grantResults)
     }
 
     /**
@@ -67,8 +80,10 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         launcherBridge?.dispose()
         systemBridge?.dispose()
+        telemetryBridge?.dispose()
         launcherBridge = null
         systemBridge = null
+        telemetryBridge = null
         super.onDestroy()
     }
 }

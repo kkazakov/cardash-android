@@ -30,6 +30,11 @@ compatibility:
 - The Home-role banner is gone; a one-time first-run tip points to Settings.
 - Long-pressing a pinned app opens Rename, Change icon and Remove. Rename/icon
   changes persist; Remove needs no confirmation.
+- Optional OBD-II over a paired Bluetooth Classic ELM327: digital speed, throttle
+  bar, rolling 5 km MAF economy and ambient temperature.
+- Optional location weather fallback when OBD has no ambient value; red below
+  3°C; no row when unavailable.
+- Dark surfaces are tinted by the selected accent instead of retaining a green base.
 - PIN is requested **only on a cold start**, never on resume or screen-off.
 - The screen stays awake while CarDash is the foreground window.
 - Landscape-only; tablet-first 1280×800; Android 10 minimum.
@@ -53,6 +58,12 @@ compatibility:
 | Home role | Settings row only; one-time first-run tip | Removes permanent dashboard chrome while keeping discovery. |
 | Pinned editing | Long-press menu: Rename / Change icon / Remove | Keeps the home page clean; removal remains immediate. |
 | Custom icon source | Default app icon plus 29 bundled monochrome line icons | Matches the stylized dashboard and follows light/dark theme colors. |
+| OBD transport | Bluetooth Classic SPP, bonded ELM327 only, read-only | No scanning, BLE, USB or Wi-Fi; one native worker serializes requests. |
+| OBD values | Speed, throttle (`49`/`11`), MAF economy, ambient (`46`) | The requested dashboard subset; unsupported PIDs stay hidden. |
+| Economy | 5 km MAF rolling window, petrol constants, fuel-cut guard | Matches the design note; show `—` until 0.5 km. |
+| Weather fallback | Open-Meteo + one-shot device location, Settings toggle | No API key/account; hide the row on any failure. |
+| Temperature priority | OBD ambient, else location weather | OBD wins whenever a fresh value exists. |
+| Accent background | Dark canvas/surfaces/borders blend toward the accent | Fixes the green base showing through when Blue is selected. |
 | Screen | `FLAG_KEEP_SCREEN_ON` while foreground | The dashboard is the car display; no wake-lock permission needed. |
 | Theme | Light / Dark / Automatic with fixed 19:00–07:00 window | No location permission or network; time pickers make the window adjustable. |
 | PIN | Four digits, salted PBKDF2 hash, cold start only | Matches the explicit instruction; no re-lock while running. |
@@ -75,9 +86,11 @@ Flutter
   SettingsScreen -> General / Security
   PinSetupScreen / LockScreen -> LockController -> PinService
 Android (Kotlin)
-  MainActivity -> keep-screen-on, volume keys
+  MainActivity -> keep-screen-on, volume keys, permission forwarding
                -> LauncherBridge (packages, icons, system flag, role)
                -> SystemBridge (battery, Wi-Fi, volume, media activity)
+               -> TelemetryBridge (Bluetooth devices, OBD, location)
+               -> ObdService (Classic SPP ELM327 worker)
 ```
 
 - `SettingsRepository` is the only persistence path for theme, night window,
@@ -88,7 +101,7 @@ Android (Kotlin)
 - Timers for volume/status are stopped when the app leaves the foreground.
 - The PIN check is awaited before `runApp`, so there is no dashboard flash on a
   locked cold start.
-- No INTERNET permission, no weather, no telemetry.
+- Network access is limited to the optional Open-Meteo weather fallback; no telemetry.
 
 ## 4. Milestones
 
@@ -106,6 +119,7 @@ Android (Kotlin)
 | M9 | Accent colors, battery toggle, fading hint, user icons, Media equalizer, install rule | Done |
 | M10 | Remove Home-role banner, one-time first-run tip, pinned Rename/icon/remove menu | Done |
 | M11 | Restore stylized fixed icons; pinned apps show own icons by default; 29-icon selector | Done |
+| M12 | Accent-tinted dark theme, OBD-II adapter/telemetry, location weather fallback, Car data Settings | Done |
 
 ## 5. Verification checklist
 
@@ -141,8 +155,13 @@ Android (Kotlin)
 - [x] Rename updates the Home label; Change icon persists a stylized icon; Remove is immediate.
 - [x] Fixed buttons stay stylized; pinned apps show their own icons by default.
 - [x] Change icon offers Default plus 29 monochrome icons and applies the chosen icon.
-- [x] Release 0.5.0 installed on the emulator and physical Android 17 tablet.
-- [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan updated.
+- [x] Accent-tinted dark background changes from green to blue when Blue is chosen.
+- [x] OBD Settings device dropdown and Bluetooth permission action are present.
+- [x] OBD economy/card tests pass; native ELM327 path compiles.
+- [x] Location permission, reverse geocoding and Open-Meteo fallback verified live (Ukiah, 17°C).
+- [x] Temperature row renders below the date and follows OBD/weather priority.
+- [x] Release 0.6.0 installed on the emulator and physical Android 17 tablet.
+- [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
 ## 6. Known risks and mitigations
 
@@ -168,14 +187,20 @@ Android (Kotlin)
 9. **Pinned customizations**: Rename affects only the Home label. Default
    restores the app icon; a chosen stylized icon is a bundled asset and cannot
    become unavailable.
-10. **Uninstall/reinstall** may drop the HOME role; Settings and the installer
+10. **OBD hardware is untested here.** No ELM327 adapter is available on this
+    machine; the native socket/protocol path compiles and the parser/economy UI is
+    unit-tested, but a real-car soak test is still required.
+11. **Weather depends on location, permission and network.** Any failure hides
+    the row; OBD ambient is always preferred when available.
+12. **Uninstall/reinstall** may drop the HOME role; Settings and the installer
     script can restore it.
 
 ## 7. Out of scope (for now)
 
 - Embedded third-party apps, overlay bars, split screen, kiosk/device-owner.
 - Global play/pause or now-playing metadata.
-- Weather, Bluetooth, calls, climate, reverse camera.
+- Wi-Fi/BLE/USB OBD adapters, DTC contents, RPM/coolant/voltage/MIL, fuel level/range.
+- Calls, climate, reverse camera.
 - An app drawer with folders/pages; a single searchable All Apps page is enough.
 - Play Store packaging/signing, remote git, CI.
 
@@ -205,3 +230,8 @@ Android (Kotlin)
   stylized; only pinned apps show their own icon by default. The Change icon
   grid now offers Default plus 29 bundled monochrome line icons. Verified
   0.5.0 on the emulator and tablet.
+- 2026-10-29: Fixed the dark accent background. Added optional ELM327 OBD-II
+  (speed, throttle, rolling MAF economy, ambient), location/Open-Meteo fallback,
+  Car data Settings with adapter dropdown and weather toggle, and permission
+  flows. Verified 30 tests, live weather on the emulator and 0.6.0 installation;
+  OBD hardware remains a car test.

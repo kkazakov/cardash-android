@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -6,7 +8,9 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/home/home_screen.dart';
 import 'features/home/launcher_controller.dart';
+import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
+import 'features/home/weather_controller.dart';
 import 'features/lock/lock_controller.dart';
 import 'features/lock/lock_screen.dart';
 
@@ -26,6 +30,8 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
       if (!mounted) return;
       _applyImmersive();
       context.read<SystemController>().start();
+      unawaited(context.read<ObdController>().start());
+      unawaited(context.read<WeatherController>().start());
     });
   }
 
@@ -44,6 +50,8 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
         _applyImmersive();
         context.read<ThemeController>().refreshNow();
         system.start();
+        unawaited(context.read<ObdController>().start());
+        unawaited(context.read<WeatherController>().start());
         context.read<LauncherController>().refresh();
       case AppLifecycleState.inactive:
         // The system volume panel and permission dialogs can make the activity
@@ -54,6 +62,8 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
         system.stop();
+        context.read<ObdController>().stop();
+        context.read<WeatherController>().stop();
     }
   }
 

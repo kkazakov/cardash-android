@@ -9,8 +9,11 @@ import 'data/repositories/settings_repository.dart';
 import 'data/services/native_bridge.dart';
 import 'data/services/pin_service.dart';
 import 'data/services/secure_store.dart';
+import 'data/services/telemetry_bridge.dart';
 import 'features/home/launcher_controller.dart';
+import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
+import 'features/home/weather_controller.dart';
 import 'features/lock/lock_controller.dart';
 
 Future<void> main() async {
@@ -34,11 +37,15 @@ Future<void> main() async {
   final preferences = await SharedPreferences.getInstance();
   final settings = SettingsRepository(preferences);
   final platform = NativeBridge();
+  final telemetry = NativeTelemetryBridge();
 
   final themeController = ThemeController(settings);
   final launcherController = LauncherController(platform, settings)
     ..initialize();
   final systemController = SystemController(platform);
+  final obdController = ObdController(telemetry, settings)..initialize();
+  final weatherController = WeatherController(telemetry, settings)
+    ..initialize();
   final lockController = LockController(PinService(FlutterSecureStore()));
   await lockController.initialize();
 
@@ -48,6 +55,8 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: themeController),
         ChangeNotifierProvider.value(value: launcherController),
         ChangeNotifierProvider.value(value: systemController),
+        ChangeNotifierProvider.value(value: obdController),
+        ChangeNotifierProvider.value(value: weatherController),
         ChangeNotifierProvider.value(value: lockController),
       ],
       child: const CarDashApp(),

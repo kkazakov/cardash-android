@@ -66,6 +66,22 @@ void main() {
       expect(repository.homeRoleHintShown, isTrue);
     });
 
+    test('OBD adapter and weather preferences persist', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(prefs);
+
+      expect(repository.obdAdapterAddress, isNull);
+      expect(repository.weatherLocationTemperature, isFalse);
+      await repository.setObdAdapterAddress('00:11:22:33:44:55');
+      await repository.setWeatherLocationTemperature(true);
+      expect(repository.obdAdapterAddress, '00:11:22:33:44:55');
+      expect(repository.weatherLocationTemperature, isTrue);
+
+      await repository.setObdAdapterAddress(null);
+      expect(repository.obdAdapterAddress, isNull);
+    });
+
     test('home buttons default to enabled and persist a toggle', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();

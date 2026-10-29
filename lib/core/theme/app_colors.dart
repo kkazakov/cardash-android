@@ -64,7 +64,30 @@ class AppColors extends ThemeExtension<AppColors> {
   }
 
   static AppColors darkFor(AccentChoice accent) {
+    final tint = accent.darkAccent;
     return dark.copyWith(
+      // Keep the dark surfaces neutral and tint them toward the chosen accent.
+      // Without this the fixed green base shows through even when Blue is picked.
+      canvas: Color.alphaBlend(
+        tint.withValues(alpha: 0.11),
+        const Color(0xFF090B0D),
+      ),
+      canvasDeep: Color.alphaBlend(
+        tint.withValues(alpha: 0.07),
+        const Color(0xFF06080A),
+      ),
+      surface: Color.alphaBlend(
+        tint.withValues(alpha: 0.045),
+        const Color(0xFF14171A),
+      ),
+      surfaceStrong: Color.alphaBlend(
+        tint.withValues(alpha: 0.035),
+        const Color(0xFF1A1E21),
+      ),
+      border: Color.alphaBlend(
+        tint.withValues(alpha: 0.10),
+        const Color(0xFF293033),
+      ),
       accent: accent.darkAccent,
       accentInk: accent.darkInk,
       accentSoft: accent.darkSoft,
