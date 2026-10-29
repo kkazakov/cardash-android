@@ -5,6 +5,7 @@ SDK="${ANDROID_HOME:-/opt/android-sdk}"
 ADB="$SDK/platform-tools/adb"
 EMULATOR="$SDK/emulator/emulator"
 API="${1:-35}"
+GPU_MODE="${CARDASH_GPU:-host}"
 
 if [[ "$API" == "stop" ]]; then
   if "$ADB" devices | grep -q "emulator-"; then
@@ -27,7 +28,7 @@ if ! "$ADB" devices | grep -q "emulator-"; then
     -avd "$AVD"
     -no-audio
     -no-boot-anim
-    -gpu swiftshader_indirect
+    -gpu "$GPU_MODE"
     -no-snapshot
     -no-metrics
     -camera-back none

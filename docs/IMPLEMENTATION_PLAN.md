@@ -108,7 +108,8 @@ Android (Kotlin)
 4. **Emulator stability**: software-rendered headless emulator can be killed by
    the host; scripts use managed background boot and `swiftshader_indirect`.
 5. **Flutter 3.47 / AGP 9.1 / JDK 21**: works on this machine; Java 27 is not the
-   validated toolchain.
+   validated toolchain. The emulator uses the host GPU; SwiftShader segfaulted
+   on the API 35 image, so the helper script defaults to `-gpu host`.
 6. **Uninstall/reinstall** may drop the HOME role; Settings and the installer
    script can restore it.
 
