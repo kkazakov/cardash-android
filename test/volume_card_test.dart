@@ -1,10 +1,62 @@
 import 'package:cardash_launcher/core/theme/app_theme.dart';
+import 'package:cardash_launcher/data/models/media_playback.dart';
 import 'package:cardash_launcher/data/models/system_status.dart';
 import 'package:cardash_launcher/features/home/widgets/volume_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('the card shows the now-playing title', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: VolumeCard(
+            volume: VolumeInfo(index: 8, max: 15),
+            onSetVolume: _ignoreVolume,
+            onToggleMute: _ignore,
+            isMusicPlaying: true,
+            onPlayPause: _ignore,
+            media: MediaPlayback(
+              hasAccess: true,
+              hasSession: true,
+              playing: true,
+              title: 'Night Drive',
+              artist: 'The Dashboard',
+              durationMs: 240000,
+              positionMs: 60000,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Night Drive — The Dashboard'), findsOneWidget);
+    expect(find.text('Nothing playing'), findsNothing);
+  });
+
+  testWidgets('the card shows Nothing playing without a session', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: const Scaffold(
+          body: VolumeCard(
+            volume: VolumeInfo(index: 8, max: 15),
+            onSetVolume: _ignoreVolume,
+            onToggleMute: _ignore,
+            isMusicPlaying: false,
+            onPlayPause: _ignore,
+            media: MediaPlayback(),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Nothing playing'), findsOneWidget);
+  });
+
   testWidgets('the ring switches between play and pause', (tester) async {
     var playing = false;
     var taps = 0;
@@ -20,6 +72,7 @@ void main() {
                 onSetVolume: (_) {},
                 onToggleMute: () {},
                 isMusicPlaying: playing,
+                media: const MediaPlayback(),
                 onPlayPause: () {
                   taps++;
                   setState(() => playing = !playing);
@@ -41,3 +94,6 @@ void main() {
     expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
   });
 }
+
+void _ignore() {}
+void _ignoreVolume(int _) {}

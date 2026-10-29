@@ -11,6 +11,7 @@ class MainActivity : FlutterActivity() {
     private var launcherBridge: LauncherBridge? = null
     private var systemBridge: SystemBridge? = null
     private var telemetryBridge: TelemetryBridge? = null
+    private var mediaBridge: MediaBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +31,9 @@ class MainActivity : FlutterActivity() {
             it.attach(flutterEngine.dartExecutor.binaryMessenger)
         }
         telemetryBridge = TelemetryBridge(this).also {
+            it.attach(flutterEngine.dartExecutor.binaryMessenger)
+        }
+        mediaBridge = MediaBridge(this).also {
             it.attach(flutterEngine.dartExecutor.binaryMessenger)
         }
     }
@@ -81,9 +85,11 @@ class MainActivity : FlutterActivity() {
         launcherBridge?.dispose()
         systemBridge?.dispose()
         telemetryBridge?.dispose()
+        mediaBridge?.dispose()
         launcherBridge = null
         systemBridge = null
         telemetryBridge = null
+        mediaBridge = null
         super.onDestroy()
     }
 }

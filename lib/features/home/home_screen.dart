@@ -196,6 +196,7 @@ class HomeScreen extends StatelessWidget {
                                   isMusicPlaying: system.isMusicPlaying,
                                   onPlayPause: () =>
                                       unawaited(_toggleMusic(context)),
+                                  media: system.media,
                                 ),
                               ],
                             ),

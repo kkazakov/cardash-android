@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import '../models/app_entry.dart';
+import '../models/media_playback.dart';
 import '../models/system_status.dart';
 
 class LauncherPlatformException implements Exception {
@@ -36,6 +37,10 @@ abstract class LauncherPlatform {
 
   /// Sends a standard media key to the current media session.
   Future<bool> sendMediaKey(String action);
+
+  Future<MediaPlayback> getMediaState();
+
+  Future<bool> openNotificationAccessSettings();
 }
 
 class NativeBridge implements LauncherPlatform {
@@ -43,6 +48,7 @@ class NativeBridge implements LauncherPlatform {
   static const _systemChannel = MethodChannel(
     'com.wasp.cardash_launcher/system',
   );
+  static const _mediaChannel = MethodChannel('com.wasp.cardash_launcher/media');
 
   @override
   Future<List<AppEntry>> listApps() async {
@@ -138,6 +144,32 @@ class NativeBridge implements LauncherPlatform {
   Future<bool> isMusicPlaying() async {
     try {
       return await _systemChannel.invokeMethod<bool>('isMusicPlaying') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<MediaPlayback> getMediaState() async {
+    try {
+      final raw = await _mediaChannel.invokeMethod<dynamic>('getMediaState');
+      return raw is Map ? MediaPlayback.fromMap(raw) : const MediaPlayback();
+    } on PlatformException {
+      return const MediaPlayback();
+    } on MissingPluginException {
+      return const MediaPlayback();
+    }
+  }
+
+  @override
+  Future<bool> openNotificationAccessSettings() async {
+    try {
+      return await _mediaChannel.invokeMethod<bool>(
+            'openNotificationAccessSettings',
+          ) ??
+          false;
     } on PlatformException {
       return false;
     } on MissingPluginException {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../data/models/media_playback.dart';
 import '../../data/models/system_status.dart';
 import '../../data/services/native_bridge.dart';
 
@@ -24,6 +25,7 @@ class SystemController extends ChangeNotifier {
   bool _statusBusy = false;
   bool _musicBusy = false;
   bool _musicPlaying = false;
+  MediaPlayback _media = const MediaPlayback();
   bool _disposed = false;
   int _lastNonZeroVolume = 0;
 
@@ -32,6 +34,10 @@ class SystemController extends ChangeNotifier {
   int get volumePercent => _volume.percent;
   bool get isMuted => _volume.index <= 0;
   bool get isMusicPlaying => _musicPlaying;
+
+  MediaPlayback get media => _media;
+
+  bool get hasMediaAccess => _media.hasAccess;
 
   Future<void> start() async {
     if (_active) return;
@@ -78,11 +84,15 @@ class SystemController extends ChangeNotifier {
     if (_musicBusy || !_active) return;
     _musicBusy = true;
     try {
-      final playing = await _platform.isMusicPlaying();
-      if (playing != _musicPlaying) {
-        _musicPlaying = playing;
-        _notify();
-      }
+      final media = await _platform.getMediaState();
+      final fallback = await _platform.isMusicPlaying();
+      final playing = media.hasAccess && media.hasSession
+          ? media.playing
+          : fallback;
+      final changed = media != _media || playing != _musicPlaying;
+      _media = media;
+      _musicPlaying = playing;
+      if (changed) _notify();
     } finally {
       _musicBusy = false;
     }
@@ -115,6 +125,10 @@ class SystemController extends ChangeNotifier {
 
   Future<void> adjustVolume(int delta) => setVolume(_volume.index + delta);
 
+  Future<bool> openMediaAccessSettings() {
+    return _platform.openNotificationAccessSettings();
+  }
+
   /// Sends a pause key immediately. The next poll reconciles the real state.
   Future<void> pauseMusic() async {
     try {
@@ -135,11 +149,15 @@ class SystemController extends ChangeNotifier {
       final sent = await _platform.sendMediaKey('play');
       if (!sent) return false;
       await Future<void>.delayed(const Duration(milliseconds: 450));
-      final playing = await _platform.isMusicPlaying();
-      if (playing != _musicPlaying) {
-        _musicPlaying = playing;
-        _notify();
-      }
+      final media = await _platform.getMediaState();
+      final fallback = await _platform.isMusicPlaying();
+      final playing = media.hasAccess && media.hasSession
+          ? media.playing
+          : fallback;
+      final changed = media != _media || playing != _musicPlaying;
+      _media = media;
+      _musicPlaying = playing;
+      if (changed) _notify();
       return playing;
     } catch (_) {
       return false;

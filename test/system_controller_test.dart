@@ -1,4 +1,5 @@
 import 'package:cardash_launcher/data/models/app_entry.dart';
+import 'package:cardash_launcher/data/models/media_playback.dart';
 import 'package:cardash_launcher/data/models/system_status.dart';
 import 'package:cardash_launcher/data/services/native_bridge.dart';
 import 'package:cardash_launcher/features/home/system_controller.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _MediaPlatform implements LauncherPlatform {
   bool playing = false;
+  MediaPlayback media = const MediaPlayback();
   final List<String> keys = [];
 
   @override
@@ -42,6 +44,12 @@ class _MediaPlatform implements LauncherPlatform {
     if (action == 'pause') playing = false;
     return true;
   }
+
+  @override
+  Future<MediaPlayback> getMediaState() async => media;
+
+  @override
+  Future<bool> openNotificationAccessSettings() async => true;
 }
 
 void main() {
@@ -55,6 +63,28 @@ void main() {
     await controller.pauseMusic();
     expect(platform.keys, contains('pause'));
     expect(controller.isMusicPlaying, isFalse);
+    controller.stop();
+  });
+
+  test('media state supplies the title, progress and playing flag', () async {
+    final platform = _MediaPlatform()
+      ..media = const MediaPlayback(
+        hasAccess: true,
+        hasSession: true,
+        playing: true,
+        title: 'Night Drive',
+        artist: 'The Dashboard',
+        durationMs: 240000,
+        positionMs: 60000,
+      );
+    final controller = SystemController(platform);
+    await controller.start();
+    addTearDown(controller.dispose);
+
+    expect(controller.hasMediaAccess, isTrue);
+    expect(controller.media.displayTitle, 'Night Drive — The Dashboard');
+    expect(controller.media.progress, 0.25);
+    expect(controller.isMusicPlaying, isTrue);
     controller.stop();
   });
 

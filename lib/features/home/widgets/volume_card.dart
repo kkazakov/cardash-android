@@ -6,7 +6,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/surface_card.dart';
+import '../../../data/models/media_playback.dart';
 import '../../../data/models/system_status.dart';
+import 'marquee_text.dart';
 
 /// The primary media control: a play/pause ring, a slider and step/mute
 /// actions. The ring remains a volume gauge; its centre is the playback button.
@@ -18,6 +20,7 @@ class VolumeCard extends StatefulWidget {
     required this.onToggleMute,
     required this.isMusicPlaying,
     required this.onPlayPause,
+    required this.media,
     this.compact = false,
   });
 
@@ -26,6 +29,7 @@ class VolumeCard extends StatefulWidget {
   final VoidCallback onToggleMute;
   final bool isMusicPlaying;
   final VoidCallback onPlayPause;
+  final MediaPlayback media;
   final bool compact;
 
   @override
@@ -39,6 +43,11 @@ class _VolumeCardState extends State<VolumeCard> {
   int get _value => widget.volume.index.clamp(0, _max);
   bool get _muted => _value == 0;
   int get _percent => ((_value / _max) * 100).round();
+
+  String get _nowPlayingLabel {
+    return widget.media.displayTitle ??
+        (widget.isMusicPlaying ? 'Playing' : 'Nothing playing');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +69,7 @@ class _VolumeCardState extends State<VolumeCard> {
             semanticLabel: widget.isMusicPlaying ? 'Pause music' : 'Play music',
             pressedScale: 0.94,
             child: _VolumeRing(
-              fraction: displayValue / _max,
+              progress: widget.media.progress,
               isPlaying: widget.isMusicPlaying,
               size: compact ? 78 : 92,
             ),
@@ -173,6 +182,34 @@ class _VolumeCardState extends State<VolumeCard> {
                     ),
                   ],
                 ),
+                SizedBox(height: compact ? 8 : 10),
+                SizedBox(
+                  height: compact ? 18 : 20,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.music_note_rounded,
+                        size: compact ? 14 : 15,
+                        color: colors.inkMuted,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: MarqueeText(
+                          text: _nowPlayingLabel,
+                          animate:
+                              widget.isMusicPlaying &&
+                              widget.media.displayTitle != null,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: widget.media.displayTitle == null
+                                ? colors.inkMuted
+                                : colors.ink,
+                            fontSize: compact ? 11 : 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -218,12 +255,12 @@ class _StepButton extends StatelessWidget {
 
 class _VolumeRing extends StatelessWidget {
   const _VolumeRing({
-    required this.fraction,
+    required this.progress,
     required this.isPlaying,
     required this.size,
   });
 
-  final double fraction;
+  final double progress;
   final bool isPlaying;
   final double size;
 
@@ -231,8 +268,8 @@ class _VolumeRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return TweenAnimationBuilder<double>(
-      tween: Tween(end: fraction.clamp(0.0, 1.0)),
-      duration: const Duration(milliseconds: 220),
+      tween: Tween(end: progress.clamp(0.0, 1.0)),
+      duration: Duration(milliseconds: isPlaying ? 850 : 250),
       curve: Curves.easeOutCubic,
       builder: (context, value, _) {
         return SizedBox(

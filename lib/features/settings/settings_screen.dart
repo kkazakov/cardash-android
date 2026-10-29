@@ -11,6 +11,7 @@ import '../../core/widgets/surface_card.dart';
 import '../../data/models/slot_type.dart';
 import '../apps/app_picker_sheet.dart';
 import '../home/launcher_controller.dart';
+import '../home/system_controller.dart';
 import '../lock/lock_controller.dart';
 import '../lock/pin_setup_screen.dart';
 import 'car_data_section.dart';
@@ -24,6 +25,7 @@ class SettingsScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final themeController = context.watch<ThemeController>();
     final launcher = context.watch<LauncherController>();
+    final system = context.watch<SystemController>();
     final lock = context.watch<LockController>();
 
     return Scaffold(
@@ -71,7 +73,7 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Theme, car data and access',
+                              'Theme, media, car data and access',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.inkMuted,
                               ),
@@ -215,6 +217,13 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 30),
+                    _SectionTitle(title: 'Media', colors: colors, theme: theme),
+                    const SizedBox(height: 12),
+                    SurfaceCard(
+                      padding: const EdgeInsets.fromLTRB(26, 20, 26, 20),
+                      child: _NowPlayingAccessRow(system: system),
+                    ),
+                    const SizedBox(height: 30),
                     _SectionTitle(
                       title: 'Car data',
                       colors: colors,
@@ -318,7 +327,7 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 28),
                     Center(
                       child: Text(
-                        'CarDash 0.7.0 · Android 10+',
+                        'CarDash 0.8.0 · Android 10+',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.inkFaint,
                         ),
@@ -616,6 +625,90 @@ class _BatteryToggleRow extends StatelessWidget {
               : 'Show battery and charging status',
           onChanged: onChanged,
         ),
+      ],
+    );
+  }
+}
+
+class _NowPlayingAccessRow extends StatelessWidget {
+  const _NowPlayingAccessRow({required this.system});
+
+  final SystemController system;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final theme = Theme.of(context);
+    final granted = system.hasMediaAccess;
+
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: colors.accentSoft,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          alignment: Alignment.center,
+          child: AppIcon(
+            'assets/icons/music.svg',
+            size: 20,
+            color: colors.accent,
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Now playing', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 2),
+              Text(
+                granted
+                    ? 'Notification access is on. Song title and progress are read-only.'
+                    : 'Allow notification access to show the song title and progress. No notification content is read.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        if (granted)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.check_circle_rounded, size: 17, color: colors.accent),
+              const SizedBox(width: 6),
+              Text(
+                'Granted',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.accent,
+                ),
+              ),
+            ],
+          )
+        else
+          TextButton(
+            onPressed: () async {
+              final opened = await system.openMediaAccessSettings();
+              if (!opened && context.mounted) {
+                final messenger = ScaffoldMessenger.of(context);
+                messenger.hideCurrentSnackBar();
+                messenger.showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Could not open notification access settings.',
+                    ),
+                  ),
+                );
+              }
+            },
+            style: TextButton.styleFrom(foregroundColor: colors.accent),
+            child: const Text('Allow'),
+          ),
       ],
     );
   }

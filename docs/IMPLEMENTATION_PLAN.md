@@ -10,7 +10,8 @@ compatibility:
 
 - One home page. No top bar, no bottom dock, no pages.
 - Clock/date, battery/charging and Wi-Fi on the page.
-- A prominent media-volume card: play/pause ring, slider, −/+, mute.
+- A prominent now-playing card: song-progress ring around play/pause, scrolling
+  title/artist, volume slider, −/+, mute.
 - Up to **16 home buttons**: Navigation, Music, Radio, All apps, plus apps
   pinned from All Apps. Settings lives next to Wi-Fi in the top-right status
   area, outside the grid.
@@ -27,6 +28,8 @@ compatibility:
   four-digit PIN.
 - The stylized Music tile shows an animated equalizer while media audio is
   active.
+- Settings → Media grants notification access for the active MediaSession title,
+  duration and position. CarDash does not read notification content.
 - The long-press hint fades away two minutes after app start.
 - The Home-role banner is gone; a one-time first-run tip points to Settings.
 - Long-pressing a pinned app opens Rename, Change icon and Remove. Rename/icon
@@ -57,6 +60,8 @@ compatibility:
 | Accent | Six curated choices, persisted in Settings | Changes the whole theme without a color picker or arbitrary contrast failures. |
 | Battery visibility | One switch hides level and charging bolt | One control for both indicators, as requested. |
 | Media feedback | Stylized Music tile + animated bars while media is active | Compact visual feedback without adding a media control surface. |
+| Now-playing metadata | MediaSessionManager via a notification-listener component | The only public path to title, duration and position; read-only and scoped to media sessions. |
+| Song progress | Ring fraction from position/duration; scrolling title | Replaces the volume ring as requested; paused state holds position and scroll offset. |
 | Hint lifetime | Two minutes from process start, then fade out | Avoids permanent onboarding chrome; survives widget rebuilds via `AppClock`. |
 | Home role | Settings row only; one-time first-run tip | Removes permanent dashboard chrome while keeping discovery. |
 | Pinned editing | Long-press menu: Rename / Change icon / Remove | Keeps the home page clean; removal remains immediate. |
@@ -84,14 +89,15 @@ Flutter
   HomeScreen
     ClockBlock / StatusCluster / VolumeCard / ShortcutGrid
     LauncherController  -> apps, slots, pinned apps, 16-button cap, default-home state
-    SystemController    -> battery/Wi-Fi/volume/media polling + media keys
+    SystemController    -> battery/Wi-Fi/volume/media state + media keys
   AllAppsScreen / AppPickerSheet
   SettingsScreen -> General / Car data / Security
   PinSetupScreen / LockScreen -> LockController -> PinService
 Android (Kotlin)
   MainActivity -> keep-screen-on, volume keys, permission forwarding
                -> LauncherBridge (packages, icons, system flag, role)
-               -> SystemBridge (battery, Wi-Fi, volume, media activity)
+               -> SystemBridge (battery, Wi-Fi, volume, media activity, keys)
+               -> MediaBridge (MediaSession title/progress) + NotificationListener
                -> TelemetryBridge (Bluetooth devices, OBD, location)
                -> ObdService (Classic SPP ELM327 worker)
 ```
@@ -124,6 +130,7 @@ Android (Kotlin)
 | M11 | Restore stylized fixed icons; pinned apps show own icons by default; 29-icon selector | Done |
 | M12 | Accent-tinted dark theme, OBD-II adapter/telemetry, location weather fallback, Car data Settings | Done |
 | M13 | Play/pause volume ring, Settings gear in status area, 16-button cap without Settings | Done |
+| M14 | Song-progress ring, scrolling now-playing title, notification-access Settings card | Done |
 
 ## 5. Verification checklist
 
@@ -164,9 +171,13 @@ Android (Kotlin)
 - [x] OBD economy/card tests pass; native ELM327 path compiles.
 - [x] Location permission, reverse geocoding and Open-Meteo fallback verified live (Ukiah, 17°C).
 - [x] Temperature row renders below the date and follows OBD/weather priority.
-- [x] Circled volume ring shows Play/Pause; 33 tests include media keys and the ring.
+- [x] Circled ring shows song progress; 41 tests include media keys, metadata,
+  progress, the marquee and the ring.
+- [x] Scrolling title/artist verified with a live Chrome MediaSession; pause holds
+  both the ring and scroll position, resume continues.
+- [x] Settings → Media grants notification access and shows Granted.
 - [x] Settings gear is next to Wi-Fi; the grid ends with All apps.
-- [x] Release 0.7.0 installed on the emulator and physical Android 17 tablet.
+- [x] Release 0.8.0 installed on the emulator and physical Android 17 tablet.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
 ## 6. Known risks and mitigations
@@ -188,8 +199,9 @@ Android (Kotlin)
    limit explicit.
 7. **Screen-on battery use**: the flag applies only while the dashboard is
    foreground; it is not a background wake lock.
-8. **Media attribution**: the equalizer follows `AudioManager.isMusicActive`,
-   not a specific package. Exact attribution would require notification access.
+8. **Media metadata**: the equalizer follows `AudioManager.isMusicActive`;
+   title/progress query the active MediaSession through the notification-listener
+   component. Notification access is user-granted and scoped to media metadata.
 9. **Pinned customizations**: Rename affects only the Home label. Default
    restores the app icon; a chosen stylized icon is a bundled asset and cannot
    become unavailable.
@@ -245,3 +257,8 @@ Android (Kotlin)
   opens the assigned Music app when nothing responds). Settings moved next to
   Wi-Fi in the status area and no longer consumes a grid slot. Verified 33 tests
   and 0.7.0 on the emulator and physical tablet.
+- 2026-10-29: Replaced the volume ring with song progress and added the scrolling
+  now-playing title/artist. Added a MediaSession bridge and a Settings → Media
+  notification-access grant; no notification content is read. Verified metadata,
+  progress, scrolling/pause/resume with a live Chrome media session, 41 tests and
+  0.8.0 on emulator/tablet.
