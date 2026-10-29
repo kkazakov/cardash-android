@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'accent_choice.dart';
 import 'app_colors.dart';
 
 /// Material 3 theme built from the CarDash token set.
 class AppTheme {
   const AppTheme._();
 
-  static ThemeData light() => _build(AppColors.light, Brightness.light);
+  static ThemeData light({AccentChoice accent = AccentChoice.green}) =>
+      _build(AppColors.lightFor(accent), Brightness.light);
 
-  static ThemeData dark() => _build(AppColors.dark, Brightness.dark);
+  static ThemeData dark({AccentChoice accent = AccentChoice.green}) =>
+      _build(AppColors.darkFor(accent), Brightness.dark);
 
   static ThemeData _build(AppColors colors, Brightness brightness) {
     final scheme =

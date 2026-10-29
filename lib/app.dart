@@ -18,9 +18,6 @@ class CarDashApp extends StatefulWidget {
 }
 
 class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
-  late final ThemeData _lightTheme = AppTheme.light();
-  late final ThemeData _darkTheme = AppTheme.dark();
-
   @override
   void initState() {
     super.initState();
@@ -71,12 +68,14 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final themeController = context.watch<ThemeController>();
+    final lightTheme = AppTheme.light(accent: themeController.accent);
+    final darkTheme = AppTheme.dark(accent: themeController.accent);
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'CarDash',
-      theme: _lightTheme,
-      darkTheme: _darkTheme,
+      theme: lightTheme,
+      darkTheme: darkTheme,
       themeMode: themeController.themeMode,
       themeAnimationDuration: const Duration(milliseconds: 260),
       themeAnimationCurve: Curves.easeOutCubic,

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../data/models/system_status.dart';
 import '../../data/services/native_bridge.dart';
 
-/// Polls the system for battery, Wi-Fi and media volume.
+/// Polls the system for battery, Wi-Fi, media volume and media activity.
 ///
 /// Polling keeps the app free of long-lived broadcast receivers and works
 /// identically on Android 10 and 15. Timers are stopped while the launcher is
@@ -22,6 +22,8 @@ class SystemController extends ChangeNotifier {
   bool _active = false;
   bool _volumeBusy = false;
   bool _statusBusy = false;
+  bool _musicBusy = false;
+  bool _musicPlaying = false;
   bool _disposed = false;
   int _lastNonZeroVolume = 0;
 
@@ -29,15 +31,16 @@ class SystemController extends ChangeNotifier {
   VolumeInfo get volume => _volume;
   int get volumePercent => _volume.percent;
   bool get isMuted => _volume.index <= 0;
+  bool get isMusicPlaying => _musicPlaying;
 
   Future<void> start() async {
     if (_active) return;
     _active = true;
     await refreshAll();
-    _volumeTimer = Timer.periodic(
-      const Duration(milliseconds: 900),
-      (_) => _pollVolume(),
-    );
+    _volumeTimer = Timer.periodic(const Duration(milliseconds: 900), (_) {
+      _pollVolume();
+      _pollMusic();
+    });
     _statusTimer = Timer.periodic(
       const Duration(seconds: 20),
       (_) => _pollStatus(),
@@ -53,7 +56,7 @@ class SystemController extends ChangeNotifier {
   }
 
   Future<void> refreshAll() async {
-    await Future.wait([_pollVolume(), _pollStatus()]);
+    await Future.wait([_pollVolume(), _pollStatus(), _pollMusic()]);
   }
 
   Future<void> _pollVolume() async {
@@ -68,6 +71,20 @@ class SystemController extends ChangeNotifier {
       }
     } finally {
       _volumeBusy = false;
+    }
+  }
+
+  Future<void> _pollMusic() async {
+    if (_musicBusy || !_active) return;
+    _musicBusy = true;
+    try {
+      final playing = await _platform.isMusicPlaying();
+      if (playing != _musicPlaying) {
+        _musicPlaying = playing;
+        _notify();
+      }
+    } finally {
+      _musicBusy = false;
     }
   }
 

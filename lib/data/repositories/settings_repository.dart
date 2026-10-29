@@ -2,12 +2,14 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/theme/accent_choice.dart';
 import '../../core/theme/theme_preference.dart';
 import '../models/slot_assignment.dart';
 import '../models/slot_type.dart';
 
 /// Persists launcher configuration. This is the single source of truth for
-/// theme choice, the automatic night window, and the three shortcut slots.
+/// appearance, home-button visibility, the automatic night window, and pinned
+/// apps as well as the three fixed slots.
 class SettingsRepository {
   SettingsRepository(this._prefs);
 
@@ -16,6 +18,8 @@ class SettingsRepository {
   static const _themeKey = 'settings.theme';
   static const _nightStartKey = 'settings.nightStartMinutes';
   static const _nightEndKey = 'settings.nightEndMinutes';
+  static const _accentKey = 'settings.accent';
+  static const _showBatteryKey = 'settings.showBattery';
   static const _slotPrefix = 'slot';
   static const _pinnedKey = 'home.pinned';
 
@@ -27,8 +31,22 @@ class SettingsRepository {
 
   int get nightEndMinutes => _prefs.getInt(_nightEndKey) ?? 7 * 60;
 
+  AccentChoice get accent {
+    return AccentChoice.fromStorage(_prefs.getString(_accentKey));
+  }
+
+  bool get showBattery => _prefs.getBool(_showBatteryKey) ?? true;
+
   Future<void> setThemePreference(ThemePreference preference) {
     return _prefs.setString(_themeKey, preference.storageValue);
+  }
+
+  Future<void> setAccent(AccentChoice accent) {
+    return _prefs.setString(_accentKey, accent.storageValue);
+  }
+
+  Future<void> setShowBattery(bool show) {
+    return _prefs.setBool(_showBatteryKey, show);
   }
 
   Future<void> setNightWindow({

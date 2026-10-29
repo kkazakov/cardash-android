@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../data/repositories/settings_repository.dart';
+import 'accent_choice.dart';
 import 'theme_preference.dart';
 
 /// Resolves the light/dark choice, including the fixed time-of-day schedule.
@@ -15,6 +16,8 @@ class ThemeController extends ChangeNotifier {
     _preference = _settings.themePreference;
     _nightStartMinutes = _settings.nightStartMinutes;
     _nightEndMinutes = _settings.nightEndMinutes;
+    _accent = _settings.accent;
+    _showBattery = _settings.showBattery;
     _resolvedDark = _computeDark(DateTime.now());
     _scheduleBoundary();
   }
@@ -24,6 +27,8 @@ class ThemeController extends ChangeNotifier {
   ThemePreference _preference = ThemePreference.automatic;
   int _nightStartMinutes = 19 * 60;
   int _nightEndMinutes = 7 * 60;
+  AccentChoice _accent = AccentChoice.green;
+  bool _showBattery = true;
   bool _resolvedDark = false;
   Timer? _boundaryTimer;
   bool _disposed = false;
@@ -33,6 +38,8 @@ class ThemeController extends ChangeNotifier {
   int get nightEndMinutes => _nightEndMinutes;
   bool get isDark => _resolvedDark;
   ThemeMode get themeMode => _resolvedDark ? ThemeMode.dark : ThemeMode.light;
+  AccentChoice get accent => _accent;
+  bool get showBattery => _showBattery;
 
   Future<void> setPreference(ThemePreference preference) async {
     if (_preference == preference) return;
@@ -40,6 +47,20 @@ class ThemeController extends ChangeNotifier {
     _resolvedDark = _computeDark(DateTime.now());
     await _settings.setThemePreference(preference);
     _scheduleBoundary();
+    _notify();
+  }
+
+  Future<void> setAccent(AccentChoice accent) async {
+    if (_accent == accent) return;
+    _accent = accent;
+    await _settings.setAccent(accent);
+    _notify();
+  }
+
+  Future<void> setShowBattery(bool show) async {
+    if (_showBattery == show) return;
+    _showBattery = show;
+    await _settings.setShowBattery(show);
     _notify();
   }
 

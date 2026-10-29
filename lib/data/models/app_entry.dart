@@ -9,12 +9,14 @@ class AppEntry {
     required this.activityName,
     required this.label,
     this.icon,
+    this.isSystemApp = false,
   });
 
   final String packageName;
   final String activityName;
   final String label;
   final Uint8List? icon;
+  final bool isSystemApp;
 
   String get componentId => '$packageName/$activityName';
 
@@ -33,6 +35,7 @@ class AppEntry {
       activityName: (map['activity'] as String?) ?? '',
       label: ((map['label'] as String?) ?? '').trim(),
       icon: icon,
+      isSystemApp: map['system'] == true,
     );
   }
 

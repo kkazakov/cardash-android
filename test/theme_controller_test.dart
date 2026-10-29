@@ -1,3 +1,6 @@
+import 'package:cardash_launcher/core/theme/accent_choice.dart';
+import 'package:cardash_launcher/core/theme/app_colors.dart';
+import 'package:cardash_launcher/core/theme/app_theme.dart';
 import 'package:cardash_launcher/core/theme/theme_controller.dart';
 import 'package:cardash_launcher/core/theme/theme_preference.dart';
 import 'package:cardash_launcher/data/repositories/settings_repository.dart';
@@ -17,6 +20,8 @@ void main() {
     expect(repository.themePreference, ThemePreference.automatic);
     expect(repository.nightStartMinutes, 19 * 60);
     expect(repository.nightEndMinutes, 7 * 60);
+    expect(repository.accent, AccentChoice.green);
+    expect(repository.showBattery, isTrue);
   });
 
   test('explicit light and dark choices resolve immediately', () async {
@@ -32,6 +37,28 @@ void main() {
 
     await controller.setPreference(ThemePreference.automatic);
     expect(controller.isDark, isIn(<bool>[true, false]));
+  });
+
+  test('a chosen accent becomes the theme primary', () {
+    final theme = AppTheme.light(accent: AccentChoice.blue);
+    expect(theme.colorScheme.primary, AccentChoice.blue.lightAccent);
+    expect(theme.extension<AppColors>()!.accent, AccentChoice.blue.lightAccent);
+  });
+
+  test('accent and battery visibility survive a new controller', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final first = ThemeController(SettingsRepository(prefs));
+    expect(first.accent, AccentChoice.green);
+    expect(first.showBattery, isTrue);
+
+    await first.setAccent(AccentChoice.blue);
+    await first.setShowBattery(false);
+    first.dispose();
+
+    final reloaded = ThemeController(SettingsRepository(prefs));
+    addTearDown(reloaded.dispose);
+    expect(reloaded.accent, AccentChoice.blue);
+    expect(reloaded.showBattery, isFalse);
   });
 
   test('theme choices survive a new repository instance', () async {

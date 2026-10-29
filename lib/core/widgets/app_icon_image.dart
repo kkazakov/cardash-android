@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Renders a real installed-app icon where identification matters (the app
-/// picker and All Apps). Dashboard shortcut icons stay generic.
+/// Renders a real installed-app icon where identification matters. Used in the
+/// app picker, All Apps, and user-installed (non-system) home shortcuts.
 class AppIconImage extends StatelessWidget {
   const AppIconImage({super.key, this.bytes, this.size = 40});
 

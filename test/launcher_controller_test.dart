@@ -35,6 +35,9 @@ class FakeLauncherPlatform implements LauncherPlatform {
 
   @override
   Future<void> setVolume(int index) async {}
+
+  @override
+  Future<bool> isMusicPlaying() async => false;
 }
 
 List<AppEntry> _apps(int count) {
@@ -64,6 +67,24 @@ Future<LauncherController> _controller({
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('parses the native system-app flag', () {
+    final system = AppEntry.fromMap({
+      'package': 'com.example.system',
+      'activity': 'com.example.system.Main',
+      'label': 'System',
+      'system': true,
+    });
+    final user = AppEntry.fromMap({
+      'package': 'com.example.user',
+      'activity': 'com.example.user.Main',
+      'label': 'User',
+      'system': false,
+    });
+
+    expect(system.isSystemApp, isTrue);
+    expect(user.isSystemApp, isFalse);
+  });
 
   test('home buttons default to enabled and count the fixed buttons', () async {
     final controller = await _controller();

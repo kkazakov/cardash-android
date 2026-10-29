@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'accent_choice.dart';
+
 /// Design tokens for CarDash.
 ///
-/// The palette is deliberately warm-neutral with a single deep green accent;
-/// the same token set is used by the light and dark themes so the whole app
-/// can cross-fade between them.
+/// The palette is deliberately warm-neutral with a configurable accent; the
+/// same token set is used by the light and dark themes so the whole app can
+/// cross-fade between them.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -52,6 +54,22 @@ class AppColors extends ThemeExtension<AppColors> {
     danger: Color(0xFFA74736),
     shadow: Color(0xFF141A12),
   );
+
+  static AppColors lightFor(AccentChoice accent) {
+    return light.copyWith(
+      accent: accent.lightAccent,
+      accentInk: accent.lightInk,
+      accentSoft: accent.lightSoft,
+    );
+  }
+
+  static AppColors darkFor(AccentChoice accent) {
+    return dark.copyWith(
+      accent: accent.darkAccent,
+      accentInk: accent.darkInk,
+      accentSoft: accent.darkSoft,
+    );
+  }
 
   static const dark = AppColors(
     canvas: Color(0xFF0B0F0C),

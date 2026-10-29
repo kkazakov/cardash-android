@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -96,12 +97,23 @@ class LauncherBridge(private val activity: Activity) : MethodChannel.MethodCallH
                 null
             }
 
+            val isSystem = try {
+                val appInfo = pm.getApplicationInfo(packageName, 0)
+                (appInfo.flags and (
+                    ApplicationInfo.FLAG_SYSTEM or
+                        ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
+                    )) != 0
+            } catch (_: Throwable) {
+                false
+            }
+
             apps.add(
                 mapOf(
                     "package" to packageName,
                     "activity" to activityName,
                     "label" to label,
                     "icon" to iconBytes,
+                    "system" to isSystem,
                 ),
             )
         }

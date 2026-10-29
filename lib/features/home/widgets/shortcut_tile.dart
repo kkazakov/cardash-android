@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/app_icon_image.dart';
 import '../../../core/widgets/pressable.dart';
+import 'music_equalizer.dart';
 
 /// One large, generic shortcut on the home screen.
 class ShortcutTile extends StatelessWidget {
@@ -16,6 +20,8 @@ class ShortcutTile extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
     this.longPressHint,
+    this.iconBytes,
+    this.showEqualizer = false,
   });
 
   final String title;
@@ -26,6 +32,8 @@ class ShortcutTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final String? longPressHint;
+  final Uint8List? iconBytes;
+  final bool showEqualizer;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +52,7 @@ class ShortcutTile extends StatelessWidget {
     if (onLongPress != null) {
       semantics.write(' Long press to ${longPressHint ?? 'change the app'}.');
     }
+    if (showEqualizer) semantics.write(' Music playing.');
 
     return Pressable(
       onTap: onTap,
@@ -78,11 +87,16 @@ class ShortcutTile extends StatelessWidget {
             child: Stack(
               children: [
                 Center(
-                  child: AppIcon(
-                    iconAsset,
-                    size: iconSize,
-                    color: placeholder ? colors.inkMuted : colors.ink,
-                  ),
+                  child: iconBytes != null
+                      ? AppIconImage(
+                          bytes: iconBytes,
+                          size: (size * 0.36).clamp(28.0, 54.0),
+                        )
+                      : AppIcon(
+                          iconAsset,
+                          size: iconSize,
+                          color: placeholder ? colors.inkMuted : colors.ink,
+                        ),
                 ),
                 if (placeholder)
                   Positioned(
@@ -102,6 +116,13 @@ class ShortcutTile extends StatelessWidget {
                         color: colors.accentInk,
                       ),
                     ),
+                  ),
+                if (showEqualizer)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: size * 0.07,
+                    child: Center(child: MusicEqualizer(compact: size < 130)),
                   ),
               ],
             ),

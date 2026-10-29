@@ -52,6 +52,13 @@ class LauncherController extends ChangeNotifier {
 
   bool isPinned(SlotAssignment assignment) => _pinnedApps.contains(assignment);
 
+  AppEntry? appForAssignment(SlotAssignment assignment) {
+    for (final app in _apps) {
+      if (app.matches(assignment)) return app;
+    }
+    return null;
+  }
+
   /// Loads persisted choices synchronously, then refreshes platform state in
   /// the background so the first frame is not blocked by package enumeration.
   void initialize() {

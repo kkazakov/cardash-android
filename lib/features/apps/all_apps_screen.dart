@@ -93,11 +93,21 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
                           isDense: true,
                           prefixIcon: Padding(
                             padding: const EdgeInsets.only(left: 2),
-                            child: AppIcon(
-                              'assets/icons/search.svg',
-                              size: 18,
-                              color: colors.inkFaint,
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: Center(
+                                child: AppIcon(
+                                  'assets/icons/search.svg',
+                                  size: 15,
+                                  color: colors.inkFaint,
+                                ),
+                              ),
                             ),
+                          ),
+                          prefixIconConstraints: const BoxConstraints(
+                            minWidth: 34,
+                            minHeight: 34,
                           ),
                         ),
                       ),

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -13,6 +14,8 @@ class ShortcutSpec {
     required this.onTap,
     this.onLongPress,
     this.longPressHint,
+    this.iconBytes,
+    this.showEqualizer = false,
   });
 
   final String title;
@@ -22,6 +25,8 @@ class ShortcutSpec {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final String? longPressHint;
+  final Uint8List? iconBytes;
+  final bool showEqualizer;
 }
 
 /// Fits up to 16 home shortcuts. Columns and tile size are chosen together so
@@ -90,6 +95,8 @@ class ShortcutGrid extends StatelessWidget {
                   onTap: shortcut.onTap,
                   onLongPress: shortcut.onLongPress,
                   longPressHint: shortcut.longPressHint,
+                  iconBytes: shortcut.iconBytes,
+                  showEqualizer: shortcut.showEqualizer,
                 ),
             ],
           ),

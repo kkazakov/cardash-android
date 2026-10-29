@@ -31,6 +31,8 @@ abstract class LauncherPlatform {
   Future<VolumeInfo> getVolume();
 
   Future<void> setVolume(int index);
+
+  Future<bool> isMusicPlaying();
 }
 
 class NativeBridge implements LauncherPlatform {
@@ -126,6 +128,17 @@ class NativeBridge implements LauncherPlatform {
       return const VolumeInfo();
     } on MissingPluginException {
       return const VolumeInfo();
+    }
+  }
+
+  @override
+  Future<bool> isMusicPlaying() async {
+    try {
+      return await _systemChannel.invokeMethod<bool>('isMusicPlaying') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
     }
   }
 

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_clock.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/surface_card.dart';
 import '../../data/models/slot_assignment.dart';
@@ -29,6 +31,7 @@ class HomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final launcher = context.watch<LauncherController>();
     final system = context.watch<SystemController>();
+    final appearance = context.watch<ThemeController>();
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.height < 700 || screen.width < 1100;
     final horizontalPadding = compact ? 30.0 : 44.0;
@@ -39,18 +42,47 @@ class HomeScreen extends StatelessWidget {
     final gap = compact ? 26.0 : 40.0;
     final showHomeBanner = launcher.defaultHomeKnown && !launcher.isDefaultHome;
 
+    ShortcutSpec slotSpec(SlotType slot) {
+      final assignment = launcher.assignmentFor(slot);
+      final app = assignment == null
+          ? null
+          : launcher.appForAssignment(assignment);
+      final playing =
+          slot == SlotType.music && system.isMusicPlaying && assignment != null;
+      final nonSystemIcon = app != null && !app.isSystemApp ? app.icon : null;
+
+      return ShortcutSpec(
+        title: slot.label,
+        subtitle: assignment?.label ?? 'Select app',
+        iconAsset: slot.iconAsset,
+        iconBytes: playing ? app?.icon : nonSystemIcon,
+        showEqualizer: playing,
+        assigned: assignment != null,
+        onTap: () => _openSlot(context, slot),
+        onLongPress: () => showAppPicker(context, slot),
+        longPressHint: 'change the app',
+      );
+    }
+
+    ShortcutSpec pinnedSpec(SlotAssignment pinned) {
+      final app = launcher.appForAssignment(pinned);
+      final useRealIcon = app != null && !app.isSystemApp;
+      return ShortcutSpec(
+        title: pinned.label.isEmpty ? pinned.packageName : pinned.label,
+        subtitle: null,
+        iconAsset: 'assets/icons/app-window.svg',
+        iconBytes: useRealIcon ? app.icon : null,
+        assigned: true,
+        onTap: () => _openPinned(context, pinned),
+        onLongPress: () => _removePinned(context, pinned),
+        longPressHint: 'remove from Home',
+      );
+    }
+
     final shortcuts = <ShortcutSpec>[
       for (final slot in SlotType.values)
-        if (launcher.isSlotEnabled(slot))
-          ShortcutSpec(
-            title: slot.label,
-            subtitle: launcher.assignmentFor(slot)?.label ?? 'Select app',
-            iconAsset: slot.iconAsset,
-            assigned: launcher.assignmentFor(slot) != null,
-            onTap: () => _openSlot(context, slot),
-            onLongPress: () => showAppPicker(context, slot),
-            longPressHint: 'change the app',
-          ),
+        if (launcher.isSlotEnabled(slot)) slotSpec(slot),
+      for (final pinned in launcher.pinnedApps) pinnedSpec(pinned),
       ShortcutSpec(
         title: 'Settings',
         subtitle: 'Theme & PIN',
@@ -65,16 +97,6 @@ class HomeScreen extends StatelessWidget {
         assigned: true,
         onTap: () => _openAllApps(context),
       ),
-      for (final pinned in launcher.pinnedApps)
-        ShortcutSpec(
-          title: pinned.label.isEmpty ? pinned.packageName : pinned.label,
-          subtitle: null,
-          iconAsset: 'assets/icons/app-window.svg',
-          assigned: true,
-          onTap: () => _openPinned(context, pinned),
-          onLongPress: () => _removePinned(context, pinned),
-          longPressHint: 'remove from Home',
-        ),
     ];
 
     return PopScope(
@@ -130,7 +152,11 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         ClockBlock(compact: compact),
                         const Spacer(),
-                        StatusCluster(status: system.status, compact: compact),
+                        StatusCluster(
+                          status: system.status,
+                          compact: compact,
+                          showBattery: appearance.showBattery,
+                        ),
                       ],
                     ),
                     SizedBox(height: compact ? 16 : 24),
@@ -172,8 +198,8 @@ class HomeScreen extends StatelessWidget {
                                 ),
                                 if (!compact) ...[
                                   const SizedBox(height: 4),
-                                  Text(
-                                    launcher.pinnedApps.isEmpty
+                                  _HomeHint(
+                                    text: launcher.pinnedApps.isEmpty
                                         ? 'Hold a shortcut to change the app'
                                         : 'Hold a slot to change · hold an added app to remove',
                                     style: theme.textTheme.bodySmall?.copyWith(
@@ -316,6 +342,58 @@ class _HomeRoleBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HomeHint extends StatefulWidget {
+  const _HomeHint({required this.text, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  State<_HomeHint> createState() => _HomeHintState();
+}
+
+class _HomeHintState extends State<_HomeHint> {
+  Timer? _timer;
+  bool _visible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final elapsed = DateTime.now().difference(AppClock.startedAt);
+    final remaining = const Duration(minutes: 2) - elapsed;
+    if (remaining <= Duration.zero) {
+      _visible = false;
+    } else {
+      _timer = Timer(remaining, () {
+        if (mounted) setState(() => _visible = false);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: _visible
+          ? Text(
+              widget.text,
+              key: const ValueKey('home-hint'),
+              textAlign: TextAlign.center,
+              style: widget.style,
+            )
+          : const SizedBox.shrink(key: ValueKey('home-hint-gone')),
     );
   }
 }

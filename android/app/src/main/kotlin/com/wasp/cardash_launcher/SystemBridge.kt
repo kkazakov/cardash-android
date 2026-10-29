@@ -33,6 +33,7 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
         when (call.method) {
             "getStatus" -> result.success(readStatus())
             "getVolume" -> result.success(readVolume())
+            "isMusicPlaying" -> result.success(isMusicPlaying())
             "setVolume" -> {
                 val index = call.argument<Int>("index")
                 if (index == null) {
@@ -82,6 +83,14 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
             "index" to audio.getStreamVolume(AudioManager.STREAM_MUSIC),
             "max" to audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
         )
+    }
+
+    private fun isMusicPlaying(): Boolean {
+        return try {
+            audioManager().isMusicActive
+        } catch (_: Throwable) {
+            false
+        }
     }
 
     private fun setVolume(index: Int): Boolean {

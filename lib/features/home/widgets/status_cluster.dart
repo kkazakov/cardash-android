@@ -7,10 +7,16 @@ import '../../../data/models/system_status.dart';
 
 /// Quiet battery / Wi-Fi readout. It is information, not a toolbar.
 class StatusCluster extends StatelessWidget {
-  const StatusCluster({super.key, required this.status, this.compact = false});
+  const StatusCluster({
+    super.key,
+    required this.status,
+    this.compact = false,
+    this.showBattery = true,
+  });
 
   final SystemStatus status;
   final bool compact;
+  final bool showBattery;
 
   @override
   Widget build(BuildContext context) {
@@ -41,27 +47,29 @@ class StatusCluster extends StatelessWidget {
               color: status.wifi ? colors.ink : colors.inkFaint,
             ),
           ),
-          SizedBox(width: compact ? 14 : 18),
-          _BatteryGlyph(
-            level: status.batteryLevel,
-            charging: status.charging,
-            color: batteryColor,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '${status.batteryLevel}%',
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: colors.ink,
-              fontSize: compact ? 13 : 14,
+          if (showBattery) ...[
+            SizedBox(width: compact ? 14 : 18),
+            _BatteryGlyph(
+              level: status.batteryLevel,
+              charging: status.charging,
+              color: batteryColor,
             ),
-          ),
-          if (status.charging) ...[
-            const SizedBox(width: 6),
-            Icon(
-              Icons.bolt_rounded,
-              size: compact ? 16 : 18,
-              color: colors.accent,
+            const SizedBox(width: 8),
+            Text(
+              '${status.batteryLevel}%',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.ink,
+                fontSize: compact ? 13 : 14,
+              ),
             ),
+            if (status.charging) ...[
+              const SizedBox(width: 6),
+              Icon(
+                Icons.bolt_rounded,
+                size: compact ? 16 : 18,
+                color: colors.accent,
+              ),
+            ],
           ],
         ],
       ),
