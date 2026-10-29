@@ -42,18 +42,13 @@ class HomeScreen extends StatelessWidget {
 
     ShortcutSpec slotSpec(SlotType slot) {
       final assignment = launcher.assignmentFor(slot);
-      final app = assignment == null
-          ? null
-          : launcher.appForAssignment(assignment);
       final playing =
           slot == SlotType.music && system.isMusicPlaying && assignment != null;
-      final nonSystemIcon = app != null && !app.isSystemApp ? app.icon : null;
 
       return ShortcutSpec(
         title: slot.label,
         subtitle: assignment?.label ?? 'Select app',
         iconAsset: slot.iconAsset,
-        iconBytes: playing ? app?.icon : nonSystemIcon,
         showEqualizer: playing,
         assigned: assignment != null,
         onTap: () => _openSlot(context, slot),
@@ -64,15 +59,12 @@ class HomeScreen extends StatelessWidget {
 
     ShortcutSpec pinnedSpec(SlotAssignment pinned) {
       final app = launcher.appForAssignment(pinned);
-      final customIcon = launcher.appForCustomIcon(pinned);
-      final iconSource = customIcon ?? app;
-      final useRealIcon =
-          iconSource != null && (customIcon != null || !iconSource.isSystemApp);
+      final customIcon = pinned.iconAsset;
       return ShortcutSpec(
         title: pinned.label.isEmpty ? pinned.packageName : pinned.label,
         subtitle: null,
-        iconAsset: 'assets/icons/app-window.svg',
-        iconBytes: useRealIcon ? iconSource.icon : null,
+        iconAsset: customIcon ?? 'assets/icons/app-window.svg',
+        iconBytes: customIcon == null ? app?.icon : null,
         assigned: true,
         onTap: () => _openPinned(context, pinned),
         onLongPress: () => showPinnedAppMenu(context, pinned),

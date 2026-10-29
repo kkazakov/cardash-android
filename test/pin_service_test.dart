@@ -89,8 +89,7 @@ void main() {
           packageName: 'com.example.one',
           activityName: 'com.example.one.Main',
           label: 'One',
-          iconPackageName: 'com.example.icon',
-          iconActivityName: 'com.example.icon.Main',
+          iconAsset: 'assets/icons/star.svg',
         ),
         SlotAssignment(
           packageName: 'com.example.two',
@@ -104,7 +103,7 @@ void main() {
       expect(restored.length, 2);
       expect(restored.first.label, 'One');
       expect(restored.first.hasCustomIcon, isTrue);
-      expect(restored.first.iconPackageName, 'com.example.icon');
+      expect(restored.first.iconAsset, 'assets/icons/star.svg');
       expect(restored.last.packageName, 'com.example.two');
       expect(restored.last.hasCustomIcon, isFalse);
 

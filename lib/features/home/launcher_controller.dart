@@ -65,19 +65,6 @@ class LauncherController extends ChangeNotifier {
     return null;
   }
 
-  AppEntry? appForCustomIcon(SlotAssignment assignment) {
-    if (!assignment.hasCustomIcon) return null;
-    final package = assignment.iconPackageName;
-    final activity = assignment.iconActivityName;
-    if (package == null || activity == null) return null;
-    for (final app in _apps) {
-      if (app.packageName == package && app.activityName == activity) {
-        return app;
-      }
-    }
-    return null;
-  }
-
   /// Loads persisted choices synchronously, then refreshes platform state in
   /// the background so the first frame is not blocked by package enumeration.
   void initialize() {
@@ -232,8 +219,7 @@ class LauncherController extends ChangeNotifier {
       packageName: current.packageName,
       activityName: current.activityName,
       label: trimmed,
-      iconPackageName: current.iconPackageName,
-      iconActivityName: current.iconActivityName,
+      iconAsset: current.iconAsset,
     );
     await _settings.setPinnedApps(_pinnedApps);
     _notify();
@@ -241,7 +227,7 @@ class LauncherController extends ChangeNotifier {
 
   Future<void> setPinnedIcon(
     SlotAssignment assignment,
-    AppEntry? iconSource,
+    String? iconAsset,
   ) async {
     final index = _pinnedApps.indexOf(assignment);
     if (index < 0) return;
@@ -250,8 +236,7 @@ class LauncherController extends ChangeNotifier {
       packageName: current.packageName,
       activityName: current.activityName,
       label: current.label,
-      iconPackageName: iconSource?.packageName,
-      iconActivityName: iconSource?.activityName,
+      iconAsset: iconAsset,
     );
     await _settings.setPinnedApps(_pinnedApps);
     _notify();
