@@ -41,10 +41,10 @@ class LauncherController extends ChangeNotifier {
 
   bool isSlotEnabled(SlotType slot) => _slotEnabled[slot] ?? true;
 
-  /// Settings and All apps are always present; the three fixed slots count only
-  /// while enabled, and each pinned app adds one.
+  /// All apps is always present. Settings lives in the top-right status area,
+  /// so the three fixed slots (while enabled) and each pinned app fill the cap.
   int get homeButtonCount =>
-      2 + SlotType.values.where(isSlotEnabled).length + _pinnedApps.length;
+      1 + SlotType.values.where(isSlotEnabled).length + _pinnedApps.length;
 
   int get enabledSlotCount => SlotType.values.where(isSlotEnabled).length;
 

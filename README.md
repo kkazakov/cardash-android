@@ -21,8 +21,8 @@ mechanism. No overlays, no root, no kiosk setup.
 |---|---|
 | ![CarDash light home](docs/screenshots/home-light.png) | ![CarDash dark home](docs/screenshots/home-dark.png) |
 
-Also: [16-button home](docs/screenshots/home-16.png) ·
-[16 buttons at 1024×600](docs/screenshots/home-16-1024.png) ·
+Also: [Home with top-right Settings](docs/screenshots/home-16.png) ·
+[Home at 1024×600](docs/screenshots/home-16-1024.png) ·
 [All apps](docs/screenshots/all-apps.png) ·
 [app picker](docs/screenshots/app-picker.png) ·
 [Settings · accent & buttons](docs/screenshots/settings-buttons.png) ·
@@ -48,16 +48,16 @@ Also: [16-button home](docs/screenshots/home-16.png) ·
   Settings toggle fetches the current temperature from Open-Meteo using the
   device location. The row reads `Outside, 7°C` for OBD or `Sofia, 7°C` for
   weather, and turns red below 3°C. No network/selection means no row.
-- **Media volume** — ring, slider, step and mute controls. While CarDash is in
-  front, the hardware volume keys are routed to the same media stream, so the
-  dashboard and the keys always agree. This is the phone's media stream, not a
-  private volume.
+- **Media volume and playback** — the circled ring is now a play/pause button;
+  slider, step and mute controls remain. If audio is paused it resumes, and if
+  nothing is playing it opens the assigned Music app. While CarDash is in front,
+  the hardware volume keys are routed to the same media stream.
 - **Configurable home buttons** — switches in Settings show or hide Navigation,
-  Music and Radio. Settings and All apps are always the last two buttons. The
-  fixed buttons and predefined slots always use the stylized line icons.
+  Music and Radio. **All apps** is always the last button; **Settings** now sits
+  next to Wi-Fi in the top-right status area and is no longer a grid tile.
 - **Pin any app from All Apps** — long-press an app to add it to Home. The home
-  page holds up to **16 buttons including Settings and All apps**, and the grid
-  shrinks as it fills.
+  page holds up to **16 buttons including All apps**, and the grid shrinks as it
+  fills.
 - **Edit a pinned app** — long-press it on Home for Rename, Change icon and
   Remove. Pinned apps show their own icon by default. Rename changes only the
   Home label; Change icon offers **Default** plus 29 monochrome line icons
@@ -180,7 +180,8 @@ the app resumes.
 - Battery & charging: one switch hides both the level and charging bolt.
 - Auto night window (default dark from 19:00, light from 07:00).
 - Home buttons: show/hide Navigation, Music, Radio; live count out of 16.
-- Assign the app for each slot; Settings and All apps are fixed and last.
+- Assign the app for each slot; All apps is fixed and last.
+- Settings is always available from the gear next to Wi-Fi.
 - Home role status and shortcut to the system prompt.
 
 **Car data**
@@ -235,16 +236,17 @@ flutter test
 ./tool/check.sh
 ```
 
-The 30 tests cover PIN hashing/persistence, settings persistence, theme/accent,
+The 33 tests cover PIN hashing/persistence, settings persistence, theme/accent,
 dark accent tinting, battery visibility, first-run state, slot visibility,
 pinned apps, custom labels/icons, the 16-button cap, the dense shortcut grid,
-the equalizer animation, OBD economy and the OBD card. Native package
+the equalizer animation, OBD economy, the OBD card, media-key playback and the
+play/pause ring. Native package
 enumeration, the HOME role, volume, app launching and PIN flows were verified on
 API 35 and API 29 emulators. Location permission, reverse geocoding and the
 Open-Meteo fallback were verified live on the API 35 emulator. The OBD hardware
 path compiles and is covered by the parser/economy design, but no ELM327 adapter
 is available on this machine; socket behavior still needs a car test. Release
-0.6.0 is installed on the emulator and the physical Android 17 HyperOS tablet.
+0.7.0 is installed on the emulator. The physical Android 17 tablet was offline during the 0.7.0 install, so it remains on the last verified 0.6.0 build.
 
 ## Troubleshooting the emulator
 
@@ -267,10 +269,11 @@ Android 15 AVD is left running headlessly after development; use
   requires a newer Android release.
 - **Landscape only** (`sensorLandscape`). The home page is designed for
   1280×800 and remains usable at 1024×600.
-- **16-button cap** includes Settings and All apps. Only apps pinned from All
-  Apps show an original app icon by default; the predefined slot buttons,
-  Settings and All apps stay stylized. A pinned icon can be replaced with the
-  Default app icon or the 29 stylized choices.
+- **16-button cap** includes All apps; Settings lives in the top-right status
+  area and does not consume a slot. Only apps pinned from All Apps show an
+  original app icon by default; the predefined slots, All apps and the Settings
+  gear stay stylized. A pinned icon can be replaced with the Default app icon or
+  the 29 stylized choices.
 - **Accent-tinted dark theme** — dark canvas, surfaces and borders blend toward
   the selected accent, so Blue no longer shows a green base.
 - **Media equalizer** reacts to system media activity, not a per-app media
@@ -287,8 +290,10 @@ Android 15 AVD is left running headlessly after development; use
   rename another app's installed label.
 - **Custom icons** are bundled monochrome SVGs, so they follow the light/dark
   theme. Default restores the pinned app's own icon.
-- **No global play/pause control.** Volume is on the home screen; playback
-  buttons live in the media app itself.
+- **Play/pause uses Android media keys.** It resumes a paused session when one
+  responds; if nothing is playing, it opens the app assigned to the Music slot
+  (or asks you to choose one). Android does not expose a public paused-state API
+  to a normal launcher, so the ring shows Play whenever audio is inactive.
 - **OBD-II is a subset**: Bluetooth Classic SPP only, paired devices only,
   read-only. Speed, throttle, MAF economy and ambient temperature are implemented;
   RPM, coolant, voltage, MIL/DTCs, fuel level and BLE/Wi-Fi adapters are not.

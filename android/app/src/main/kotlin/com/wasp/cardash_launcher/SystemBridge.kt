@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
+import android.view.KeyEvent
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -34,6 +35,14 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
             "getStatus" -> result.success(readStatus())
             "getVolume" -> result.success(readVolume())
             "isMusicPlaying" -> result.success(isMusicPlaying())
+            "mediaKey" -> {
+                val action = call.argument<String>("action")
+                if (action == null) {
+                    result.error("bad_arguments", "A media key action is required.", null)
+                    return
+                }
+                result.success(sendMediaKey(action))
+            }
             "setVolume" -> {
                 val index = call.argument<Int>("index")
                 if (index == null) {
@@ -88,6 +97,23 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
     private fun isMusicPlaying(): Boolean {
         return try {
             audioManager().isMusicActive
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun sendMediaKey(action: String): Boolean {
+        val keyCode = when (action) {
+            "play" -> KeyEvent.KEYCODE_MEDIA_PLAY
+            "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
+            "playPause" -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+            else -> return false
+        }
+        return try {
+            val audio = audioManager()
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+            true
         } catch (_: Throwable) {
             false
         }

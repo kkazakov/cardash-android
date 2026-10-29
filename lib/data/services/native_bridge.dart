@@ -33,6 +33,9 @@ abstract class LauncherPlatform {
   Future<void> setVolume(int index);
 
   Future<bool> isMusicPlaying();
+
+  /// Sends a standard media key to the current media session.
+  Future<bool> sendMediaKey(String action);
 }
 
 class NativeBridge implements LauncherPlatform {
@@ -135,6 +138,20 @@ class NativeBridge implements LauncherPlatform {
   Future<bool> isMusicPlaying() async {
     try {
       return await _systemChannel.invokeMethod<bool>('isMusicPlaying') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> sendMediaKey(String action) async {
+    try {
+      return await _systemChannel.invokeMethod<bool>('mediaKey', {
+            'action': action,
+          }) ??
+          false;
     } on PlatformException {
       return false;
     } on MissingPluginException {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/surface_card.dart';
 import '../../../data/models/system_status.dart';
 
@@ -12,11 +13,13 @@ class StatusCluster extends StatelessWidget {
     required this.status,
     this.compact = false,
     this.showBattery = true,
+    this.onOpenSettings,
   });
 
   final SystemStatus status;
   final bool compact;
   final bool showBattery;
+  final VoidCallback? onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +50,31 @@ class StatusCluster extends StatelessWidget {
               color: status.wifi ? colors.ink : colors.inkFaint,
             ),
           ),
+          if (onOpenSettings != null) ...[
+            SizedBox(width: compact ? 10 : 12),
+            Pressable(
+              onTap: onOpenSettings!,
+              semanticLabel: 'Open settings',
+              pressedScale: 0.92,
+              child: Container(
+                width: compact ? 28 : 30,
+                height: compact ? 28 : 30,
+                decoration: BoxDecoration(
+                  color: colors.surfaceStrong,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colors.border),
+                ),
+                alignment: Alignment.center,
+                child: AppIcon(
+                  'assets/icons/settings.svg',
+                  size: compact ? 15 : 17,
+                  color: colors.inkMuted,
+                ),
+              ),
+            ),
+          ],
           if (showBattery) ...[
-            SizedBox(width: compact ? 14 : 18),
+            SizedBox(width: compact ? 12 : 16),
             _BatteryGlyph(
               level: status.batteryLevel,
               charging: status.charging,

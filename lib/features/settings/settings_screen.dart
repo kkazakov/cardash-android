@@ -197,7 +197,7 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'Turn one off to hide it. Settings and All apps are always shown.',
+                            'Turn one off to hide it. All apps is always shown; Settings lives in the top-right status area.',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.inkMuted,
                             ),
@@ -318,7 +318,7 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 28),
                     Center(
                       child: Text(
-                        'CarDash 0.6.0 · Android 10+',
+                        'CarDash 0.7.0 · Android 10+',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.inkFaint,
                         ),

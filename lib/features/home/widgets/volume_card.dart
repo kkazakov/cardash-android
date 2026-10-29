@@ -8,19 +8,24 @@ import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/surface_card.dart';
 import '../../../data/models/system_status.dart';
 
-/// The primary volume control: a ring, a slider, and step/mute actions.
+/// The primary media control: a play/pause ring, a slider and step/mute
+/// actions. The ring remains a volume gauge; its centre is the playback button.
 class VolumeCard extends StatefulWidget {
   const VolumeCard({
     super.key,
     required this.volume,
     required this.onSetVolume,
     required this.onToggleMute,
+    required this.isMusicPlaying,
+    required this.onPlayPause,
     this.compact = false,
   });
 
   final VolumeInfo volume;
   final ValueChanged<int> onSetVolume;
   final VoidCallback onToggleMute;
+  final bool isMusicPlaying;
+  final VoidCallback onPlayPause;
   final bool compact;
 
   @override
@@ -51,12 +56,12 @@ class _VolumeCardState extends State<VolumeCard> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Pressable(
-            onTap: widget.onToggleMute,
-            semanticLabel: _muted ? 'Unmute media' : 'Mute media',
+            onTap: widget.onPlayPause,
+            semanticLabel: widget.isMusicPlaying ? 'Pause music' : 'Play music',
             pressedScale: 0.94,
             child: _VolumeRing(
               fraction: displayValue / _max,
-              muted: _muted,
+              isPlaying: widget.isMusicPlaying,
               size: compact ? 78 : 92,
             ),
           ),
@@ -214,12 +219,12 @@ class _StepButton extends StatelessWidget {
 class _VolumeRing extends StatelessWidget {
   const _VolumeRing({
     required this.fraction,
-    required this.muted,
+    required this.isPlaying,
     required this.size,
   });
 
   final double fraction;
-  final bool muted;
+  final bool isPlaying;
   final double size;
 
   @override
@@ -248,16 +253,14 @@ class _VolumeRing extends StatelessWidget {
                 width: size * 0.62,
                 height: size * 0.62,
                 decoration: BoxDecoration(
-                  color: colors.accentSoft.withValues(alpha: muted ? 0.55 : 1),
+                  color: colors.accentSoft,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: AppIcon(
-                  muted
-                      ? 'assets/icons/volume-x.svg'
-                      : 'assets/icons/volume-2.svg',
-                  size: size * 0.26,
-                  color: muted ? colors.inkMuted : colors.accent,
+                child: Icon(
+                  isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  size: size * 0.34,
+                  color: colors.accent,
                 ),
               ),
             ],

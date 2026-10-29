@@ -38,6 +38,9 @@ class FakeLauncherPlatform implements LauncherPlatform {
 
   @override
   Future<bool> isMusicPlaying() async => false;
+
+  @override
+  Future<bool> sendMediaKey(String action) async => true;
 }
 
 List<AppEntry> _apps(int count) {
@@ -93,7 +96,7 @@ void main() {
     expect(controller.isSlotEnabled(SlotType.navigation), isTrue);
     expect(controller.isSlotEnabled(SlotType.music), isTrue);
     expect(controller.isSlotEnabled(SlotType.radio), isTrue);
-    expect(controller.homeButtonCount, 5);
+    expect(controller.homeButtonCount, 4);
     expect(controller.pinnedApps, isEmpty);
   });
 
@@ -105,11 +108,11 @@ void main() {
     await controller.assign(SlotType.navigation, app);
     expect(await controller.setSlotEnabled(SlotType.navigation, false), isNull);
     expect(controller.isSlotEnabled(SlotType.navigation), isFalse);
-    expect(controller.homeButtonCount, 4);
+    expect(controller.homeButtonCount, 3);
     expect(controller.assignmentFor(SlotType.navigation)?.label, 'App 0');
 
     expect(await controller.setSlotEnabled(SlotType.navigation, true), isNull);
-    expect(controller.homeButtonCount, 5);
+    expect(controller.homeButtonCount, 4);
   });
 
   test('pinned apps can be added once and removed again', () async {
@@ -119,13 +122,13 @@ void main() {
 
     expect(await controller.addPinnedApp(apps[0]), isNull);
     expect(controller.pinnedApps.length, 1);
-    expect(controller.homeButtonCount, 6);
+    expect(controller.homeButtonCount, 5);
 
     expect(await controller.addPinnedApp(apps[0]), contains('already'));
 
     await controller.removePinnedApp(apps[0].toAssignment());
     expect(controller.pinnedApps, isEmpty);
-    expect(controller.homeButtonCount, 5);
+    expect(controller.homeButtonCount, 4);
   });
 
   test('the home screen stops at 16 buttons', () async {
@@ -133,17 +136,17 @@ void main() {
     addTearDown(controller.dispose);
     final apps = _apps(20);
 
-    for (var index = 0; index < 11; index++) {
+    for (var index = 0; index < 12; index++) {
       expect(await controller.addPinnedApp(apps[index]), isNull);
     }
     expect(controller.homeButtonCount, 16);
 
-    expect(await controller.addPinnedApp(apps[11]), contains('full'));
-    expect(controller.pinnedApps.length, 11);
+    expect(await controller.addPinnedApp(apps[12]), contains('full'));
+    expect(controller.pinnedApps.length, 12);
 
     await controller.removePinnedApp(apps[0].toAssignment());
     expect(controller.homeButtonCount, 15);
-    expect(await controller.addPinnedApp(apps[11]), isNull);
+    expect(await controller.addPinnedApp(apps[12]), isNull);
     expect(controller.homeButtonCount, 16);
   });
 
@@ -189,6 +192,6 @@ void main() {
     expect(second.isSlotEnabled(SlotType.radio), isFalse);
     expect(second.pinnedApps.length, 1);
     expect(second.pinnedApps.first.label, 'App 0');
-    expect(second.homeButtonCount, 5);
+    expect(second.homeButtonCount, 4);
   });
 }

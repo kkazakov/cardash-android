@@ -115,6 +115,37 @@ class SystemController extends ChangeNotifier {
 
   Future<void> adjustVolume(int delta) => setVolume(_volume.index + delta);
 
+  /// Sends a pause key immediately. The next poll reconciles the real state.
+  Future<void> pauseMusic() async {
+    try {
+      await _platform.sendMediaKey('pause');
+    } catch (_) {
+      // Media keys are best-effort; the next poll still reflects reality.
+    }
+    if (_musicPlaying) {
+      _musicPlaying = false;
+      _notify();
+    }
+  }
+
+  /// Tries to resume a paused session. Returns false when nothing started, so
+  /// the caller can open the configured music app instead.
+  Future<bool> playMusic() async {
+    try {
+      final sent = await _platform.sendMediaKey('play');
+      if (!sent) return false;
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      final playing = await _platform.isMusicPlaying();
+      if (playing != _musicPlaying) {
+        _musicPlaying = playing;
+        _notify();
+      }
+      return playing;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> toggleMute() async {
     if (_volume.index > 0) {
       _lastNonZeroVolume = _volume.index;

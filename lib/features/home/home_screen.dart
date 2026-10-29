@@ -94,13 +94,6 @@ class HomeScreen extends StatelessWidget {
         if (launcher.isSlotEnabled(slot)) slotSpec(slot),
       for (final pinned in launcher.pinnedApps) pinnedSpec(pinned),
       ShortcutSpec(
-        title: 'Settings',
-        subtitle: 'Theme & PIN',
-        iconAsset: 'assets/icons/settings.svg',
-        assigned: true,
-        onTap: () => _openSettings(context),
-      ),
-      ShortcutSpec(
         title: 'All apps',
         subtitle: 'Installed apps',
         iconAsset: 'assets/icons/layout-grid.svg',
@@ -171,6 +164,7 @@ class HomeScreen extends StatelessWidget {
                           status: system.status,
                           compact: compact,
                           showBattery: appearance.showBattery,
+                          onOpenSettings: () => _openSettings(context),
                         ),
                       ],
                     ),
@@ -199,6 +193,9 @@ class HomeScreen extends StatelessWidget {
                                   compact: compact,
                                   onSetVolume: system.setVolume,
                                   onToggleMute: system.toggleMute,
+                                  isMusicPlaying: system.isMusicPlaying,
+                                  onPlayPause: () =>
+                                      unawaited(_toggleMusic(context)),
                                 ),
                               ],
                             ),
@@ -247,6 +244,31 @@ class HomeScreen extends StatelessWidget {
     final error = await context.read<LauncherController>().launchAssignment(
       assignment,
     );
+    if (error != null && context.mounted) {
+      _showMessage(context, error);
+    }
+  }
+
+  Future<void> _toggleMusic(BuildContext context) async {
+    final system = context.read<SystemController>();
+    final launcher = context.read<LauncherController>();
+
+    if (system.isMusicPlaying) {
+      await system.pauseMusic();
+      return;
+    }
+
+    // A media play key resumes a paused session. If nothing responds, open the
+    // app assigned to the Music slot (or ask the user to choose one).
+    final started = await system.playMusic();
+    if (started || !context.mounted) return;
+
+    final assignment = launcher.assignmentFor(SlotType.music);
+    if (assignment == null) {
+      await showAppPicker(context, SlotType.music);
+      return;
+    }
+    final error = await launcher.launchSlot(SlotType.music);
     if (error != null && context.mounted) {
       _showMessage(context, error);
     }
