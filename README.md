@@ -246,7 +246,7 @@ API 35 and API 29 emulators. Location permission, reverse geocoding and the
 Open-Meteo fallback were verified live on the API 35 emulator. The OBD hardware
 path compiles and is covered by the parser/economy design, but no ELM327 adapter
 is available on this machine; socket behavior still needs a car test. Release
-0.7.0 is installed on the emulator. The physical Android 17 tablet was offline during the 0.7.0 install, so it remains on the last verified 0.6.0 build.
+0.7.0 is installed on the emulator and the physical Android 17 HyperOS tablet.
 
 ## Troubleshooting the emulator
 
