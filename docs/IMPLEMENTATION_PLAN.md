@@ -184,7 +184,7 @@ Android (Kotlin)
   both the ring and scroll position, resume continues.
 - [x] Settings → Media grants notification access and shows Granted.
 - [x] Settings gear is next to Wi-Fi; the grid ends with All apps.
-- [x] Release 0.9.0 installed on the emulator and physical Android 17 tablet.
+- [x] Release 0.9.1 installed on the emulator and physical Android 17 tablet.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
 ## 6. Known risks and mitigations
@@ -273,3 +273,5 @@ Android (Kotlin)
   with a dim clock, and verified the 16-button layout at 1280×720. Verified the
   native window flag toggles off/on, night mode/card long-press isolation, 44 tests
   and 0.9.0 on emulator/tablet.
+- 2026-10-29: Centered the now-playing title across the whole media card instead of
+  the right-hand control column. Verified 0.9.1 on emulator/tablet.
