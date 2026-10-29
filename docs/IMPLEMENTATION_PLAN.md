@@ -16,11 +16,16 @@ compatibility:
 - Navigation/Music/Radio are **app slots** with show/hide switches. They can be
   assigned, changed and cleared. Settings and All apps are always present.
 - Pinned apps are added by long-pressing an app in All Apps and removed by
-  long-pressing the added button on Home. Dashboard icons stay generic.
+  long-pressing the added button on Home. Settings and All apps are always last.
+  User-installed apps show their own icon; system/unassigned slots keep generic.
 - The grid adapts from 2 to 6 columns and shrinks its tiles as the count grows.
 - Every external app opens full-screen through a normal Android `Intent`.
-- Settings: light/dark/automatic theme, fixed night window, home-button switches,
-  slot assignment, HOME-role setup, four-digit PIN.
+- Settings: light/dark/automatic theme, six accent colors, battery visibility,
+  fixed night window, home-button switches, slot assignment, HOME-role setup,
+  four-digit PIN.
+- The Music tile shows the selected app icon with an animated equalizer while
+  media audio is active.
+- The long-press hint fades away two minutes after app start.
 - PIN is requested **only on a cold start**, never on resume or screen-off.
 - The screen stays awake while CarDash is the foreground window.
 - Landscape-only; tablet-first 1280×800; Android 10 minimum.
@@ -36,7 +41,11 @@ compatibility:
 | App slots | Navigation, Music, Radio with visibility switches | Kept from the original brief; Settings and All apps are fixed. |
 | Pinned apps | All Apps long-press adds, Home long-press removes | Makes any installed app reachable from Home without editing a separate layout screen. |
 | Home cap | 16 buttons total, including Settings and All apps | Keeps the single page legible at tablet resolutions; enforced in `LauncherController`. |
-| Icons | Generic for all Home buttons; real icons in pickers/All Apps | Keeps the car interface consistent; names identify pinned apps. |
+| Icons | User-installed apps use their own icon; system/unassigned slots stay generic | Identification without losing the calm fixed-button language. |
+| Accent | Six curated choices, persisted in Settings | Changes the whole theme without a color picker or arbitrary contrast failures. |
+| Battery visibility | One switch hides level and charging bolt | One control for both indicators, as requested. |
+| Media feedback | Music tile shows the selected app icon + animated bars while media is active | Compact visual feedback without adding a media control surface. |
+| Hint lifetime | Two minutes from process start, then fade out | Avoids permanent onboarding chrome; survives widget rebuilds via `AppClock`. |
 | Screen | `FLAG_KEEP_SCREEN_ON` while foreground | The dashboard is the car display; no wake-lock permission needed. |
 | Theme | Light / Dark / Automatic with fixed 19:00–07:00 window | No location permission or network; time pickers make the window adjustable. |
 | PIN | Four digits, salted PBKDF2 hash, cold start only | Matches the explicit instruction; no re-lock while running. |
@@ -54,14 +63,14 @@ Flutter
   HomeScreen
     ClockBlock / StatusCluster / VolumeCard / ShortcutGrid
     LauncherController  -> apps, slots, pinned apps, 16-button cap, default-home state
-    SystemController    -> battery/Wi-Fi/volume polling
+    SystemController    -> battery/Wi-Fi/volume/media polling
   AllAppsScreen / AppPickerSheet
   SettingsScreen -> General / Security
   PinSetupScreen / LockScreen -> LockController -> PinService
 Android (Kotlin)
   MainActivity -> keep-screen-on, volume keys
-               -> LauncherBridge (apps, launch, role)
-               -> SystemBridge (battery, Wi-Fi, volume)
+               -> LauncherBridge (packages, icons, system flag, role)
+               -> SystemBridge (battery, Wi-Fi, volume, media activity)
 ```
 
 - `SettingsRepository` is the only persistence path for theme, night window,
@@ -87,11 +96,12 @@ Android (Kotlin)
 | M6 | Interaction testing, light/dark screenshots, layout polish, API 29 verification | Done |
 | M7 | Release build, final docs, screenshots, last commits | Done |
 | M8 | Home-button visibility switches, All Apps pinning, 16-button adaptive grid, keep-awake | Done |
+| M9 | Accent colors, battery toggle, fading hint, user icons, Media equalizer, install rule | Done |
 
 ## 5. Verification checklist
 
 - [x] `flutter analyze` clean.
-- [x] Unit/widget tests pass (17 tests: PIN, repository, theme, slot visibility, pinned apps, cap, dense grid).
+- [x] Unit/widget tests pass (21 tests: PIN, repository, theme/accent, battery visibility, slot visibility, pinned apps, cap, dense grid, equalizer).
 - [x] Debug APK builds with JDK 21.
 - [x] Installs on API 35 1280×800 tablet.
 - [x] HOME role granted; Home opens CarDash.
@@ -110,7 +120,14 @@ Android (Kotlin)
 - [x] Long-press on an added app removes it; it can be re-added from All Apps.
 - [x] 16 buttons fit at 1280×800 and 1024×600; the grid uses 2–6 columns.
 - [x] `FLAG_KEEP_SCREEN_ON` is present on the dashboard window.
-- [x] Release 0.2.0 installed on a physical Android 17 HyperOS tablet.
+- [x] Six accent choices change the Material theme immediately and persist.
+- [x] Battery switch hides both the battery level and charging bolt.
+- [x] Settings/All apps are the last two Home buttons.
+- [x] A user-installed app (F-Droid) shows its own icon; system apps stay generic.
+- [x] Music equalizer widget animates; native media-active polling is wired.
+- [x] Home hint is gone after two minutes from process start.
+- [x] All Apps search icon is visibly smaller.
+- [x] Release 0.3.0 installed on the emulator and physical Android 17 tablet.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan updated.
 
 ## 6. Known risks and mitigations
@@ -127,11 +144,14 @@ Android (Kotlin)
 5. **Flutter 3.47 / AGP 9.1 / JDK 21**: works on this machine; Java 27 is not the
    validated toolchain. The emulator uses the host GPU; SwiftShader segfaulted
    on the API 35 image, so the helper script defaults to `-gpu host`.
-6. **16-button density**: generic icons plus small labels are the trade-off for
-   a single page. The Settings count and grid scaling make the limit explicit.
+6. **16-button density**: small labels and generic system-app icons are the
+   trade-off for a single page. The Settings count and grid scaling make the
+   limit explicit.
 7. **Screen-on battery use**: the flag applies only while the dashboard is
    foreground; it is not a background wake lock.
-8. **Uninstall/reinstall** may drop the HOME role; Settings and the installer
+8. **Media attribution**: the equalizer follows `AudioManager.isMusicActive`,
+   not a specific package. Exact attribution would require notification access.
+9. **Uninstall/reinstall** may drop the HOME role; Settings and the installer
    script can restore it.
 
 ## 7. Out of scope (for now)
@@ -155,3 +175,8 @@ Android (Kotlin)
   a 16-button cap with an adaptive 2–6 column grid, pinned-app removal, and a
   foreground keep-screen-on flag. Verified 17 tests, 16-button layouts at
   1280×800 and 1024×600, cap/removal/re-add, and 0.2.0 on the physical tablet.
+- 2026-10-29: Added six accent choices, battery/charging visibility, a two-minute
+  fading hint anchored to process start, Settings/All apps last, user-app icons,
+  a media-active equalizer, and a smaller All Apps search icon. Added the
+  two-attempt ADB install rule. Verified 21 tests, accent/battery toggles, a
+  user-app icon (F-Droid), hint expiry, and 0.3.0 on the emulator/tablet.
