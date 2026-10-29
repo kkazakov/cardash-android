@@ -8,6 +8,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.view.KeyEvent
+import android.view.WindowManager
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -35,6 +36,15 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
             "getStatus" -> result.success(readStatus())
             "getVolume" -> result.success(readVolume())
             "isMusicPlaying" -> result.success(isMusicPlaying())
+            "setKeepScreenOn" -> {
+                val enabled = call.argument<Boolean>("enabled")
+                if (enabled == null) {
+                    result.error("bad_arguments", "An enabled flag is required.", null)
+                    return
+                }
+                setKeepScreenOn(enabled)
+                result.success(true)
+            }
             "mediaKey" -> {
                 val action = call.argument<String>("action")
                 if (action == null) {
@@ -99,6 +109,20 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
             audioManager().isMusicActive
         } catch (_: Throwable) {
             false
+        }
+    }
+
+    private fun setKeepScreenOn(enabled: Boolean) {
+        activity.runOnUiThread {
+            try {
+                if (enabled) {
+                    activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            } catch (_: Throwable) {
+                // Window flags are best-effort.
+            }
         }
     }
 

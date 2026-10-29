@@ -54,6 +54,16 @@ void main() {
     expect(first.size, greaterThan(64));
   });
 
+  testWidgets('16 buttons fit at the 1280x720 layout', (tester) async {
+    await _pumpGrid(tester, size: const Size(755, 500), compact: false);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ShortcutTile), findsNWidgets(16));
+    final first = tester.widget<ShortcutTile>(find.byType(ShortcutTile).first);
+    expect(first.size, lessThanOrEqualTo(196));
+    expect(first.size, greaterThan(64));
+  });
+
   testWidgets('16 buttons fit at the 1024x600 compact layout', (tester) async {
     await _pumpGrid(tester, size: const Size(559, 476), compact: true);
 

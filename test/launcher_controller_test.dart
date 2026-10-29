@@ -48,6 +48,9 @@ class FakeLauncherPlatform implements LauncherPlatform {
 
   @override
   Future<bool> openNotificationAccessSettings() async => true;
+
+  @override
+  Future<void> setKeepScreenOn(bool enabled) async {}
 }
 
 List<AppEntry> _apps(int count) {

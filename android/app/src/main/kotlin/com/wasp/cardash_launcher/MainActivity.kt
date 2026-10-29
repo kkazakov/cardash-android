@@ -3,7 +3,6 @@ package com.wasp.cardash_launcher
 import android.media.AudioManager
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -12,14 +11,6 @@ class MainActivity : FlutterActivity() {
     private var systemBridge: SystemBridge? = null
     private var telemetryBridge: TelemetryBridge? = null
     private var mediaBridge: MediaBridge? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        // The dashboard is the car's screen. Keep it awake while this window is
-        // visible; Android clears the flag automatically when the activity is
-        // no longer in front.
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

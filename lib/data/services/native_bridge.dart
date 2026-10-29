@@ -41,6 +41,8 @@ abstract class LauncherPlatform {
   Future<MediaPlayback> getMediaState();
 
   Future<bool> openNotificationAccessSettings();
+
+  Future<void> setKeepScreenOn(bool enabled);
 }
 
 class NativeBridge implements LauncherPlatform {
@@ -188,6 +190,19 @@ class NativeBridge implements LauncherPlatform {
       return false;
     } on MissingPluginException {
       return false;
+    }
+  }
+
+  @override
+  Future<void> setKeepScreenOn(bool enabled) async {
+    try {
+      await _systemChannel.invokeMethod<dynamic>('setKeepScreenOn', {
+        'enabled': enabled,
+      });
+    } on PlatformException {
+      // Older builds simply keep the window behaviour unchanged.
+    } on MissingPluginException {
+      // Nothing to apply outside Android.
     }
   }
 

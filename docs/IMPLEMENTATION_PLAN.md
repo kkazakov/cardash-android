@@ -41,7 +41,9 @@ compatibility:
 - Dark surfaces are tinted by the selected accent instead of retaining a green base.
 - PIN is requested **only on a cold start**, never on resume or screen-off.
 - The screen stays awake while CarDash is the foreground window.
-- Landscape-only; tablet-first 1280×800; Android 10 minimum.
+- Landscape-only; tablet-first 1280×800, also verified at 1280×720; Android 10 minimum.
+- Settings keeps the display awake by default; the user can switch to the system timeout.
+- Long-press on empty Home enters a black night overlay with a very dim clock; tap wakes.
 - Package: `com.wasp.cardash_launcher`. Display name: **CarDash**.
 
 ## 2. Decisions and why
@@ -72,7 +74,8 @@ compatibility:
 | Weather fallback | Open-Meteo + one-shot device location, Settings toggle | No API key/account; hide the row on any failure. |
 | Temperature priority | OBD ambient, else location weather | OBD wins whenever a fresh value exists. |
 | Accent background | Dark canvas/surfaces/borders blend toward the accent | Fixes the green base showing through when Blue is selected. |
-| Screen | `FLAG_KEEP_SCREEN_ON` while foreground | The dashboard is the car display; no wake-lock permission needed. |
+| Screen | `FLAG_KEEP_SCREEN_ON` controlled by the Settings keep-awake switch | Default on; no wake-lock permission, and off restores the system display timeout. |
+| Night mode | Long-press empty background; black overlay + dim clock; tap wakes | Quiet night display without changing panel brightness or adding a wake lock. |
 | Theme | Light / Dark / Automatic with fixed 19:00–07:00 window | No location permission or network; time pickers make the window adjustable. |
 | PIN | Four digits, salted PBKDF2 hash, cold start only | Matches the explicit instruction; no re-lock while running. |
 | Min Android | API 29 (Android 10) | Requested minimum; no in-scope API requires newer. |
@@ -90,6 +93,8 @@ Flutter
     ClockBlock / StatusCluster / VolumeCard / ShortcutGrid
     LauncherController  -> apps, slots, pinned apps, 16-button cap, default-home state
     SystemController    -> battery/Wi-Fi/volume/media state + media keys
+    DisplayController   -> persisted keep-awake window flag
+    HomeScreen          -> NightModeOverlay on empty-background long press
   AllAppsScreen / AppPickerSheet
   SettingsScreen -> General / Car data / Security
   PinSetupScreen / LockScreen -> LockController -> PinService
@@ -131,6 +136,7 @@ Android (Kotlin)
 | M12 | Accent-tinted dark theme, OBD-II adapter/telemetry, location weather fallback, Car data Settings | Done |
 | M13 | Play/pause volume ring, Settings gear in status area, 16-button cap without Settings | Done |
 | M14 | Song-progress ring, scrolling now-playing title, notification-access Settings card | Done |
+| M15 | Keep-awake Settings switch (default on), night mode, 1280×720 layout | Done |
 
 ## 5. Verification checklist
 
@@ -152,8 +158,9 @@ Android (Kotlin)
 - [x] Navigation/Music/Radio switches hide/show buttons, persist, and preserve assignments.
 - [x] All Apps long-press pins apps; the 16-button cap rejects a 17th button.
 - [x] Long-press on an added app removes it; it can be re-added from All Apps.
-- [x] 16 buttons fit at 1280×800 and 1024×600; the grid uses 2–6 columns.
-- [x] `FLAG_KEEP_SCREEN_ON` is present on the dashboard window.
+- [x] 16 buttons fit at 1280×800, 1280×720 and 1024×600; the grid uses 2–6 columns.
+- [x] `FLAG_KEEP_SCREEN_ON` follows the keep-awake switch: present by default, cleared when off and restored when on.
+- [x] Long-press on empty Home enters night mode; card/button long-presses are unaffected; tapping wakes.
 - [x] Six accent choices change the Material theme immediately and persist.
 - [x] Battery switch hides both the battery level and charging bolt.
 - [x] Settings is next to Wi-Fi; All apps is the last grid button.
@@ -171,13 +178,13 @@ Android (Kotlin)
 - [x] OBD economy/card tests pass; native ELM327 path compiles.
 - [x] Location permission, reverse geocoding and Open-Meteo fallback verified live (Ukiah, 17°C).
 - [x] Temperature row renders below the date and follows OBD/weather priority.
-- [x] Circled ring shows song progress; 41 tests include media keys, metadata,
-  progress, the marquee and the ring.
+- [x] Circled ring shows song progress; 44 tests include media keys, metadata,
+  progress, the marquee, the ring, keep-awake and night mode.
 - [x] Scrolling title/artist verified with a live Chrome MediaSession; pause holds
   both the ring and scroll position, resume continues.
 - [x] Settings → Media grants notification access and shows Granted.
 - [x] Settings gear is next to Wi-Fi; the grid ends with All apps.
-- [x] Release 0.8.0 installed on the emulator and physical Android 17 tablet.
+- [x] Release 0.9.0 installed on the emulator and physical Android 17 tablet.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
 ## 6. Known risks and mitigations
@@ -262,3 +269,7 @@ Android (Kotlin)
   notification-access grant; no notification content is read. Verified metadata,
   progress, scrolling/pause/resume with a live Chrome media session, 41 tests and
   0.8.0 on emulator/tablet.
+- 2026-10-29: Added a default-on keep-awake switch, a black long-press night mode
+  with a dim clock, and verified the 16-button layout at 1280×720. Verified the
+  native window flag toggles off/on, night mode/card long-press isolation, 44 tests
+  and 0.9.0 on emulator/tablet.

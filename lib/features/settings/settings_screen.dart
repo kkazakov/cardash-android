@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/display_controller.dart';
 import '../../core/theme/accent_choice.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_controller.dart';
@@ -24,6 +25,7 @@ class SettingsScreen extends StatelessWidget {
     final colors = context.colors;
     final theme = Theme.of(context);
     final themeController = context.watch<ThemeController>();
+    final display = context.watch<DisplayController>();
     final launcher = context.watch<LauncherController>();
     final system = context.watch<SystemController>();
     final lock = context.watch<LockController>();
@@ -180,6 +182,11 @@ class SettingsScreen extends StatelessWidget {
                               themeController.setShowBattery(value);
                             },
                           ),
+                          Divider(color: colors.border, height: 24),
+                          _KeepScreenOnRow(
+                            value: display.keepScreenOn,
+                            onChanged: display.setKeepScreenOn,
+                          ),
                           Divider(color: colors.border, height: 30),
                           Row(
                             children: [
@@ -327,7 +334,7 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 28),
                     Center(
                       child: Text(
-                        'CarDash 0.8.0 · Android 10+',
+                        'CarDash 0.9.0 · Android 10+',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.inkFaint,
                         ),
@@ -569,6 +576,66 @@ class _SettingsSwitch extends StatelessWidget {
         ),
         trackOutlineColor: WidgetStatePropertyAll(colors.border),
       ),
+    );
+  }
+}
+
+class _KeepScreenOnRow extends StatelessWidget {
+  const _KeepScreenOnRow({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final theme = Theme.of(context);
+
+    return Row(
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: colors.surfaceStrong,
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: colors.border),
+          ),
+          alignment: Alignment.center,
+          child: AppIcon(
+            'assets/icons/clock.svg',
+            size: 18,
+            color: colors.inkMuted,
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Prevent CarDash from sleeping',
+                style: theme.textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Keep the display on while CarDash is in front. Turn off to use the system screen timeout.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        _SettingsSwitch(
+          value: value,
+          semanticsLabel: value
+              ? 'Allow the display to sleep'
+              : 'Prevent CarDash from sleeping',
+          onChanged: onChanged,
+        ),
+      ],
     );
   }
 }

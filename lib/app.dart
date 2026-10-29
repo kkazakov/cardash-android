@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/display_controller.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/home/home_screen.dart';
 import 'features/home/launcher_controller.dart';
@@ -50,6 +51,7 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
         _applyImmersive();
         context.read<ThemeController>().refreshNow();
         system.start();
+        unawaited(context.read<DisplayController>().apply());
         unawaited(context.read<ObdController>().start());
         unawaited(context.read<WeatherController>().start());
         context.read<LauncherController>().refresh();

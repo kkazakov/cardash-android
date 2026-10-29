@@ -25,6 +25,7 @@ class SettingsRepository {
   static const _homeRoleHintShownKey = 'onboarding.homeRoleHintShown';
   static const _obdAddressKey = 'obd.adapterAddress';
   static const _weatherTemperatureKey = 'weather.locationTemperature';
+  static const _keepScreenOnKey = 'display.keepScreenOn';
 
   ThemePreference get themePreference {
     return ThemePreference.fromStorage(_prefs.getString(_themeKey));
@@ -53,6 +54,11 @@ class SettingsRepository {
     return _prefs.getBool(_weatherTemperatureKey) ?? false;
   }
 
+  /// The dashboard keeps the display awake by default.
+  bool get keepScreenOn {
+    return _prefs.getBool(_keepScreenOnKey) ?? true;
+  }
+
   Future<void> setThemePreference(ThemePreference preference) {
     return _prefs.setString(_themeKey, preference.storageValue);
   }
@@ -79,6 +85,10 @@ class SettingsRepository {
 
   Future<void> setWeatherLocationTemperature(bool enabled) {
     return _prefs.setBool(_weatherTemperatureKey, enabled);
+  }
+
+  Future<void> setKeepScreenOn(bool enabled) {
+    return _prefs.setBool(_keepScreenOnKey, enabled);
   }
 
   Future<void> setNightWindow({

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/display_controller.dart';
 import 'core/theme/theme_controller.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/services/native_bridge.dart';
@@ -40,6 +41,8 @@ Future<void> main() async {
   final telemetry = NativeTelemetryBridge();
 
   final themeController = ThemeController(settings);
+  final displayController = DisplayController(platform, settings);
+  await displayController.initialize();
   final launcherController = LauncherController(platform, settings)
     ..initialize();
   final systemController = SystemController(platform);
@@ -53,6 +56,7 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: themeController),
+        ChangeNotifierProvider.value(value: displayController),
         ChangeNotifierProvider.value(value: launcherController),
         ChangeNotifierProvider.value(value: systemController),
         ChangeNotifierProvider.value(value: obdController),

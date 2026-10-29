@@ -17,6 +17,7 @@ import 'pinned_app_actions.dart';
 import 'system_controller.dart';
 import 'weather_controller.dart';
 import 'widgets/clock_block.dart';
+import 'widgets/night_mode_overlay.dart';
 import 'widgets/obd_card.dart';
 import 'widgets/shortcut_grid.dart';
 import 'widgets/status_cluster.dart';
@@ -24,8 +25,23 @@ import 'widgets/volume_card.dart';
 
 /// The only home page. No app bar, no dock, no pages: information, the main
 /// volume control, and up to 16 configurable shortcuts.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _nightMode = false;
+
+  void _enterNightMode() {
+    setState(() => _nightMode = true);
+  }
+
+  void _leaveNightMode() {
+    setState(() => _nightMode = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +132,13 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
+            if (!_nightMode)
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onLongPress: _enterNightMode,
+                ),
+              ),
             const _FirstRunLauncherTip(),
             Positioned(
               top: -190,
@@ -232,6 +255,10 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
+            if (_nightMode)
+              Positioned.fill(
+                child: NightModeOverlay(onDismiss: _leaveNightMode),
+              ),
           ],
         ),
       ),

@@ -72,11 +72,14 @@ void main() {
       final repository = SettingsRepository(prefs);
 
       expect(repository.obdAdapterAddress, isNull);
+      expect(repository.keepScreenOn, isTrue);
       expect(repository.weatherLocationTemperature, isFalse);
       await repository.setObdAdapterAddress('00:11:22:33:44:55');
       await repository.setWeatherLocationTemperature(true);
+      await repository.setKeepScreenOn(false);
       expect(repository.obdAdapterAddress, '00:11:22:33:44:55');
       expect(repository.weatherLocationTemperature, isTrue);
+      expect(repository.keepScreenOn, isFalse);
 
       await repository.setObdAdapterAddress(null);
       expect(repository.obdAdapterAddress, isNull);

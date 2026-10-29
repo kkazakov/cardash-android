@@ -50,6 +50,9 @@ class _MediaPlatform implements LauncherPlatform {
 
   @override
   Future<bool> openNotificationAccessSettings() async => true;
+
+  @override
+  Future<void> setKeepScreenOn(bool enabled) async {}
 }
 
 void main() {
