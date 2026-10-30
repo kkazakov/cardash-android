@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Geocoder
 import android.location.Location
@@ -13,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -68,6 +70,7 @@ class TelemetryBridge(private val activity: Activity) : MethodChannel.MethodCall
         when (call.method) {
             "listBondedDevices" -> listBondedDevices(result)
             "isBluetoothEnabled" -> result.success(bluetoothAdapter()?.isEnabled == true)
+            "openBluetoothSettings" -> result.success(openBluetoothSettings())
             "ensureBluetoothPermission" -> ensurePermission(KIND_BLUETOOTH, result)
             "ensureLocationPermission" -> ensurePermission(KIND_LOCATION, result)
             "getLocation" -> getLocation(result)
@@ -117,6 +120,17 @@ class TelemetryBridge(private val activity: Activity) : MethodChannel.MethodCall
             activity.getSystemService(BluetoothManager::class.java)?.adapter
         } catch (_: Throwable) {
             null
+        }
+    }
+
+    private fun openBluetoothSettings(): Boolean {
+        return try {
+            val intent = Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            activity.startActivity(intent)
+            true
+        } catch (_: Throwable) {
+            false
         }
     }
 

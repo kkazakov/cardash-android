@@ -102,3 +102,23 @@ notifyListeners();
 - OBD is Bluetooth Classic SPP, bonded-only and read-only, and still needs a real-car test; weather uses Open-Meteo and one-shot location and stores no coordinates.
 - The circular ring is song progress; its centre is play/pause and the Mute pill is separate. Playback uses Android media keys; title/progress need the user-granted notification access, otherwise the card falls back to Playing / Nothing playing.
 - Reinstalling the app can clear its HOME role; re-run `tool/install.sh` or use Settings > Home app.
+
+## 7. Releasing and deploying updates
+
+Remote: `origin` = `https://git.krasi.net/kkazakov/car-interface-android.git`, branch `main`. Push with `git push origin main`; never force-push. The host runs **Gogs** (not Gitea); the public Releases page is `https://git.krasi.net/kkazakov/car-interface-android/releases`.
+
+Release checklist:
+
+1. Keep `version:` in `pubspec.yaml` and `appVersion` in `lib/core/app_version.dart` identical. Increment versionCode.
+2. Run `./tool/check.sh`.
+3. Build the universal APK:
+   `JAVA_HOME=/usr/lib/jvm/java-21-openjdk flutter build apk --release --target-platform android-arm,android-arm64,android-x64`
+4. Copy to `releases/cardash-android-<version>.apk`, write `releases/cardash-android-<version>.apk.sha256`, update `releases/README.md`, then commit and push.
+5. Create a Gogs release at `/releases/new`: tag `v<version>`, target `main`, title/body, link the raw APK:
+   `https://git.krasi.net/kkazakov/car-interface-android/raw/main/releases/cardash-android-<version>.apk`.
+   Gogs attachments cap at 32 MB, so the ~54 MB universal APK is linked from the release body instead of attached.
+6. Publishing the Gogs release is the deployment for in-app updates. The app queries
+   `https://git.krasi.net/api/v1/repos/kkazakov/car-interface-android/releases`,
+   selects the highest published semver tag, and downloads
+   `/raw/main/releases/cardash-android-<version>.apk`. No app-side release configuration is needed.
+7. The current release build uses the debug signing config. Android still requires the user to confirm installation and allow unknown-app installs once; never attempt silent installation.

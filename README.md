@@ -18,7 +18,7 @@ the normal Android launcher mechanism. No overlays, no root, no kiosk setup.
 ## Download
 
 - [Gogs release page](https://git.krasi.net/kkazakov/car-interface-android/releases) — published releases
-- [cardash-android-1.0.1.apk](releases/cardash-android-1.0.1.apk) — universal Android release
+- [cardash-android-1.0.2.apk](releases/cardash-android-1.0.2.apk) — universal Android release
 - SHA-256 and build details: [releases/README.md](releases/README.md)
 
 Gogs limits release attachments to 32 MB, so the 54 MB universal APK is linked
@@ -236,6 +236,8 @@ the app resumes.
 **Car data**
 - OBD-II adapter dropdown: None plus paired Bluetooth Classic devices.
 - Connection status and a Find/Allow action for Bluetooth permission.
+- If Bluetooth is off: **Open Bluetooth settings** to turn it on, then return
+  and the paired-device list refreshes automatically.
 - Location temperature toggle: “Show temperature from current location if no
   OBD-II connected.” Enabling it asks for location permission.
 - Read-only note: CarDash never writes to the ECU.
@@ -306,9 +308,9 @@ title, artist, progress and pause/resume were verified against a live Chrome
 MediaSession. The OBD hardware path compiles and is covered by the parser/economy
 design, but no ELM327 adapter is available on this machine; socket behavior still
 needs a car test. Release
-The 1.0.1 universal APK is built from this tree. The emulator completed a live
-1.0.0 → 1.0.1 in-app update and shows the yellow update dot; the tablet is on
-the 1.0.1 dot build.
+The 1.0.2 universal APK is built from this tree. The tablet is on 1.0.1 and
+will pick up 1.0.2 through Settings → Updates; the yellow dot appears when the
+new release is published. The emulator has verified the full in-app update path.
 
 ## Troubleshooting the emulator
 

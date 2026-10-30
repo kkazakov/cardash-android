@@ -1,5 +1,14 @@
 # CarDash releases
 
+## 1.0.2 — Bluetooth settings action
+
+- **File:** `cardash-android-1.0.2.apk`
+- **Version:** 1.0.2 (versionCode 14)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `9cecb410c9d6af6e83f13c63d3c9839614f03505ccb47682b646a1e461da916c`
+- **Changes:** adds **Open Bluetooth settings** when Bluetooth is off; no changes
+  to the update installer.
+
 ## 1.0.1 — update-test release
 
 - **File:** `cardash-android-1.0.1.apk`

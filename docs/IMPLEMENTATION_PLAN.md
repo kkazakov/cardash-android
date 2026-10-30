@@ -147,6 +147,7 @@ Android (Kotlin)
 | M15 | Keep-awake Settings switch (default on), night mode, 1280×720 layout | Done |
 | M16 | GPS speed fallback when no OBD adapter and location is already allowed | Done |
 | M17 | Non-blocking Gogs update check; 1.0.1 version-only update-test release | Done |
+| M18 | Bluetooth-off settings action; 1.0.2 release | Done |
 
 ## 5. Verification checklist
 
@@ -199,6 +200,8 @@ Android (Kotlin)
 - [x] 1.0.1 universal APK built and added to `releases/`; release published for update testing.
 - [x] Emulator completed the full in-app 1.0.0 → 1.0.1 download/installer flow.
 - [x] Yellow update dot appears on the Settings gear; 51 tests pass.
+- [x] Bluetooth-off Settings card exposes **Open Bluetooth settings** and refreshes on return.
+- [x] 1.0.2 universal APK built and published for in-app update.
 - [x] Tablet has the 1.0.0 installer build; unknown-app confirmation is user-controlled.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
@@ -295,6 +298,8 @@ Android (Kotlin)
   updater build on emulator/tablet. Published 1.0.1+13 as a version-only update
   test; 50 tests passed. The emulator later completed the in-app 1.0.0 → 1.0.1
   download and package-installer flow.
+- 2026-10-30: Added the Bluetooth-off **Open Bluetooth settings** action and
+  release/deployment runbook. Bumped to 1.0.2+14 and published it for in-app update.
 - 2026-10-30: Versioned the universal Android release as 1.0.0+12 and added
   `releases/cardash-android-1.0.0.apk` with checksum and release notes.
 - 2026-10-29: Centered the now-playing title across the whole media card instead of

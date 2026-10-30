@@ -21,6 +21,8 @@ abstract class TelemetryPlatform {
 
   Future<bool> isBluetoothEnabled();
 
+  Future<bool> openBluetoothSettings();
+
   Future<bool> ensureBluetoothPermission();
 
   Future<bool> ensureLocationPermission();
@@ -67,6 +69,18 @@ class NativeTelemetryBridge implements TelemetryPlatform {
   Future<bool> isBluetoothEnabled() async {
     try {
       return await _channel.invokeMethod<bool>('isBluetoothEnabled') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> openBluetoothSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openBluetoothSettings') ??
+          false;
     } on PlatformException {
       return false;
     } on MissingPluginException {

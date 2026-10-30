@@ -26,6 +26,7 @@ class ObdController extends ChangeNotifier {
   bool _loadingDevices = false;
   String? _devicesError;
   bool _needsBluetoothPermission = false;
+  bool? _bluetoothEnabled;
 
   ObdState _state = const ObdState();
   String? _localError;
@@ -45,6 +46,8 @@ class ObdController extends ChangeNotifier {
 
   bool get needsBluetoothPermission => _needsBluetoothPermission;
 
+  bool? get bluetoothEnabled => _bluetoothEnabled;
+
   bool get connected => _state.connected;
 
   bool get connecting => _state.connecting;
@@ -60,6 +63,7 @@ class ObdController extends ChangeNotifier {
   String get statusLabel {
     if (_loadingDevices) return 'Checking paired devices…';
     if (_needsBluetoothPermission) return 'Bluetooth permission needed';
+    if (_bluetoothEnabled == false) return 'Bluetooth is off';
     if (connecting) return 'Connecting…';
     if (connected) {
       return isFresh ? 'Connected' : 'Connected — waiting for data';
@@ -144,6 +148,7 @@ class ObdController extends ChangeNotifier {
         }
       }
       final enabled = await _platform.isBluetoothEnabled();
+      _bluetoothEnabled = enabled;
       if (!enabled) {
         _needsBluetoothPermission = false;
         _devicesError = 'Bluetooth is turned off.';
@@ -163,6 +168,10 @@ class ObdController extends ChangeNotifier {
       _loadingDevices = false;
       _notify();
     }
+  }
+
+  Future<bool> openBluetoothSettings() {
+    return _platform.openBluetoothSettings();
   }
 
   Future<void> _connect() async {

@@ -46,6 +46,9 @@ class _GpsPlatform implements TelemetryPlatform {
   Future<bool> ensureBluetoothPermission() async => false;
 
   @override
+  Future<bool> openBluetoothSettings() async => true;
+
+  @override
   Future<bool> ensureLocationPermission() async => permission;
 
   @override
