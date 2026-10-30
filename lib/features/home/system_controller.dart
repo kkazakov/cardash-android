@@ -25,6 +25,11 @@ class SystemController extends ChangeNotifier {
   bool _statusBusy = false;
   bool _musicBusy = false;
   bool _musicPlaying = false;
+  bool _volumeSetting = false;
+  bool _showVolumeDiagnostics = false;
+  int _volumeWriteId = 0;
+  int? _lastVolumeTarget;
+  VolumeInfo? _lastVolumeRead;
   MediaPlayback _media = const MediaPlayback();
   bool _disposed = false;
   int _lastNonZeroVolume = 0;
@@ -35,6 +40,24 @@ class SystemController extends ChangeNotifier {
   bool get isMuted => _volume.index <= 0;
   bool get isVolumeFixed => _volume.fixed;
   bool get isMusicPlaying => _musicPlaying;
+
+  String? get volumeDiagnostics {
+    if (!_showVolumeDiagnostics) return null;
+    final write = _lastVolumeTarget == null
+        ? 'none'
+        : '${_lastVolumeTarget!} -> ${_lastVolumeRead?.index ?? '?'}';
+    final streams = _volume.streams.entries
+        .map((entry) => '${entry.key} ${entry.value}')
+        .join('  ');
+    return 'raw ${_volume.index}/${_volume.max}  fixed ${_volume.fixed}\n'
+        'write $write\n'
+        '${streams.isEmpty ? 'streams unavailable' : streams}';
+  }
+
+  void toggleVolumeDiagnostics() {
+    _showVolumeDiagnostics = !_showVolumeDiagnostics;
+    _notify();
+  }
 
   MediaPlayback get media => _media;
 
@@ -67,13 +90,15 @@ class SystemController extends ChangeNotifier {
   }
 
   Future<void> _pollVolume() async {
-    if (_volumeBusy || !_active) return;
+    if (_volumeBusy || _volumeSetting || !_active) return;
     _volumeBusy = true;
     try {
       final next = await _platform.getVolume();
+      if (_lastVolumeTarget != null) _lastVolumeRead = next;
       if (next.index != _volume.index ||
           next.max != _volume.max ||
-          next.fixed != _volume.fixed) {
+          next.fixed != _volume.fixed ||
+          !mapEquals(next.streams, _volume.streams)) {
         _volume = next;
         if (next.index > 0) _lastNonZeroVolume = next.index;
         _notify();
@@ -118,13 +143,34 @@ class SystemController extends ChangeNotifier {
   }
 
   Future<void> setVolume(int index) async {
-    if (_volume.fixed) return;
     final max = _volume.max <= 0 ? 15 : _volume.max;
     final clamped = index.clamp(0, max);
-    _volume = VolumeInfo(index: clamped, max: max);
+    if (_volume.fixed) {
+      _lastVolumeTarget = clamped;
+      _lastVolumeRead = _volume;
+      return;
+    }
+    final writeId = ++_volumeWriteId;
+    _lastVolumeTarget = clamped;
+    _volumeSetting = true;
+    _volume = VolumeInfo(index: clamped, max: max, streams: _volume.streams);
     if (clamped > 0) _lastNonZeroVolume = clamped;
     _notify();
-    await _platform.setVolume(clamped);
+    try {
+      await _platform.setVolume(clamped);
+      if (writeId != _volumeWriteId) return;
+      final actual = await _platform.getVolume();
+      if (writeId != _volumeWriteId) return;
+      _lastVolumeRead = actual;
+      _volume = actual;
+      if (actual.index > 0) _lastNonZeroVolume = actual.index;
+      if (!actual.fixed && actual.index != clamped) {
+        _showVolumeDiagnostics = true;
+      }
+      _notify();
+    } finally {
+      if (writeId == _volumeWriteId) _volumeSetting = false;
+    }
   }
 
   Future<void> adjustVolume(int delta) => setVolume(_volume.index + delta);

@@ -157,6 +157,7 @@ Android (Kotlin)
 | M18 | Bluetooth-off settings action; 1.0.2 release | Done |
 | M19 | OBD-II/Speed/Temperature Settings cards; source switches; 10-minute first-install hint; 1.0.3 | Done |
 | M20 | Fixed-volume car detection; relative volume fallback; 1.0.4 | Done |
+| M21 | On-screen volume diagnostics and stream snapshots; 1.0.5 | Done |
 
 ## 5. Verification checklist
 
@@ -171,6 +172,7 @@ Android (Kotlin)
 - [x] Launch Navigation/Music/Radio full-screen and return Home (verified with Maps and YouTube Music).
 - [x] Volume slider, mute and hardware-key synchronization (keys are routed to `STREAM_MUSIC` while the dashboard is foreground).
 - [x] Fixed-volume car units disable the slider and pass hardware keys through; absolute-write failures fall back to relative stream steps.
+- [x] Volume diagnostics expose raw stream values and last-write results on screen and under the `CarDashVolume` logcat tag.
 - [x] Light theme, dark theme and automatic switch.
 - [x] PIN set/change/remove; cold start shows lock; wrong PIN; no re-lock after returning from an app.
 - [x] Verify 1024×600 compact layout (`adb shell wm size 1024x600`).
@@ -209,14 +211,14 @@ Android (Kotlin)
 - [x] 1.0.0 updater build installed on emulator/tablet; it reported up to date before 1.0.1.
 - [x] 1.0.1 universal APK built and added to `releases/`; release published for update testing.
 - [x] Emulator completed the full in-app 1.0.0 → 1.0.1 download/installer flow.
-- [x] Yellow update dot appears on the Settings gear; 65 tests pass.
+- [x] Yellow update dot appears on the Settings gear; 66 tests pass.
 - [x] Bluetooth-off Settings card exposes **Open Bluetooth settings** and refreshes on return.
 - [x] 1.0.2 universal APK built and published for in-app update.
 - [x] Settings split into separate OBD-II, Speed and Temperature cards; OBD-II holds adapter settings only.
 - [x] Speed and Temperature toggles hide/show their Home elements and persist.
 - [x] OBD/GPS source switches appear while an adapter is selected and persist.
 - [x] Onboarding hint is limited to ten minutes after a fresh install; upgraded installs never show it.
-- [x] 65 tests pass, including the onboarding window and source preferences.
+- [x] 66 tests pass, including the onboarding window and source preferences.
 - [x] 1.0.3 universal APK built and published for in-app update.
 - [x] Tablet has the 1.0.0 installer build; unknown-app confirmation is user-controlled.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
@@ -319,10 +321,14 @@ Android (Kotlin)
 - 2026-10-30: Split Settings into OBD-II, Speed and Temperature cards, added
   independent show/hide switches plus OBD/GPS and OBD/weather source switches,
   and limited the long-press hint to ten minutes after a fresh install. Bumped to
-  1.0.3+15; 65 tests pass.
+  1.0.3+15; 66 tests pass.
 - 2026-10-30: Added fixed-volume detection and a relative volume-step fallback
   for car units that ignore absolute `setStreamVolume`; fixed-volume sliders now
   explain that the vehicle amplifier owns the level. Bumped to 1.0.4+16.
+- 2026-10-30: Added a long-press volume diagnostics panel with all stream
+  indices and the last target/actual write, plus `CarDashVolume` logcat output,
+  to identify devices that ignore both absolute and relative volume writes.
+  Bumped to 1.0.5+17; 66 tests pass.
 - 2026-10-30: Versioned the universal Android release as 1.0.0+12 and added
   `releases/cardash-android-1.0.0.apk` with checksum and release notes.
 - 2026-10-29: Centered the now-playing title across the whole media card instead of

@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
+import android.util.Log
 import android.view.KeyEvent
 import android.view.WindowManager
 import io.flutter.plugin.common.BinaryMessenger
@@ -18,9 +19,11 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
 
     companion object {
         const val CHANNEL = "com.wasp.cardash_launcher/system"
+        private const val VOLUME_TAG = "CarDashVolume"
     }
 
     private var channel: MethodChannel? = null
+    private var lastVolumeLog: String? = null
 
     fun attach(messenger: BinaryMessenger) {
         channel = MethodChannel(messenger, CHANNEL).also { it.setMethodCallHandler(this) }
@@ -98,11 +101,37 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
 
     private fun readVolume(): Map<String, Any?> {
         val audio = audioManager()
-        return mapOf(
-            "index" to audio.getStreamVolume(AudioManager.STREAM_MUSIC),
-            "max" to audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
-            "fixed" to audio.isVolumeFixed,
-        )
+        val snapshot =
+            mapOf(
+                "index" to streamVolume(audio, AudioManager.STREAM_MUSIC),
+                "max" to audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+                "fixed" to audio.isVolumeFixed,
+                "streams" to
+                    mapOf(
+                        "music" to streamVolume(audio, AudioManager.STREAM_MUSIC),
+                        "voice" to streamVolume(audio, AudioManager.STREAM_VOICE_CALL),
+                        "ring" to streamVolume(audio, AudioManager.STREAM_RING),
+                        "alarm" to streamVolume(audio, AudioManager.STREAM_ALARM),
+                        "notif" to streamVolume(audio, AudioManager.STREAM_NOTIFICATION),
+                        "system" to streamVolume(audio, AudioManager.STREAM_SYSTEM),
+                        "dtmf" to streamVolume(audio, AudioManager.STREAM_DTMF),
+                        "access" to streamVolume(audio, AudioManager.STREAM_ACCESSIBILITY),
+                    ),
+            )
+        val log = snapshot.toString()
+        if (log != lastVolumeLog) {
+            lastVolumeLog = log
+            Log.i(VOLUME_TAG, "read $log")
+        }
+        return snapshot
+    }
+
+    private fun streamVolume(audio: AudioManager, stream: Int): Int {
+        return try {
+            audio.getStreamVolume(stream)
+        } catch (_: Throwable) {
+            -1
+        }
     }
 
     private fun isMusicPlaying(): Boolean {
@@ -149,19 +178,26 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
             val audio = audioManager()
             // A fixed-volume policy means the car amplifier owns the level;
             // software volume changes are intentionally ignored by Android.
-            if (audio.isVolumeFixed) return false
+            if (audio.isVolumeFixed) {
+                Log.i(VOLUME_TAG, "set $index rejected: fixed volume")
+                return false
+            }
 
             val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
             val target = index.coerceIn(0, max)
             val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
             val after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+            Log.i(VOLUME_TAG, "set target=$target before=$before after=$after max=$max")
             if (after == target) return true
 
             // Some head units ignore absolute volume writes but accept the
             // same relative steps as the hardware volume keys.
-            if (after == before) adjustTo(audio, target, after) else false
-        } catch (_: Throwable) {
+            val result = if (after == before) adjustTo(audio, target, after) else false
+            Log.i(VOLUME_TAG, "relative fallback result=$result now=${streamVolume(audio, AudioManager.STREAM_MUSIC)}")
+            result
+        } catch (error: Throwable) {
+            Log.i(VOLUME_TAG, "set $index failed: $error")
             false
         }
     }

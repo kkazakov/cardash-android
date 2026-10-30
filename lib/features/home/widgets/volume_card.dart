@@ -22,6 +22,8 @@ class VolumeCard extends StatefulWidget {
     required this.onPlayPause,
     required this.media,
     this.compact = false,
+    this.diagnostics,
+    this.onToggleDiagnostics,
   });
 
   final VolumeInfo volume;
@@ -31,6 +33,8 @@ class VolumeCard extends StatefulWidget {
   final VoidCallback onPlayPause;
   final MediaPlayback media;
   final bool compact;
+  final String? diagnostics;
+  final VoidCallback? onToggleDiagnostics;
 
   @override
   State<VolumeCard> createState() => _VolumeCardState();
@@ -87,24 +91,30 @@ class _VolumeCardState extends State<VolumeCard> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Media volume',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: colors.inkMuted,
-                            fontSize: compact ? 12 : 13,
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onLongPress: widget.onToggleDiagnostics,
+                      child: Row(
+                        children: [
+                          Text(
+                            'Media volume',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colors.inkMuted,
+                              fontSize: compact ? 12 : 13,
+                            ),
                           ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '$_percent%',
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontSize: compact ? 24 : 28,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                          const Spacer(),
+                          Text(
+                            '$_percent%',
+                            style: theme.textTheme.headlineMedium?.copyWith(
+                              fontSize: compact ? 24 : 28,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 2),
                     SliderTheme(
@@ -213,6 +223,26 @@ class _VolumeCardState extends State<VolumeCard> {
                           ),
                         ],
                       ),
+                    if (widget.diagnostics != null) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceStrong,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Text(
+                          widget.diagnostics!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.inkMuted,
+                            fontSize: 10,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

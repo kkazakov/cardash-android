@@ -244,6 +244,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   onPlayPause: () =>
                                       unawaited(_toggleMusic(context)),
                                   media: system.media,
+                                  diagnostics: system.volumeDiagnostics,
+                                  onToggleDiagnostics:
+                                      system.toggleVolumeDiagnostics,
                                 ),
                               ],
                             ),

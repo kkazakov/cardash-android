@@ -136,4 +136,28 @@ void main() {
     expect(controller.volume.index, 100);
     controller.stop();
   });
+
+  test('a rejected volume write reverts and exposes diagnostics', () async {
+    final platform = _MediaPlatform()
+      ..volume = const VolumeInfo(
+        index: 100,
+        max: 100,
+        streams: {'music': 100, 'system': 8},
+      );
+    final controller = SystemController(platform);
+    await controller.start();
+    addTearDown(controller.dispose);
+
+    await controller.setVolume(25);
+
+    expect(platform.volumeWrites, contains(25));
+    expect(controller.volume.index, 100);
+    expect(controller.volumeDiagnostics, isNotNull);
+    expect(controller.volumeDiagnostics, contains('25 -> 100'));
+    expect(controller.volumeDiagnostics, contains('music 100'));
+
+    controller.toggleVolumeDiagnostics();
+    expect(controller.volumeDiagnostics, isNull);
+    controller.stop();
+  });
 }

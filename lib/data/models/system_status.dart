@@ -21,7 +21,12 @@ class SystemStatus {
 
 /// Current media-stream volume and its maximum.
 class VolumeInfo {
-  const VolumeInfo({this.index = 0, this.max = 15, this.fixed = false});
+  const VolumeInfo({
+    this.index = 0,
+    this.max = 15,
+    this.fixed = false,
+    this.streams = const {},
+  });
 
   final int index;
   final int max;
@@ -30,11 +35,24 @@ class VolumeInfo {
   /// on car head units). Apps cannot change that volume.
   final bool fixed;
 
+  /// Raw indices for every stream, used by the on-screen diagnostics panel.
+  final Map<String, int> streams;
+
   factory VolumeInfo.fromMap(Map<dynamic, dynamic> map) {
+    final rawStreams = map['streams'];
+    final streams = <String, int>{};
+    if (rawStreams is Map) {
+      rawStreams.forEach((key, value) {
+        if (key is String && value is num) {
+          streams[key] = value.toInt();
+        }
+      });
+    }
     return VolumeInfo(
       index: (map['index'] as num?)?.toInt() ?? 0,
       max: (map['max'] as num?)?.toInt() ?? 15,
       fixed: map['fixed'] == true,
+      streams: streams,
     );
   }
 

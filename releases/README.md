@@ -1,5 +1,18 @@
 # CarDash releases
 
+## 1.0.5 — Volume diagnostics
+
+- **File:** `cardash-android-1.0.5.apk`
+- **Version:** 1.0.5 (versionCode 17)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `d3fcd888d4b742a3c636d65126c9d0e4a9550a0d04db0eceef9cd6a18be0fcc2`
+- **Signing:** project debug key matching all releases.
+- **Changes:** adds a long-press **Media volume** diagnostics panel showing the
+  raw `index/max`, fixed-volume flag, every audio stream level, and the last
+  target/actual volume write. The same data is logged under `CarDashVolume`.
+  This release is for identifying car units that ignore both absolute and
+  relative volume writes.
+
 ## 1.0.4 — Car volume fix
 
 - **File:** `cardash-android-1.0.4.apk`
