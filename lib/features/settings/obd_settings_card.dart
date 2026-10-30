@@ -7,17 +7,16 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../data/models/bluetooth_device_info.dart';
 import '../home/obd_controller.dart';
-import '../home/weather_controller.dart';
 
-/// Settings card for the optional ELM327 adapter and location weather.
-class CarDataSection extends StatefulWidget {
-  const CarDataSection({super.key});
+/// Settings card for the optional Bluetooth Classic ELM327 adapter only.
+class ObdSettingsCard extends StatefulWidget {
+  const ObdSettingsCard({super.key});
 
   @override
-  State<CarDataSection> createState() => _CarDataSectionState();
+  State<ObdSettingsCard> createState() => _ObdSettingsCardState();
 }
 
-class _CarDataSectionState extends State<CarDataSection>
+class _ObdSettingsCardState extends State<ObdSettingsCard>
     with WidgetsBindingObserver {
   @override
   void initState() {
@@ -51,7 +50,6 @@ class _CarDataSectionState extends State<CarDataSection>
     final colors = context.colors;
     final theme = Theme.of(context);
     final obd = context.watch<ObdController>();
-    final weather = context.watch<WeatherController>();
 
     final selected = obd.selectedAddress;
     final options = <BluetoothDeviceInfo>[...obd.devices];
@@ -212,77 +210,6 @@ class _CarDataSectionState extends State<CarDataSection>
           'reads standard OBD-II PIDs; it never writes.',
           style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
         ),
-        Divider(color: colors.border, height: 30),
-        Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: colors.surfaceStrong,
-                borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: colors.border),
-              ),
-              alignment: Alignment.center,
-              child: AppIcon(
-                'assets/icons/cloud.svg',
-                size: 18,
-                color: colors.inkMuted,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Location temperature',
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Show temperature from current location if no OBD-II connected.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.inkMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Switch(
-              value: weather.enabled,
-              onChanged: (value) async {
-                final ok = await weather.setEnabled(value);
-                if (!ok && context.mounted) {
-                  _message(
-                    context,
-                    weather.error ??
-                        'Location permission is required for weather.',
-                  );
-                }
-              },
-              thumbColor: WidgetStateProperty.resolveWith<Color?>(
-                (states) => states.contains(WidgetState.selected)
-                    ? colors.accentInk
-                    : colors.inkFaint,
-              ),
-              trackColor: WidgetStateProperty.resolveWith<Color?>(
-                (states) => states.contains(WidgetState.selected)
-                    ? colors.accent
-                    : colors.surfaceStrong,
-              ),
-              trackOutlineColor: WidgetStatePropertyAll(colors.border),
-            ),
-          ],
-        ),
-        if (weather.enabled && weather.error != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            weather.error!,
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
-          ),
-        ],
       ],
     );
   }

@@ -1,6 +1,6 @@
 # CarDash implementation plan
 
-_Last updated: 2026-10-29_
+_Last updated: 2026-10-30_
 
 ## 1. What we are building
 
@@ -25,21 +25,23 @@ compatibility:
 - Every external app opens full-screen through a normal Android `Intent`.
 - Settings: light/dark/automatic theme, six accent colors, battery visibility,
   fixed night window, home-button switches, slot assignment, HOME-role setup,
-  four-digit PIN.
+  four-digit PIN, plus separate **OBD-II**, **Speed** and **Temperature** cards.
 - The stylized Music tile shows an animated equalizer while media audio is
   active.
 - Settings → Media grants notification access for the active MediaSession title,
   duration and position. CarDash does not read notification content.
-- The long-press hint fades away two minutes after app start.
+- The long-press hint is visible only during the first ten minutes after a fresh
+  installation, then never returns. Upgraded installs are migrated to expired.
 - The Home-role banner is gone; a one-time first-run tip points to Settings.
 - Long-pressing a pinned app opens Rename, Change icon and Remove. Rename/icon
   changes persist; Remove needs no confirmation.
 - Optional OBD-II over a paired Bluetooth Classic ELM327: digital speed, throttle
   bar, rolling 5 km MAF economy and ambient temperature.
-- Optional location weather fallback when OBD has no ambient value; red below
-  3°C; no row when unavailable.
-- GPS speed fallback when no OBD adapter is connected and precise location was
-  already granted; stationary shows 0 km/h, with no permission prompt.
+- Speed card with a show/hide switch and, while OBD is selected, an
+  OBD-II/GPS source switch. GPS is the fallback; stationary shows 0 km/h.
+- Temperature row with a show/hide switch and, while OBD is selected, an
+  OBD-II/weather source switch. Open-Meteo weather + location is the fallback;
+  red below 3°C.
 - Non-blocking Gogs update check with a Settings → Updates card and a release-page
   link; no automatic download or silent installation.
 - Dark surfaces are tinted by the selected accent instead of retaining a green base.
@@ -68,17 +70,19 @@ compatibility:
 | Media feedback | Stylized Music tile + animated bars while media is active | Compact visual feedback without adding a media control surface. |
 | Now-playing metadata | MediaSessionManager via a notification-listener component | The only public path to title, duration and position; read-only and scoped to media sessions. |
 | Song progress | Ring fraction from position/duration; scrolling title | Replaces the volume ring as requested; paused state holds position and scroll offset. |
-| Hint lifetime | Two minutes from process start, then fade out | Avoids permanent onboarding chrome; survives widget rebuilds via `AppClock`. |
+| Hint lifetime | Ten minutes from the first launch after a fresh install, then never | Avoids permanent onboarding chrome; upgraded installs migrate to expired. |
 | Home role | Settings row only; one-time first-run tip | Removes permanent dashboard chrome while keeping discovery. |
 | Pinned editing | Long-press menu: Rename / Change icon / Remove | Keeps the home page clean; removal remains immediate. |
 | Custom icon source | Default app icon plus 29 bundled monochrome line icons | Matches the stylized dashboard and follows light/dark theme colors. |
 | OBD transport | Bluetooth Classic SPP, bonded ELM327 only, read-only | No scanning, BLE, USB or Wi-Fi; one native worker serializes requests. |
 | OBD values | Speed, throttle (`49`/`11`), MAF economy, ambient (`46`) | The requested dashboard subset; unsupported PIDs stay hidden. |
 | Economy | 5 km MAF rolling window, petrol constants, fuel-cut guard | Matches the design note; show `—` until 0.5 km. |
-| Weather fallback | Open-Meteo + one-shot device location, Settings toggle | No API key/account; hide the row on any failure. |
-| GPS speed fallback | Poll GPS updates only when no OBD is connected and fine location is already granted | No permission prompt; 0 below 2 km/h to suppress stationary drift. |
+| Weather fallback | Open-Meteo + one-shot device location via the Temperature card | No API key/account; hide the row on any failure. |
+| GPS speed fallback | Poll GPS when speed source is GPS, OBD is unavailable, or the Speed card is off | No permission prompt from this path; 0 below 2 km/h to suppress stationary drift. |
+| Speed source | OBD-II preferred while connected; GPS fallback, switch in Settings | The user can force GPS even with an adapter connected. |
 | Update check | Public Gogs releases API, non-blocking startup check, Settings card | Update downloads the APK and opens Android’s installer; installation stays user-confirmed. Yellow dot on Settings gear when available. |
-| Temperature priority | OBD ambient, else location weather | OBD wins whenever a fresh value exists. |
+| Temperature priority | OBD ambient while its source switch is on, else location weather | OBD wins when fresh; weather is the fallback. |
+| Settings cards | Separate OBD-II, Speed and Temperature cards | Adapter settings stay isolated from display/source choices. |
 | Accent background | Dark canvas/surfaces/borders blend toward the accent | Fixes the green base showing through when Blue is selected. |
 | Screen | `FLAG_KEEP_SCREEN_ON` controlled by the Settings keep-awake switch | Default on; no wake-lock permission, and off restores the system display timeout. |
 | Night mode | Long-press empty background; black overlay + dim clock; tap wakes | Quiet night display without changing panel brightness or adding a wake lock. |
@@ -101,10 +105,11 @@ Flutter
     SystemController    -> battery/Wi-Fi/volume/media state + media keys
     DisplayController   -> persisted keep-awake window flag
     GpsSpeedController  -> GPS speed fallback (permission already granted)
+    TelemetrySettingsController -> speed/temperature visibility + sources
     UpdateController    -> public Gogs release check + release-page link
     HomeScreen          -> NightModeOverlay on empty-background long press
   AllAppsScreen / AppPickerSheet
-  SettingsScreen -> General / Car data / Security
+  SettingsScreen -> General / OBD-II / Speed / Temperature / Security
   PinSetupScreen / LockScreen -> LockController -> PinService
 Android (Kotlin)
   MainActivity -> keep-screen-on, volume keys, permission forwarding
@@ -116,8 +121,9 @@ Android (Kotlin)
 ```
 
 - `SettingsRepository` is the only persistence path for theme, night window,
-  slot visibility/assignments and pinned apps. `flutter_secure_storage` holds
-  the salted PIN hash.
+  slot visibility/assignments, pinned apps, onboarding time, speed/temperature
+  visibility and source choices. `flutter_secure_storage` holds the salted PIN
+  hash.
 - Package enumeration and icon rendering happen on a worker thread in Kotlin and
   are returned as PNG bytes.
 - Timers for volume/status are stopped when the app leaves the foreground.
@@ -148,6 +154,7 @@ Android (Kotlin)
 | M16 | GPS speed fallback when no OBD adapter and location is already allowed | Done |
 | M17 | Non-blocking Gogs update check; 1.0.1 version-only update-test release | Done |
 | M18 | Bluetooth-off settings action; 1.0.2 release | Done |
+| M19 | OBD-II/Speed/Temperature Settings cards; source switches; 10-minute first-install hint; 1.0.3 | Done |
 
 ## 5. Verification checklist
 
@@ -177,7 +184,7 @@ Android (Kotlin)
 - [x] Settings is next to Wi-Fi; All apps is the last grid button.
 - [x] A user-installed app (F-Droid) shows its own icon; system apps stay generic.
 - [x] Music equalizer widget animates; native media-active polling is wired.
-- [x] Home hint is gone after two minutes from process start.
+- [x] Home hint is gone ten minutes after the first launch of a fresh install.
 - [x] All Apps search icon is visibly smaller.
 - [x] No Home-role banner; the first-run tip appears once, then never again.
 - [x] Long-press pinned app shows Rename, Change icon and Remove.
@@ -188,7 +195,7 @@ Android (Kotlin)
 - [x] OBD Settings device dropdown and Bluetooth permission action are present.
 - [x] OBD economy/card tests pass; native ELM327 path compiles.
 - [x] Location permission, reverse geocoding and Open-Meteo fallback verified live (Ukiah, 17°C).
-- [x] Temperature row renders below the date and follows OBD/weather priority.
+- [x] Temperature row renders below the date and follows the selected OBD/weather source.
 - [x] Circled ring shows song progress; 44 tests include media keys, metadata,
   progress, the marquee, the ring, keep-awake and night mode.
 - [x] Scrolling title/artist verified with a live Chrome MediaSession; pause holds
@@ -199,9 +206,15 @@ Android (Kotlin)
 - [x] 1.0.0 updater build installed on emulator/tablet; it reported up to date before 1.0.1.
 - [x] 1.0.1 universal APK built and added to `releases/`; release published for update testing.
 - [x] Emulator completed the full in-app 1.0.0 → 1.0.1 download/installer flow.
-- [x] Yellow update dot appears on the Settings gear; 51 tests pass.
+- [x] Yellow update dot appears on the Settings gear; 63 tests pass.
 - [x] Bluetooth-off Settings card exposes **Open Bluetooth settings** and refreshes on return.
 - [x] 1.0.2 universal APK built and published for in-app update.
+- [x] Settings split into separate OBD-II, Speed and Temperature cards; OBD-II holds adapter settings only.
+- [x] Speed and Temperature toggles hide/show their Home elements and persist.
+- [x] OBD/GPS source switches appear while an adapter is selected and persist.
+- [x] Onboarding hint is limited to ten minutes after a fresh install; upgraded installs never show it.
+- [x] 63 tests pass, including the onboarding window and source preferences.
+- [x] 1.0.3 universal APK built and published for in-app update.
 - [x] Tablet has the 1.0.0 installer build; unknown-app confirmation is user-controlled.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
@@ -300,6 +313,10 @@ Android (Kotlin)
   download and package-installer flow.
 - 2026-10-30: Added the Bluetooth-off **Open Bluetooth settings** action and
   release/deployment runbook. Bumped to 1.0.2+14 and published it for in-app update.
+- 2026-10-30: Split Settings into OBD-II, Speed and Temperature cards, added
+  independent show/hide switches plus OBD/GPS and OBD/weather source switches,
+  and limited the long-press hint to ten minutes after a fresh install. Bumped to
+  1.0.3+15; 63 tests pass.
 - 2026-10-30: Versioned the universal Android release as 1.0.0+12 and added
   `releases/cardash-android-1.0.0.apk` with checksum and release notes.
 - 2026-10-29: Centered the now-playing title across the whole media card instead of

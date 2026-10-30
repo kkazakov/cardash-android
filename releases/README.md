@@ -1,5 +1,16 @@
 # CarDash releases
 
+## 1.0.3 — Speed and temperature cards
+
+- **File:** `cardash-android-1.0.3.apk`
+- **Version:** 1.0.3 (versionCode 15)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `431d241a6aa94acb183d6ae4daa6e8f899e475b2c0a997769e31a53cec111c36`
+- **Changes:** splits Settings into **OBD-II**, **Speed** and **Temperature**
+  cards; adds independent show/hide switches plus OBD-II/GPS and OBD-II/weather
+  source switches; limits the long-press hint to the first ten minutes after a
+  fresh installation and never shows it again after an upgrade.
+
 ## 1.0.2 — Bluetooth settings action
 
 - **File:** `cardash-android-1.0.2.apk`

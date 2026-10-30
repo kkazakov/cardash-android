@@ -54,6 +54,8 @@ class LauncherController extends ChangeNotifier {
 
   bool get homeRoleHintShown => _settings.homeRoleHintShown;
 
+  DateTime? get firstLaunchAt => _settings.firstLaunchAt;
+
   Future<void> markHomeRoleHintShown() {
     return _settings.setHomeRoleHintShown(true);
   }

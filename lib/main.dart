@@ -15,6 +15,7 @@ import 'features/home/gps_speed_controller.dart';
 import 'features/home/launcher_controller.dart';
 import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
+import 'features/home/telemetry_settings_controller.dart';
 import 'features/home/weather_controller.dart';
 import 'features/settings/update_controller.dart';
 import 'features/lock/lock_controller.dart';
@@ -39,6 +40,8 @@ Future<void> main() async {
 
   final preferences = await SharedPreferences.getInstance();
   final settings = SettingsRepository(preferences);
+  await settings.ensureFirstLaunchAt(DateTime.now());
+  await settings.ensureTelemetryDefaults();
   final platform = NativeBridge();
   final telemetry = NativeTelemetryBridge();
 
@@ -51,8 +54,11 @@ Future<void> main() async {
   final obdController = ObdController(telemetry, settings)..initialize();
   final gpsSpeedController = GpsSpeedController(telemetry);
   final updateController = UpdateController(platform);
-  final weatherController = WeatherController(telemetry, settings)
-    ..initialize();
+  final weatherController = WeatherController(telemetry);
+  final telemetrySettingsController = TelemetrySettingsController(
+    settings,
+    weatherController,
+  )..initialize();
   final lockController = LockController(PinService(FlutterSecureStore()));
   await lockController.initialize();
 
@@ -66,6 +72,7 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: obdController),
         ChangeNotifierProvider.value(value: gpsSpeedController),
         ChangeNotifierProvider.value(value: weatherController),
+        ChangeNotifierProvider.value(value: telemetrySettingsController),
         ChangeNotifierProvider.value(value: updateController),
         ChangeNotifierProvider.value(value: lockController),
       ],

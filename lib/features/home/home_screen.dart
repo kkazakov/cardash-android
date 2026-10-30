@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_clock.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../data/models/slot_assignment.dart';
@@ -16,10 +15,12 @@ import 'launcher_controller.dart';
 import 'obd_controller.dart';
 import 'pinned_app_actions.dart';
 import 'system_controller.dart';
+import 'telemetry_settings_controller.dart';
 import 'weather_controller.dart';
 import '../settings/update_controller.dart';
 import 'widgets/clock_block.dart';
 import 'widgets/gps_speed_card.dart';
+import 'widgets/home_hint.dart';
 import 'widgets/night_mode_overlay.dart';
 import 'widgets/obd_card.dart';
 import 'widgets/shortcut_grid.dart';
@@ -56,6 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final obd = context.watch<ObdController>();
     final gps = context.watch<GpsSpeedController>();
     final weather = context.watch<WeatherController>();
+    final telemetrySettings = context.watch<TelemetrySettingsController>();
     final update = context.watch<UpdateController>();
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.height < 700 || screen.width < 1100;
@@ -67,8 +69,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final gap = compact ? 26.0 : 40.0;
 
     final obdTemperature = obd.ambientCelsius;
-    final useObdTemperature = obdTemperature != null;
-    final temperature = useObdTemperature
+    final useObdTemperature =
+        telemetrySettings.temperatureUseObd && obdTemperature != null;
+    final temperature = !telemetrySettings.temperatureEnabled
+        ? null
+        : useObdTemperature
         ? obdTemperature
         : (weather.hasTemperature ? weather.temperatureCelsius : null);
     final temperatureText = temperature == null
@@ -77,6 +82,13 @@ class _HomeScreenState extends State<HomeScreen> {
         ? 'Outside, ${temperature.round()}°C'
         : '${weather.locationName}, ${temperature.round()}°C';
     final temperatureAlert = temperature != null && temperature < 3;
+
+    final showObdSpeed =
+        telemetrySettings.speedEnabled &&
+        telemetrySettings.speedUseObd &&
+        obd.hasTelemetry;
+    final showGpsSpeed =
+        telemetrySettings.speedEnabled && !showObdSpeed && gps.hasSpeed;
 
     ShortcutSpec slotSpec(SlotType slot) {
       final assignment = launcher.assignmentFor(slot);
@@ -208,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                if (obd.hasTelemetry) ...[
+                                if (showObdSpeed) ...[
                                   ObdCard(
                                     speedKmh: obd.speedKmh,
                                     throttlePercent: obd.throttlePercent,
@@ -216,7 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     compact: compact,
                                   ),
                                   SizedBox(height: compact ? 12 : 14),
-                                ] else if (!obd.connected && gps.hasSpeed) ...[
+                                ] else if (showGpsSpeed) ...[
                                   GpsSpeedCard(
                                     speedKmh: gps.speedKmh ?? 0,
                                     compact: compact,
@@ -246,9 +258,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                     compact: compact,
                                   ),
                                 ),
-                                if (!compact) ...[
+                                if (!compact &&
+                                    launcher.firstLaunchAt != null) ...[
                                   const SizedBox(height: 4),
-                                  _HomeHint(
+                                  HomeHint(
+                                    firstLaunchAt: launcher.firstLaunchAt!,
                                     text: launcher.pinnedApps.isEmpty
                                         ? 'Hold a shortcut to change the app'
                                         : 'Hold a slot to change · hold an added app for options',
@@ -375,56 +389,4 @@ class _FirstRunLauncherTipState extends State<_FirstRunLauncherTip> {
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-class _HomeHint extends StatefulWidget {
-  const _HomeHint({required this.text, this.style});
-
-  final String text;
-  final TextStyle? style;
-
-  @override
-  State<_HomeHint> createState() => _HomeHintState();
-}
-
-class _HomeHintState extends State<_HomeHint> {
-  Timer? _timer;
-  bool _visible = true;
-
-  @override
-  void initState() {
-    super.initState();
-    final elapsed = DateTime.now().difference(AppClock.startedAt);
-    final remaining = const Duration(minutes: 2) - elapsed;
-    if (remaining <= Duration.zero) {
-      _visible = false;
-    } else {
-      _timer = Timer(remaining, () {
-        if (mounted) setState(() => _visible = false);
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 350),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      child: _visible
-          ? Text(
-              widget.text,
-              key: const ValueKey('home-hint'),
-              textAlign: TextAlign.center,
-              style: widget.style,
-            )
-          : const SizedBox.shrink(key: ValueKey('home-hint-gone')),
-    );
-  }
 }

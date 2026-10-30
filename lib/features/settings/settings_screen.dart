@@ -17,7 +17,10 @@ import '../home/system_controller.dart';
 import 'update_controller.dart';
 import '../lock/lock_controller.dart';
 import '../lock/pin_setup_screen.dart';
-import 'car_data_section.dart';
+import 'obd_settings_card.dart';
+import 'settings_widgets.dart';
+import 'speed_settings_card.dart';
+import 'temperature_settings_card.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -235,14 +238,32 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 30),
                     _SectionTitle(
-                      title: 'Car data',
+                      title: 'OBD-II',
                       colors: colors,
                       theme: theme,
                     ),
                     const SizedBox(height: 12),
                     SurfaceCard(
                       padding: const EdgeInsets.fromLTRB(26, 22, 26, 20),
-                      child: const CarDataSection(),
+                      child: const ObdSettingsCard(),
+                    ),
+                    const SizedBox(height: 30),
+                    _SectionTitle(title: 'Speed', colors: colors, theme: theme),
+                    const SizedBox(height: 12),
+                    SurfaceCard(
+                      padding: const EdgeInsets.fromLTRB(26, 22, 26, 20),
+                      child: const SpeedSettingsCard(),
+                    ),
+                    const SizedBox(height: 30),
+                    _SectionTitle(
+                      title: 'Temperature',
+                      colors: colors,
+                      theme: theme,
+                    ),
+                    const SizedBox(height: 12),
+                    SurfaceCard(
+                      padding: const EdgeInsets.fromLTRB(26, 22, 26, 20),
+                      child: const TemperatureSettingsCard(),
                     ),
                     const SizedBox(height: 30),
                     _SectionTitle(
@@ -559,41 +580,6 @@ class _AccentSelector extends StatelessWidget {
   }
 }
 
-class _SettingsSwitch extends StatelessWidget {
-  const _SettingsSwitch({
-    required this.value,
-    required this.onChanged,
-    required this.semanticsLabel,
-  });
-
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final String semanticsLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Semantics(
-      label: semanticsLabel,
-      child: Switch(
-        value: value,
-        onChanged: onChanged,
-        thumbColor: WidgetStateProperty.resolveWith<Color?>(
-          (states) => states.contains(WidgetState.selected)
-              ? colors.accentInk
-              : colors.inkFaint,
-        ),
-        trackColor: WidgetStateProperty.resolveWith<Color?>(
-          (states) => states.contains(WidgetState.selected)
-              ? colors.accent
-              : colors.surfaceStrong,
-        ),
-        trackOutlineColor: WidgetStatePropertyAll(colors.border),
-      ),
-    );
-  }
-}
-
 class _KeepScreenOnRow extends StatelessWidget {
   const _KeepScreenOnRow({required this.value, required this.onChanged});
 
@@ -642,7 +628,7 @@ class _KeepScreenOnRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        _SettingsSwitch(
+        SettingsSwitch(
           value: value,
           semanticsLabel: value
               ? 'Allow the display to sleep'
@@ -699,7 +685,7 @@ class _BatteryToggleRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        _SettingsSwitch(
+        SettingsSwitch(
           value: value,
           semanticsLabel: value
               ? 'Hide battery and charging status'
@@ -1022,7 +1008,7 @@ class _ShortcutToggleRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        _SettingsSwitch(
+        SettingsSwitch(
           value: enabled,
           semanticsLabel: enabled
               ? 'Hide ${slot.label} on Home'

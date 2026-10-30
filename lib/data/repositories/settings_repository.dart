@@ -22,10 +22,15 @@ class SettingsRepository {
   static const _showBatteryKey = 'settings.showBattery';
   static const _slotPrefix = 'slot';
   static const _pinnedKey = 'home.pinned';
+  static const _firstLaunchAtKey = 'onboarding.firstLaunchAt';
   static const _homeRoleHintShownKey = 'onboarding.homeRoleHintShown';
   static const _obdAddressKey = 'obd.adapterAddress';
   static const _weatherTemperatureKey = 'weather.locationTemperature';
   static const _keepScreenOnKey = 'display.keepScreenOn';
+  static const _speedEnabledKey = 'carData.speedEnabled';
+  static const _speedUseObdKey = 'carData.speedUseObd';
+  static const _temperatureEnabledKey = 'carData.temperatureEnabled';
+  static const _temperatureUseObdKey = 'carData.temperatureUseObd';
 
   ThemePreference get themePreference {
     return ThemePreference.fromStorage(_prefs.getString(_themeKey));
@@ -41,9 +46,53 @@ class SettingsRepository {
 
   bool get showBattery => _prefs.getBool(_showBatteryKey) ?? true;
 
+  /// When CarDash first ran after this installation. Older installs are
+  /// migrated to the epoch so onboarding copy cannot reappear after an update.
+  DateTime? get firstLaunchAt {
+    final millis = _prefs.getInt(_firstLaunchAtKey);
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+  }
+
+  /// Records the first launch once. Existing preferences mean this is an
+  /// upgraded install, so the onboarding window is treated as already over.
+  Future<DateTime> ensureFirstLaunchAt(DateTime now) async {
+    final stored = firstLaunchAt;
+    if (stored != null) return stored;
+    final first = _prefs.getKeys().isEmpty
+        ? now
+        : DateTime.fromMillisecondsSinceEpoch(0);
+    await _prefs.setInt(_firstLaunchAtKey, first.millisecondsSinceEpoch);
+    return first;
+  }
+
+  /// Freezes the one-time migration default for temperature. Existing installs
+  /// that configured OBD-II or location weather keep the feature; a fresh
+  /// install starts off so it cannot fetch weather without an explicit choice.
+  Future<void> ensureTelemetryDefaults() async {
+    if (_prefs.containsKey(_temperatureEnabledKey)) return;
+    final wasUsingCarData =
+        (_prefs.getBool(_weatherTemperatureKey) ?? false) ||
+        obdAdapterAddress != null;
+    await _prefs.setBool(_temperatureEnabledKey, wasUsingCarData);
+  }
+
   bool get homeRoleHintShown {
     return _prefs.getBool(_homeRoleHintShownKey) ?? false;
   }
+
+  /// Whether the speed card may be shown on Home.
+  bool get speedEnabled => _prefs.getBool(_speedEnabledKey) ?? true;
+
+  /// OBD-II is preferred for speed when it is connected; GPS is the fallback.
+  bool get speedUseObd => _prefs.getBool(_speedUseObdKey) ?? true;
+
+  /// Fresh installs start with temperature off. [ensureTelemetryDefaults]
+  /// preserves it for an upgrade that already had OBD or weather configured.
+  bool get temperatureEnabled =>
+      _prefs.getBool(_temperatureEnabledKey) ?? false;
+
+  /// OBD-II ambient is preferred when available; weather is the fallback.
+  bool get temperatureUseObd => _prefs.getBool(_temperatureUseObdKey) ?? true;
 
   String? get obdAdapterAddress {
     final value = _prefs.getString(_obdAddressKey)?.trim();
@@ -69,6 +118,22 @@ class SettingsRepository {
 
   Future<void> setShowBattery(bool show) {
     return _prefs.setBool(_showBatteryKey, show);
+  }
+
+  Future<void> setSpeedEnabled(bool enabled) {
+    return _prefs.setBool(_speedEnabledKey, enabled);
+  }
+
+  Future<void> setSpeedUseObd(bool enabled) {
+    return _prefs.setBool(_speedUseObdKey, enabled);
+  }
+
+  Future<void> setTemperatureEnabled(bool enabled) {
+    return _prefs.setBool(_temperatureEnabledKey, enabled);
+  }
+
+  Future<void> setTemperatureUseObd(bool enabled) {
+    return _prefs.setBool(_temperatureUseObdKey, enabled);
   }
 
   Future<void> setHomeRoleHintShown(bool shown) {

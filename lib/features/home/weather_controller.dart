@@ -3,20 +3,18 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/location_reading.dart';
-import '../../data/repositories/settings_repository.dart';
 import '../../data/services/telemetry_bridge.dart';
 import '../../data/services/weather_service.dart';
 
-/// Location-based temperature fallback used only when OBD has no ambient value.
+/// Location-based temperature fallback used when OBD-II is not the source.
+///
+/// Persistence and the Settings switch live in [TelemetrySettingsController];
+/// this controller only owns permission, fetching and freshness.
 class WeatherController extends ChangeNotifier {
-  WeatherController(
-    this._platform,
-    this._settings, {
-    WeatherService? weatherService,
-  }) : _weatherService = weatherService ?? WeatherService();
+  WeatherController(this._platform, {WeatherService? weatherService})
+    : _weatherService = weatherService ?? WeatherService();
 
   final TelemetryPlatform _platform;
-  final SettingsRepository _settings;
   final WeatherService _weatherService;
 
   bool _enabled = false;
@@ -41,8 +39,10 @@ class WeatherController extends ChangeNotifier {
   bool get hasTemperature =>
       _enabled && _temperatureCelsius != null && _locationName != null;
 
-  void initialize() {
-    _enabled = _settings.weatherLocationTemperature;
+  /// Restores the persisted weather preference at cold start without prompting
+  /// for permission. [start] fetches only when location is already granted.
+  void restoreEnabled(bool enabled) {
+    _enabled = enabled;
   }
 
   Future<void> start() async {
@@ -74,7 +74,6 @@ class WeatherController extends ChangeNotifier {
       }
     }
     _enabled = value;
-    await _settings.setWeatherLocationTemperature(value);
     if (value) {
       _active = true;
       await refresh();

@@ -66,6 +66,84 @@ void main() {
       expect(repository.homeRoleHintShown, isTrue);
     });
 
+    test('records the first launch once for a new installation', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(prefs);
+      final now = DateTime(2026, 1, 1, 12);
+
+      expect(repository.firstLaunchAt, isNull);
+      expect(await repository.ensureFirstLaunchAt(now), now);
+      expect(repository.firstLaunchAt, now);
+      expect(await repository.ensureFirstLaunchAt(DateTime(2026, 1, 2)), now);
+    });
+
+    test(
+      'an upgraded installation never reopens the onboarding window',
+      () async {
+        SharedPreferences.setMockInitialValues({'settings.theme': 'dark'});
+        final prefs = await SharedPreferences.getInstance();
+        final repository = SettingsRepository(prefs);
+
+        final first = await repository.ensureFirstLaunchAt(
+          DateTime(2026, 1, 1),
+        );
+        expect(first.millisecondsSinceEpoch, 0);
+      },
+    );
+
+    test('speed and temperature preferences persist', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(prefs);
+
+      expect(repository.speedEnabled, isTrue);
+      expect(repository.speedUseObd, isTrue);
+      expect(repository.temperatureEnabled, isFalse);
+      expect(repository.temperatureUseObd, isTrue);
+
+      await repository.ensureTelemetryDefaults();
+      expect(repository.temperatureEnabled, isFalse);
+      await repository.setTemperatureEnabled(true);
+      expect(repository.temperatureEnabled, isTrue);
+
+      await repository.setSpeedEnabled(false);
+      await repository.setSpeedUseObd(false);
+      await repository.setTemperatureEnabled(false);
+      await repository.setTemperatureUseObd(false);
+
+      expect(repository.speedEnabled, isFalse);
+      expect(repository.speedUseObd, isFalse);
+      expect(repository.temperatureEnabled, isFalse);
+      expect(repository.temperatureUseObd, isFalse);
+    });
+
+    test('temperature migrates on for an existing OBD install', () async {
+      SharedPreferences.setMockInitialValues({
+        'obd.adapterAddress': '00:11:22:33:44:55',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(prefs);
+
+      await repository.ensureTelemetryDefaults();
+      expect(repository.temperatureEnabled, isTrue);
+
+      await repository.setTemperatureEnabled(false);
+      await repository.ensureTelemetryDefaults();
+      expect(repository.temperatureEnabled, isFalse);
+    });
+
+    test('temperature migrates on for an existing weather install', () async {
+      SharedPreferences.setMockInitialValues({
+        'weather.locationTemperature': true,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final repository = SettingsRepository(prefs);
+
+      await repository.ensureTelemetryDefaults();
+      expect(repository.temperatureEnabled, isTrue);
+    });
+
     test('OBD adapter and weather preferences persist', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();

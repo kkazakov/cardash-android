@@ -1,14 +1,15 @@
 # CarDash — OBD-II and temperature design note
 
-_Status: implemented in CarDash 0.6.0; OBD hardware still needs a real-car test.
-Last updated: 2026-10-29_
+_Status: implemented in CarDash 1.0.3; OBD hardware still needs a real-car test.
+Last updated: 2026-10-30_
 
 ## 1. Scope
 
 CarDash optionally reads live data from a Bluetooth Classic ELM327 adapter in
-the car's OBD-II port and shows it on the home page. When OBD does not provide
-an ambient temperature, an optional location-based weather fallback can fill
-the temperature row.
+the car's OBD-II port and shows it on the home page. Settings has separate
+**OBD-II**, **Speed** and **Temperature** cards. Speed can be hidden, sourced
+from OBD-II or GPS, and temperature can be hidden, sourced from OBD-II ambient
+or GPS + the Open-Meteo weather provider.
 
 ### Implemented values
 
@@ -38,25 +39,29 @@ coast above 10 km/h, and shows `—` until at least 0.5 km has accumulated.
 | D1 | Bluetooth Classic SPP only; only devices already paired in Android Settings. No scan UI. |
 | D2 | Throttle uses accelerator `49`, falling back to plate `11`. |
 | D3 | Metric L/100 km only. |
-| D4 | Small live card above the volume card; temperature row below the date. |
+| D4 | Small live speed card above the volume card; temperature row below the date. |
 | D5 | Rolling window resets on disconnect or a sample gap over 30 s. |
 | D6 | No fuel level or range. |
-| D7 | OBD ambient wins over weather whenever it is present and fresh. |
+| D7 | OBD ambient wins over weather while the OBD temperature source is selected. |
+| D8 | Speed and temperature each have an independent show/hide switch in Settings. |
+| D9 | Source switches appear only while an OBD-II adapter is selected; GPS/weather is the fallback. |
+| D10 | Temperature starts off on fresh installs; upgrades that already used OBD or weather keep it on. |
 
 ## 3. Permissions
 
 | Feature | Manifest | Runtime |
 |---|---|---|
 | Bluetooth 29–30 | `BLUETOOTH`, `BLUETOOTH_ADMIN` (`maxSdkVersion="30"`) | install-time |
-| Bluetooth 31+ | `BLUETOOTH_CONNECT` | requested from the Car data card |
-| Weather | `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | location requested when the weather toggle is enabled |
+| Bluetooth 31+ | `BLUETOOTH_CONNECT` | requested from the OBD-II card |
+| Weather | `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | location requested when temperature/weather is enabled |
 
 There is no `BLUETOOTH_SCAN`. The app lists bonded devices only and requests
-Bluetooth permission from the Car data card before listing them.
+Bluetooth permission from the OBD-II card before listing them.
 
 Location is one-shot. Coordinates and place names are held only in memory for
-the current weather value; they are not persisted. The adapter address and the
-weather toggle are persisted in `SettingsRepository`.
+the current weather value; they are not persisted. The adapter address, speed
+and temperature visibility, source choices and weather preference are persisted
+in `SettingsRepository`.
 
 ## 4. Architecture
 
@@ -75,10 +80,12 @@ Dart
   NativeTelemetryBridge  platform boundary
   ObdController          connection lifecycle, 1 s snapshot polling, status
   ObdEconomy             MAF/speed integrator with 5 km window
-  WeatherController      toggle, permission, one-shot location, weather cache
+  TelemetrySettingsController
+                         persisted speed/temperature visibility and source
+  WeatherController      permission, one-shot location, 15 min weather cache
   WeatherService         keyless Open-Meteo current temperature_2m
   TelemetryBridge models BluetoothDeviceInfo / LocationReading / ObdState
-  SettingsRepository     obd.adapterAddress, weather.locationTemperature
+  SettingsRepository     adapter address, speed/temperature flags, weather
 ```
 
 The native `ObdService` polls speed, throttle and MAF roughly once per second;
@@ -89,15 +96,17 @@ keep the dashboard quiet.
 
 ## 5. Home UI
 
-- **Temperature row** immediately below the date:
-  - OBD: `Outside, 7°C`
-  - Weather: `Sofia, 7°C` (or `Current location, 7°C`)
+- **Temperature row** immediately below the date, only while the Temperature
+  switch is on:
+  - OBD source: `Outside, 7°C`
+  - Weather source: `Sofia, 7°C` (or `Current location, 7°C`)
   - Red below 3°C, otherwise normal ink.
-  - OBD ambient is always preferred. If OBD is disconnected or has no ambient
-    value, the location weather fallback is used when enabled and available.
+  - OBD ambient is preferred while its source switch is on. If OBD is
+    disconnected or has no ambient value, the location weather fallback is used
+    when enabled and available.
   - If OBD has no temperature and weather is off/unavailable, no row is shown.
-- **OBD card** in the left column above the media-volume card, only while fresh
-  telemetry exists:
+- **Speed card** in the left column above the media-volume card, only while the
+  Speed switch is on and a fresh source value exists:
 
   ```
   ● OBD-II                         LIVE
@@ -107,17 +116,32 @@ keep the dashboard quiet.
   Rolling economy        7.5 L/100 km
   ```
 
+  When the GPS source is selected (or OBD is unavailable), the card reads
+  `GPS / FROM LOCATION` with the GPS speed instead.
 - The card and row disappear cleanly when off/no adapter/no fresh data. The
   16-button grid keeps its own space.
 
-## 6. Settings — Car data
+## 6. Settings cards
 
-- **OBD-II adapter**: dropdown containing `None` and paired Bluetooth Classic
-  devices. `Find`/`Allow` requests Bluetooth permission and refreshes the list.
+**OBD-II**
+- Adapter dropdown containing `None` and paired Bluetooth Classic devices.
+  `Find`/`Allow` requests Bluetooth permission and refreshes the list.
 - Connection status: Off / Connecting / Connected / waiting for data / error.
-- **Location temperature** toggle: “Show temperature from current location if
-  no OBD-II connected.” Enabling it asks for location permission.
+- Bluetooth-off action: **Open Bluetooth settings**.
 - Read-only note: CarDash never writes to the ECU.
+- This card contains adapter settings only.
+
+**Speed**
+- Show/hide switch for the speed card.
+- While an OBD-II adapter is selected: **Use OBD-II for speed**. Off selects GPS.
+- The source switch is hidden while no adapter is selected; GPS is then used.
+
+**Temperature**
+- Show/hide switch for the temperature row.
+- While an OBD-II adapter is selected: **Use OBD-II for temperature**. Off selects GPS +
+  Open-Meteo weather.
+- Enabling temperature or choosing the weather source asks for location
+  permission. OBD temperature still works if permission is denied.
 
 Selecting a device persists its MAC address and connects immediately when the
 app is active. Selecting `None` disconnects. Polling stops when CarDash leaves
@@ -127,7 +151,7 @@ the foreground and reconnects on resume.
 
 `WeatherController`:
 
-1. Requires the toggle to be enabled and location permission granted.
+1. Requires the Temperature switch to be on and location permission granted.
 2. Gets one location fix through `TelemetryBridge.getLocation`.
 3. Reverse-geocodes a display name with Android `Geocoder`.
 4. Queries Open-Meteo:
@@ -145,14 +169,16 @@ coordinates are stored.
 - OBD data older than 5 s → stale; hide live card and ambient.
 - Ambient `-40`/`215` sentinel values are rejected.
 - Weather failure → no row.
-- Permission denial is a normal state; the Settings card shows the error and
-  offers the relevant Allow action.
+- Permission denial is a normal state; the Temperature card shows the weather
+  error while OBD temperature can still work.
 - The OBD status is visible only in Settings; the dashboard stays quiet.
 
 ## 9. Testing
 
-- Dart unit tests cover the rolling economy math and the OBD card.
-- Settings persistence covers the adapter address and weather toggle.
+- Dart unit tests cover the rolling economy math, the OBD card and the
+  speed/temperature preference controller.
+- Settings persistence covers the adapter address, visibility switches, source
+  choices and weather preference.
 - The API 35 emulator verifies the location permission path, reverse geocoding,
   Open-Meteo fetch and the temperature row (`Ukiah, 17°C` during implementation).
 - The Android bridge compiles for API 29/35.
@@ -167,3 +193,7 @@ coordinates are stored.
   INTERNET and location permissions accepted for this feature only.
 - 2026-10-29 — Implemented in 0.6.0 with Car data Settings, live OBD card and
   temperature row; hardware verification deferred to a car.
+- 2026-10-30 — Split Settings into OBD-II, Speed and Temperature cards, added
+  independent visibility toggles and OBD/GPS-weather source switches.
+- 2026-10-30 — Retired the two-minute process-start onboarding hint in favor of
+  a ten-minute first-install window that never returns after an upgrade.
