@@ -17,8 +17,12 @@ the normal Android launcher mechanism. No overlays, no root, no kiosk setup.
 
 ## Download
 
+- [Gogs release page](https://git.krasi.net/kkazakov/car-interface-android/releases) — published 1.0.0 release
 - [cardash-android-1.0.0.apk](releases/cardash-android-1.0.0.apk) — universal Android release
 - SHA-256 and build details: [releases/README.md](releases/README.md)
+
+Gogs limits release attachments to 32 MB, so the 54 MB universal APK is linked
+directly from the repository.
 
 ## Screenshots
 
