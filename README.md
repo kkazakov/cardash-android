@@ -78,8 +78,9 @@ live vehicle data.
   reads **Nothing playing**. The volume slider, −/+, and Mute pill remain.
 - **Update check** — on startup, CarDash queries the public Gogs release list
   without blocking the dashboard. Settings → Updates shows the current version,
-  a Check button, and a Download button that opens the release page. It never
-  auto-installs an APK.
+  a Check button, and an Update action that downloads the APK and opens Android’s
+  installer. Android still requires confirmation and a one-time “install unknown
+  apps” allowance; silent installation is not attempted.
 - **Now-playing access** — Settings → Media grants Android notification access,
   used only to read the active media session’s title, duration and position.
   CarDash never reads or stores notification content.
@@ -238,8 +239,10 @@ the app resumes.
 
 **Updates**
 - Non-blocking check against the public Gogs releases.
-- Shows current/latest version; Download opens the release page.
-- No automatic download or silent installation.
+- Shows current/latest version; Update downloads the APK and opens Android’s
+  installer.
+- Android confirms the install and, on first use, asks to allow CarDash as an
+  unknown-app source. No silent installation.
 
 **Security**
 - Set, change or remove a four-digit PIN.
@@ -300,8 +303,9 @@ title, artist, progress and pause/resume were verified against a live Chrome
 MediaSession. The OBD hardware path compiles and is covered by the parser/economy
 design, but no ELM327 adapter is available on this machine; socket behavior still
 needs a car test. Release
-The 1.0.1 universal APK is built from this tree. The emulator and physical
-Android 17 tablet have the 1.0.0 updater build installed for testing the update flow.
+The 1.0.1 universal APK is built from this tree. The emulator completed a live
+1.0.0 → 1.0.1 in-app update; the physical tablet has the 1.0.0 installer build
+ready for its own test.
 
 ## Troubleshooting the emulator
 
@@ -354,9 +358,9 @@ Android 15 AVD is left running headlessly after development; use
 - **Play/pause uses Android media keys.** It resumes a paused session when one
   responds; if nothing is playing, it opens the app assigned to the Music slot
   (or asks you to choose one). The ring shows Play whenever audio is inactive.
-- **Updates are notification-only.** Settings → Updates checks the public Gogs
-  release list and opens the release page; CarDash never downloads or installs an
-  APK automatically.
+- **Updates download and invoke Android’s installer.** CarDash never silently
+  installs. Android requires the user to confirm each install and, once, to allow
+  CarDash as an unknown-app source.
 - **Song progress/title require notification access.** Without it, Android does
   not expose MediaSession metadata to a normal launcher; the card still controls
   playback and shows Nothing playing or Playing.

@@ -1,5 +1,6 @@
 import 'package:cardash_launcher/data/models/app_entry.dart';
 import 'package:cardash_launcher/data/models/media_playback.dart';
+import 'package:cardash_launcher/data/models/update_info.dart';
 import 'package:cardash_launcher/data/models/system_status.dart';
 import 'package:cardash_launcher/data/services/native_bridge.dart';
 import 'package:cardash_launcher/features/home/system_controller.dart';
@@ -56,6 +57,15 @@ class _MediaPlatform implements LauncherPlatform {
 
   @override
   Future<bool> openUrl(String url) async => true;
+
+  @override
+  Future<UpdateInstallResult> downloadAndInstallUpdate(String url) async {
+    return const UpdateInstallResult(
+      started: false,
+      permissionRequired: false,
+      message: 'not started',
+    );
+  }
 }
 
 void main() {

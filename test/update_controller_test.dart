@@ -9,11 +9,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _UpdatePlatform implements LauncherPlatform {
   final List<String> opened = [];
+  final List<String> installed = [];
 
   @override
   Future<bool> openUrl(String url) async {
     opened.add(url);
     return true;
+  }
+
+  @override
+  Future<UpdateInstallResult> downloadAndInstallUpdate(String url) async {
+    installed.add(url);
+    return const UpdateInstallResult(
+      started: true,
+      permissionRequired: false,
+      message: 'Installer opened.',
+    );
   }
 
   @override
@@ -91,6 +102,10 @@ void main() {
     expect(controller.latestVersion, '1.0.1');
     expect(await controller.openReleasePage(), isTrue);
     expect(platform.opened.single, 'https://example.test/releases');
+
+    await controller.installUpdate();
+    expect(platform.installed.single, 'https://example.test/app.apk');
+    expect(controller.installMessage, 'Installer opened.');
   });
 
   test('reports up to date when no newer release exists', () async {

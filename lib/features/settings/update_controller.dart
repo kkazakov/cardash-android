@@ -17,9 +17,11 @@ class UpdateController extends ChangeNotifier {
 
   UpdateInfo? _result;
   bool _checking = false;
+  bool _installing = false;
   bool _started = false;
   bool _disposed = false;
   String? _error;
+  String? _installMessage;
 
   String get currentVersion => appVersion;
 
@@ -28,6 +30,10 @@ class UpdateController extends ChangeNotifier {
   bool get checking => _checking;
 
   bool get updateAvailable => _result?.available ?? false;
+
+  bool get installing => _installing;
+
+  String? get installMessage => _installMessage;
 
   String? get error => _error;
 
@@ -43,6 +49,7 @@ class UpdateController extends ChangeNotifier {
     if (_checking) return;
     _checking = true;
     _error = null;
+    _installMessage = null;
     _notify();
     try {
       _result = await _service.check(appVersion);
@@ -52,6 +59,29 @@ class UpdateController extends ChangeNotifier {
       _error = 'Could not check for updates.';
     } finally {
       _checking = false;
+      _notify();
+    }
+  }
+
+  Future<void> installUpdate() async {
+    final result = _result;
+    if (_installing || result == null || !result.available) return;
+    _installing = true;
+    _installMessage = 'Downloading update…';
+    _error = null;
+    _notify();
+    try {
+      final installed = await _platform.downloadAndInstallUpdate(
+        result.downloadUrl,
+      );
+      _installMessage = installed.message;
+      if (!installed.started && !installed.permissionRequired) {
+        _error = installed.message ?? 'Could not start the update installer.';
+      }
+    } catch (_) {
+      _error = 'Could not download the update.';
+    } finally {
+      _installing = false;
       _notify();
     }
   }

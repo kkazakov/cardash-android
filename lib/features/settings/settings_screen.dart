@@ -721,14 +721,16 @@ class _UpdateRow extends StatelessWidget {
     final colors = context.colors;
     final theme = Theme.of(context);
     final available = update.updateAvailable;
-    final status = update.checking
+    final status = update.installing
+        ? 'Downloading update…'
+        : update.checking
         ? 'Checking for updates…'
         : available
         ? 'Version ${update.latestVersion} is available.'
         : update.latestVersion != null
         ? 'CarDash ${update.currentVersion} is up to date.'
         : 'Current version ${update.currentVersion}.';
-    final detail = update.error;
+    final detail = update.installMessage ?? update.error;
 
     return Row(
       children: [
@@ -773,7 +775,7 @@ class _UpdateRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        if (update.checking)
+        if (update.checking || update.installing)
           SizedBox(
             width: 20,
             height: 20,
@@ -783,21 +785,7 @@ class _UpdateRow extends StatelessWidget {
             ),
           )
         else if (available)
-          _SmallButton(
-            label: 'Download',
-            onTap: () async {
-              final opened = await update.openReleasePage();
-              if (!opened && context.mounted) {
-                final messenger = ScaffoldMessenger.of(context);
-                messenger.hideCurrentSnackBar();
-                messenger.showSnackBar(
-                  const SnackBar(
-                    content: Text('Could not open the release page.'),
-                  ),
-                );
-              }
-            },
-          )
+          _SmallButton(label: 'Update', onTap: update.installUpdate)
         else
           _SmallButton(label: 'Check', onTap: update.check),
       ],

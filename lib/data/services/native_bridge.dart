@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 
 import '../models/app_entry.dart';
 import '../models/media_playback.dart';
+import '../models/update_info.dart';
 import '../models/system_status.dart';
 
 class LauncherPlatformException implements Exception {
@@ -45,6 +46,8 @@ abstract class LauncherPlatform {
   Future<void> setKeepScreenOn(bool enabled);
 
   Future<bool> openUrl(String url);
+
+  Future<UpdateInstallResult> downloadAndInstallUpdate(String url);
 }
 
 class NativeBridge implements LauncherPlatform {
@@ -192,6 +195,34 @@ class NativeBridge implements LauncherPlatform {
       return false;
     } on MissingPluginException {
       return false;
+    }
+  }
+
+  @override
+  Future<UpdateInstallResult> downloadAndInstallUpdate(String url) async {
+    try {
+      final raw = await _appsChannel.invokeMethod<dynamic>(
+        'downloadAndInstallUpdate',
+        {'url': url},
+      );
+      if (raw is Map) return UpdateInstallResult.fromMap(raw);
+      return const UpdateInstallResult(
+        started: false,
+        permissionRequired: false,
+        message: 'The update installer did not start.',
+      );
+    } on PlatformException catch (error) {
+      return UpdateInstallResult(
+        started: false,
+        permissionRequired: false,
+        message: error.message ?? 'Could not download the update.',
+      );
+    } on MissingPluginException {
+      return const UpdateInstallResult(
+        started: false,
+        permissionRequired: false,
+        message: 'The Android update bridge is unavailable.',
+      );
     }
   }
 
