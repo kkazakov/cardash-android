@@ -21,15 +21,20 @@ class SystemStatus {
 
 /// Current media-stream volume and its maximum.
 class VolumeInfo {
-  const VolumeInfo({this.index = 0, this.max = 15});
+  const VolumeInfo({this.index = 0, this.max = 15, this.fixed = false});
 
   final int index;
   final int max;
+
+  /// True when Android delegates volume to a fixed hardware amplifier (common
+  /// on car head units). Apps cannot change that volume.
+  final bool fixed;
 
   factory VolumeInfo.fromMap(Map<dynamic, dynamic> map) {
     return VolumeInfo(
       index: (map['index'] as num?)?.toInt() ?? 0,
       max: (map['max'] as num?)?.toInt() ?? 15,
+      fixed: map['fixed'] == true,
     );
   }
 

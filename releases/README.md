@@ -1,5 +1,18 @@
 # CarDash releases
 
+## 1.0.4 — Car volume fix
+
+- **File:** `cardash-android-1.0.4.apk`
+- **Version:** 1.0.4 (versionCode 16)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `d26e5a3bd98c38e639edebea92e0e165da8245eccaca14973eb549569e6b6a5e`
+- **Signing:** project debug key (SHA-256 `C2:8E:5B:0B:E0:F8:27:EE:12:22:B0:62:9F:EE:1C:F2:7E:14:3F:78:95:86:1E:3F:34:15:A6:E5:3A:06:BE:ED`).
+- **Changes:** detects Android's fixed-volume car policy, disables the
+  misleading volume slider and explains that the vehicle amplifier owns the
+  level. On units that ignore absolute volume writes, CarDash now retries with
+  the same relative steps used by the hardware volume keys. Fixed-volume units
+  also pass the hardware keys through to the car instead of consuming them.
+
 ## 1.0.3 — Speed and temperature cards
 
 - **File:** `cardash-android-1.0.3.apk`

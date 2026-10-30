@@ -9,7 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 class _MediaPlatform implements LauncherPlatform {
   bool playing = false;
   MediaPlayback media = const MediaPlayback();
+  VolumeInfo volume = const VolumeInfo(index: 8, max: 15);
   final List<String> keys = [];
+  final List<int> volumeWrites = [];
 
   @override
   Future<List<AppEntry>> listApps() async => const [];
@@ -30,10 +32,12 @@ class _MediaPlatform implements LauncherPlatform {
   Future<SystemStatus> getStatus() async => const SystemStatus();
 
   @override
-  Future<VolumeInfo> getVolume() async => const VolumeInfo(index: 8, max: 15);
+  Future<VolumeInfo> getVolume() async => volume;
 
   @override
-  Future<void> setVolume(int index) async {}
+  Future<void> setVolume(int index) async {
+    volumeWrites.add(index);
+  }
 
   @override
   Future<bool> isMusicPlaying() async => playing;
@@ -114,6 +118,22 @@ void main() {
     expect(await controller.playMusic(), isTrue);
     expect(platform.keys, contains('play'));
     expect(controller.isMusicPlaying, isTrue);
+    controller.stop();
+  });
+
+  test('fixed car volume ignores software volume changes', () async {
+    final platform = _MediaPlatform()
+      ..volume = const VolumeInfo(index: 100, max: 100, fixed: true);
+    final controller = SystemController(platform);
+    await controller.start();
+    addTearDown(controller.dispose);
+
+    expect(controller.isVolumeFixed, isTrue);
+    await controller.setVolume(25);
+    await controller.toggleMute();
+
+    expect(platform.volumeWrites, isEmpty);
+    expect(controller.volume.index, 100);
     controller.stop();
   });
 }

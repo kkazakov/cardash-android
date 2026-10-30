@@ -33,6 +33,7 @@ class SystemController extends ChangeNotifier {
   VolumeInfo get volume => _volume;
   int get volumePercent => _volume.percent;
   bool get isMuted => _volume.index <= 0;
+  bool get isVolumeFixed => _volume.fixed;
   bool get isMusicPlaying => _musicPlaying;
 
   MediaPlayback get media => _media;
@@ -70,7 +71,9 @@ class SystemController extends ChangeNotifier {
     _volumeBusy = true;
     try {
       final next = await _platform.getVolume();
-      if (next.index != _volume.index || next.max != _volume.max) {
+      if (next.index != _volume.index ||
+          next.max != _volume.max ||
+          next.fixed != _volume.fixed) {
         _volume = next;
         if (next.index > 0) _lastNonZeroVolume = next.index;
         _notify();
@@ -115,6 +118,7 @@ class SystemController extends ChangeNotifier {
   }
 
   Future<void> setVolume(int index) async {
+    if (_volume.fixed) return;
     final max = _volume.max <= 0 ? 15 : _volume.max;
     final clamped = index.clamp(0, max);
     _volume = VolumeInfo(index: clamped, max: max);
@@ -165,6 +169,7 @@ class SystemController extends ChangeNotifier {
   }
 
   Future<void> toggleMute() async {
+    if (_volume.fixed) return;
     if (_volume.index > 0) {
       _lastNonZeroVolume = _volume.index;
       await setVolume(0);

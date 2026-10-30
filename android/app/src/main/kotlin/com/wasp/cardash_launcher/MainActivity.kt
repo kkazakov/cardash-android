@@ -45,7 +45,9 @@ class MainActivity : FlutterActivity() {
      * and the keys disagree.
      */
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+        if (controlsVolumeKeys() &&
+            (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
+        ) {
             adjustMediaVolume(if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) 1 else -1)
             return true
         }
@@ -53,10 +55,21 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+        if (controlsVolumeKeys() &&
+            (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
+        ) {
             return true
         }
         return super.onKeyUp(keyCode, event)
+    }
+
+    /** Fixed-volume car units handle the keys in the vehicle amplifier. */
+    private fun controlsVolumeKeys(): Boolean {
+        return try {
+            getSystemService(AudioManager::class.java)?.isVolumeFixed != true
+        } catch (_: Throwable) {
+            true
+        }
     }
 
     private fun adjustMediaVolume(direction: Int) {

@@ -101,6 +101,7 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
         return mapOf(
             "index" to audio.getStreamVolume(AudioManager.STREAM_MUSIC),
             "max" to audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+            "fixed" to audio.isVolumeFixed,
         )
     }
 
@@ -146,11 +147,38 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
     private fun setVolume(index: Int): Boolean {
         return try {
             val audio = audioManager()
+            // A fixed-volume policy means the car amplifier owns the level;
+            // software volume changes are intentionally ignored by Android.
+            if (audio.isVolumeFixed) return false
+
             val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            audio.setStreamVolume(AudioManager.STREAM_MUSIC, index.coerceIn(0, max), 0)
-            true
+            val target = index.coerceIn(0, max)
+            val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+            val after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+            if (after == target) return true
+
+            // Some head units ignore absolute volume writes but accept the
+            // same relative steps as the hardware volume keys.
+            if (after == before) adjustTo(audio, target, after) else false
         } catch (_: Throwable) {
             false
         }
+    }
+
+    private fun adjustTo(audio: AudioManager, target: Int, start: Int): Boolean {
+        var current = start
+        var remainingSteps = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * 2 + 2
+        while (current != target && remainingSteps-- > 0) {
+            audio.adjustStreamVolume(
+                AudioManager.STREAM_MUSIC,
+                if (target > current) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER,
+                0,
+            )
+            val next = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+            if (next == current) return false
+            current = next
+        }
+        return current == target
     }
 }
