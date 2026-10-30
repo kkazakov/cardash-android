@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_version.dart';
 import '../../core/display_controller.dart';
 import '../../core/theme/accent_choice.dart';
 import '../../core/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../../data/models/slot_type.dart';
 import '../apps/app_picker_sheet.dart';
 import '../home/launcher_controller.dart';
 import '../home/system_controller.dart';
+import 'update_controller.dart';
 import '../lock/lock_controller.dart';
 import '../lock/pin_setup_screen.dart';
 import 'car_data_section.dart';
@@ -28,6 +30,7 @@ class SettingsScreen extends StatelessWidget {
     final display = context.watch<DisplayController>();
     final launcher = context.watch<LauncherController>();
     final system = context.watch<SystemController>();
+    final update = context.watch<UpdateController>();
     final lock = context.watch<LockController>();
 
     return Scaffold(
@@ -331,10 +334,21 @@ class SettingsScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 30),
+                    _SectionTitle(
+                      title: 'Updates',
+                      colors: colors,
+                      theme: theme,
+                    ),
+                    const SizedBox(height: 12),
+                    SurfaceCard(
+                      padding: const EdgeInsets.fromLTRB(26, 20, 26, 20),
+                      child: _UpdateRow(update: update),
+                    ),
                     const SizedBox(height: 28),
                     Center(
                       child: Text(
-                        'CarDash 1.0.0 · Android 10+',
+                        'CarDash $appVersion · Android 10+',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.inkFaint,
                         ),
@@ -692,6 +706,100 @@ class _BatteryToggleRow extends StatelessWidget {
               : 'Show battery and charging status',
           onChanged: onChanged,
         ),
+      ],
+    );
+  }
+}
+
+class _UpdateRow extends StatelessWidget {
+  const _UpdateRow({required this.update});
+
+  final UpdateController update;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final theme = Theme.of(context);
+    final available = update.updateAvailable;
+    final status = update.checking
+        ? 'Checking for updates…'
+        : available
+        ? 'Version ${update.latestVersion} is available.'
+        : update.latestVersion != null
+        ? 'CarDash ${update.currentVersion} is up to date.'
+        : 'Current version ${update.currentVersion}.';
+    final detail = update.error;
+
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: available ? colors.accentSoft : colors.surfaceStrong,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: colors.border),
+          ),
+          alignment: Alignment.center,
+          child: AppIcon(
+            available ? 'assets/icons/cloud.svg' : 'assets/icons/check.svg',
+            size: 20,
+            color: available ? colors.accent : colors.inkMuted,
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('CarDash updates', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 2),
+              Text(
+                status,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: available ? colors.accent : colors.inkMuted,
+                ),
+              ),
+              if (detail != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.inkFaint,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        if (update.checking)
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: colors.accent,
+            ),
+          )
+        else if (available)
+          _SmallButton(
+            label: 'Download',
+            onTap: () async {
+              final opened = await update.openReleasePage();
+              if (!opened && context.mounted) {
+                final messenger = ScaffoldMessenger.of(context);
+                messenger.hideCurrentSnackBar();
+                messenger.showSnackBar(
+                  const SnackBar(
+                    content: Text('Could not open the release page.'),
+                  ),
+                );
+              }
+            },
+          )
+        else
+          _SmallButton(label: 'Check', onTap: update.check),
       ],
     );
   }

@@ -50,6 +50,9 @@ class _DisplayPlatform implements LauncherPlatform {
   Future<void> setKeepScreenOn(bool enabled) async {
     calls.add(enabled);
   }
+
+  @override
+  Future<bool> openUrl(String url) async => true;
 }
 
 void main() {

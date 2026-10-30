@@ -43,6 +43,8 @@ abstract class LauncherPlatform {
   Future<bool> openNotificationAccessSettings();
 
   Future<void> setKeepScreenOn(bool enabled);
+
+  Future<bool> openUrl(String url);
 }
 
 class NativeBridge implements LauncherPlatform {
@@ -185,6 +187,18 @@ class NativeBridge implements LauncherPlatform {
       return await _systemChannel.invokeMethod<bool>('mediaKey', {
             'action': action,
           }) ??
+          false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> openUrl(String url) async {
+    try {
+      return await _appsChannel.invokeMethod<bool>('openUrl', {'url': url}) ??
           false;
     } on PlatformException {
       return false;

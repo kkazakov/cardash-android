@@ -53,6 +53,9 @@ class _MediaPlatform implements LauncherPlatform {
 
   @override
   Future<void> setKeepScreenOn(bool enabled) async {}
+
+  @override
+  Future<bool> openUrl(String url) async => true;
 }
 
 void main() {

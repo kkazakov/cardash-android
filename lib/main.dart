@@ -16,6 +16,7 @@ import 'features/home/launcher_controller.dart';
 import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
 import 'features/home/weather_controller.dart';
+import 'features/settings/update_controller.dart';
 import 'features/lock/lock_controller.dart';
 
 Future<void> main() async {
@@ -49,6 +50,7 @@ Future<void> main() async {
   final systemController = SystemController(platform);
   final obdController = ObdController(telemetry, settings)..initialize();
   final gpsSpeedController = GpsSpeedController(telemetry);
+  final updateController = UpdateController(platform);
   final weatherController = WeatherController(telemetry, settings)
     ..initialize();
   final lockController = LockController(PinService(FlutterSecureStore()));
@@ -64,6 +66,7 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: obdController),
         ChangeNotifierProvider.value(value: gpsSpeedController),
         ChangeNotifierProvider.value(value: weatherController),
+        ChangeNotifierProvider.value(value: updateController),
         ChangeNotifierProvider.value(value: lockController),
       ],
       child: const CarDashApp(),

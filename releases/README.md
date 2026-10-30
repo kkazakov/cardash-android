@@ -1,18 +1,25 @@
-# CarDash 1.0.0 — universal Android release
+# CarDash releases
+
+## 1.0.1 — update-test release
+
+- **File:** `cardash-android-1.0.1.apk`
+- **Version:** 1.0.1 (versionCode 13)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `fd743d120297a95979eb3117d8d19d0cb95c3dfd96db9405a2f8a2821bf79b0c`
+- **Changes:** version bump only; no functional changes from the 1.0.0 updater build.
+
+## 1.0.0 — first universal release
 
 - **File:** `cardash-android-1.0.0.apk`
-- **Package:** `com.wasp.cardash_launcher`
 - **Version:** 1.0.0 (versionCode 12)
-- **Size:** 54M
-- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
 - **SHA-256:** `9a75258e14432d74eedb866ac4043179496234c252a877d25b709c2a2ff4d9a2`
 - **Source:** commit `d28bfea`
 
 The release is published at:
 <https://git.krasi.net/kkazakov/car-interface-android/releases>
 
-Gogs limits release attachments to 32 MB, so this 54 MB universal APK is linked
-directly from the repository rather than attached to the release.
+Gogs limits release attachments to 32 MB, so these 54 MB universal APKs are
+linked directly from the repository rather than attached to the release.
 
 This is a single universal APK containing all supported Android ABIs. It is
 signed with the project's existing debug signing configuration, so it is suitable

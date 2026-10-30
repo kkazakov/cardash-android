@@ -13,6 +13,7 @@ import 'features/home/launcher_controller.dart';
 import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
 import 'features/home/weather_controller.dart';
+import 'features/settings/update_controller.dart';
 import 'features/lock/lock_controller.dart';
 import 'features/lock/lock_screen.dart';
 
@@ -34,6 +35,7 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
       context.read<SystemController>().start();
       unawaited(context.read<ObdController>().start());
       unawaited(context.read<GpsSpeedController>().start());
+      unawaited(context.read<UpdateController>().start());
       unawaited(context.read<WeatherController>().start());
     });
   }
@@ -56,7 +58,11 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
         unawaited(context.read<DisplayController>().apply());
         unawaited(context.read<ObdController>().start());
         unawaited(context.read<GpsSpeedController>().start());
+        unawaited(context.read<UpdateController>().start());
+        unawaited(context.read<UpdateController>().start());
         unawaited(context.read<GpsSpeedController>().start());
+        unawaited(context.read<UpdateController>().start());
+        unawaited(context.read<UpdateController>().start());
         unawaited(context.read<WeatherController>().start());
         context.read<LauncherController>().refresh();
       case AppLifecycleState.inactive:

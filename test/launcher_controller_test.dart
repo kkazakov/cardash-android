@@ -51,6 +51,9 @@ class FakeLauncherPlatform implements LauncherPlatform {
 
   @override
   Future<void> setKeepScreenOn(bool enabled) async {}
+
+  @override
+  Future<bool> openUrl(String url) async => true;
 }
 
 List<AppEntry> _apps(int count) {
