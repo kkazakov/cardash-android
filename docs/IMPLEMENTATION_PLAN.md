@@ -190,7 +190,7 @@ Android (Kotlin)
 - [x] Settings → Media grants notification access and shows Granted.
 - [x] Settings gear is next to Wi-Fi; the grid ends with All apps.
 - [x] GPS speed shows 0 km/h when stationary with no OBD adapter; no permission prompt.
-- [x] Release 0.10.0 installed on the emulator and physical Android 17 tablet.
+- [x] Release 1.0.0 universal APK built and added to `releases/`; 0.10.0 remains installed on the emulator/tablet.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
 ## 6. Known risks and mitigations
@@ -282,5 +282,7 @@ Android (Kotlin)
 - 2026-10-29: Added GPS speed fallback when no OBD adapter is connected and fine
   location is already allowed. No permission prompt; stationary values below
   2 km/h render as 0. Verified 47 tests and 0.10.0 on emulator/tablet.
+- 2026-10-30: Versioned the universal Android release as 1.0.0+12 and added
+  `releases/cardash-android-1.0.0.apk` with checksum and release notes.
 - 2026-10-29: Centered the now-playing title across the whole media card instead of
   the right-hand control column. Verified 0.9.1 on emulator/tablet.

@@ -15,6 +15,11 @@ the normal Android launcher mechanism. No overlays, no root, no kiosk setup.
   implemented; the ELM327 socket path still needs a real-car test. Landscape only.</em>
 </p>
 
+## Download
+
+- [cardash-android-1.0.0.apk](releases/cardash-android-1.0.0.apk) — universal Android release
+- SHA-256 and build details: [releases/README.md](releases/README.md)
+
 ## Screenshots
 
 | Light | Dark |
@@ -281,7 +286,7 @@ title, artist, progress and pause/resume were verified against a live Chrome
 MediaSession. The OBD hardware path compiles and is covered by the parser/economy
 design, but no ELM327 adapter is available on this machine; socket behavior still
 needs a car test. Release
-0.10.0 is installed on the emulator and the physical Android 17 HyperOS tablet.
+The 1.0.0 universal APK is built from this tree. The emulator and physical Android 17 tablet last ran 0.10.0.
 
 ## Troubleshooting the emulator
 
