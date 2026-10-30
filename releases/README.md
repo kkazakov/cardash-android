@@ -5,7 +5,8 @@
 - **File:** `cardash-android-1.0.3.apk`
 - **Version:** 1.0.3 (versionCode 15)
 - **ABIs:** arm64-v8a, armeabi-v7a, x86_64
-- **SHA-256:** `431d241a6aa94acb183d6ae4daa6e8f899e475b2c0a997769e31a53cec111c36`
+- **SHA-256:** `3106540af2254b7eb7717bb95a5a61d8b7c9680fb2230711c624c5846e9bc209`
+- **Signing:** debug key matching the 1.0.0–1.0.2 releases.
 - **Changes:** splits Settings into **OBD-II**, **Speed** and **Temperature**
   cards; adds independent show/hide switches plus OBD-II/GPS and OBD-II/weather
   source switches; limits the long-press hint to the first ten minutes after a
