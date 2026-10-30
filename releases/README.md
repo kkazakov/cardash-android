@@ -5,7 +5,7 @@
 - **File:** `cardash-android-1.0.1.apk`
 - **Version:** 1.0.1 (versionCode 13)
 - **ABIs:** arm64-v8a, armeabi-v7a, x86_64
-- **SHA-256:** `e7fee1eecb428d05003d01688ad561c614a392012629f96e701eb36ce972f6a7`
+- **SHA-256:** `f229414c8c406a2f6754f9ee1ccc4763ba1742acd277765962b61ecaaf356329`
 - **Changes:** version bump only; no functional changes from the 1.0.0 updater build.
 - The in-app Updates action downloads this APK and opens Android’s installer; the
   user still confirms the installation and allows unknown-app installs once.

@@ -14,12 +14,14 @@ class StatusCluster extends StatelessWidget {
     this.compact = false,
     this.showBattery = true,
     this.onOpenSettings,
+    this.showUpdateAvailable = false,
   });
 
   final SystemStatus status;
   final bool compact;
   final bool showBattery;
   final VoidCallback? onOpenSettings;
+  final bool showUpdateAvailable;
 
   @override
   Widget build(BuildContext context) {
@@ -56,20 +58,40 @@ class StatusCluster extends StatelessWidget {
               onTap: onOpenSettings!,
               semanticLabel: 'Open settings',
               pressedScale: 0.92,
-              child: Container(
-                width: compact ? 28 : 30,
-                height: compact ? 28 : 30,
-                decoration: BoxDecoration(
-                  color: colors.surfaceStrong,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: colors.border),
-                ),
-                alignment: Alignment.center,
-                child: AppIcon(
-                  'assets/icons/settings.svg',
-                  size: compact ? 15 : 17,
-                  color: colors.inkMuted,
-                ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: compact ? 28 : 30,
+                    height: compact ? 28 : 30,
+                    decoration: BoxDecoration(
+                      color: colors.surfaceStrong,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: colors.border),
+                    ),
+                    alignment: Alignment.center,
+                    child: AppIcon(
+                      'assets/icons/settings.svg',
+                      size: compact ? 15 : 17,
+                      color: colors.inkMuted,
+                    ),
+                  ),
+                  if (showUpdateAvailable)
+                    Positioned(
+                      top: -2,
+                      right: -2,
+                      child: Container(
+                        key: const Key('settings-update-dot'),
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: colors.warning,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: colors.surface, width: 1.5),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],

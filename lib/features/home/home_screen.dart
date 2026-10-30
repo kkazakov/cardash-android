@@ -17,6 +17,7 @@ import 'obd_controller.dart';
 import 'pinned_app_actions.dart';
 import 'system_controller.dart';
 import 'weather_controller.dart';
+import '../settings/update_controller.dart';
 import 'widgets/clock_block.dart';
 import 'widgets/gps_speed_card.dart';
 import 'widgets/night_mode_overlay.dart';
@@ -55,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final obd = context.watch<ObdController>();
     final gps = context.watch<GpsSpeedController>();
     final weather = context.watch<WeatherController>();
+    final update = context.watch<UpdateController>();
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.height < 700 || screen.width < 1100;
     final horizontalPadding = compact ? 30.0 : 44.0;
@@ -191,6 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           compact: compact,
                           showBattery: appearance.showBattery,
                           onOpenSettings: () => _openSettings(context),
+                          showUpdateAvailable: update.updateAvailable,
                         ),
                       ],
                     ),

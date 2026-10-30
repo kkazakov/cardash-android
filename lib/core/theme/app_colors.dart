@@ -22,6 +22,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.accentSoft,
     required this.border,
     required this.danger,
+    required this.warning,
     required this.shadow,
   });
 
@@ -37,6 +38,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color accentSoft;
   final Color border;
   final Color danger;
+  final Color warning;
   final Color shadow;
 
   static const light = AppColors(
@@ -52,6 +54,7 @@ class AppColors extends ThemeExtension<AppColors> {
     accentSoft: Color(0xFFDCEAD4),
     border: Color(0xFFDDDCD4),
     danger: Color(0xFFA74736),
+    warning: Color(0xFFD89B00),
     shadow: Color(0xFF141A12),
   );
 
@@ -107,6 +110,7 @@ class AppColors extends ThemeExtension<AppColors> {
     accentSoft: Color(0xFF22321B),
     border: Color(0xFF293026),
     danger: Color(0xFFE08A76),
+    warning: Color(0xFFFFC928),
     shadow: Color(0xFF000000),
   );
 
@@ -124,6 +128,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? accentSoft,
     Color? border,
     Color? danger,
+    Color? warning,
     Color? shadow,
   }) {
     return AppColors(
@@ -139,6 +144,7 @@ class AppColors extends ThemeExtension<AppColors> {
       accentSoft: accentSoft ?? this.accentSoft,
       border: border ?? this.border,
       danger: danger ?? this.danger,
+      warning: warning ?? this.warning,
       shadow: shadow ?? this.shadow,
     );
   }
@@ -159,6 +165,7 @@ class AppColors extends ThemeExtension<AppColors> {
       accentSoft: Color.lerp(accentSoft, other.accentSoft, t)!,
       border: Color.lerp(border, other.border, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
       shadow: Color.lerp(shadow, other.shadow, t)!,
     );
   }
