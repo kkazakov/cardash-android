@@ -14,6 +14,7 @@ import '../../data/models/slot_type.dart';
 import '../apps/app_picker_sheet.dart';
 import '../home/launcher_controller.dart';
 import '../home/system_controller.dart';
+import '../jellyfin/jellyfin_playback_controller.dart';
 import 'update_controller.dart';
 import '../lock/lock_controller.dart';
 import '../lock/pin_setup_screen.dart';
@@ -24,7 +25,9 @@ import 'speed_settings_card.dart';
 import 'temperature_settings_card.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.playback});
+
+  final JellyfinPlaybackController? playback;
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +226,16 @@ class SettingsScreen extends StatelessWidget {
                             _ShortcutToggleRow(
                               slot: slot,
                               launcher: launcher,
-                              onPick: () => showAppPicker(context, slot),
+                              canToggle:
+                                  slot.isAppSlot || launcher.jellyfinConfigured,
+                              onPick: slot.isAppSlot
+                                  ? () => showAppPicker(context, slot)
+                                  : null,
+                              subtitle: slot == SlotType.jellyfin
+                                  ? launcher.jellyfinConfigured
+                                        ? 'Music library'
+                                        : 'Configure Jellyfin first'
+                                  : null,
                             ),
                           Divider(color: colors.border, height: 30),
                           _HomeRoleRow(launcher: launcher),
@@ -246,7 +258,7 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     SurfaceCard(
                       padding: const EdgeInsets.fromLTRB(26, 22, 26, 20),
-                      child: const JellyfinSettingsCard(),
+                      child: JellyfinSettingsCard(playback: playback),
                     ),
                     const SizedBox(height: 30),
                     _SectionTitle(
@@ -939,12 +951,16 @@ class _ShortcutToggleRow extends StatelessWidget {
   const _ShortcutToggleRow({
     required this.slot,
     required this.launcher,
-    required this.onPick,
+    this.onPick,
+    this.subtitle,
+    this.canToggle = true,
   });
 
   final SlotType slot;
   final LauncherController launcher;
-  final VoidCallback onPick;
+  final VoidCallback? onPick;
+  final String? subtitle;
+  final bool canToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -952,6 +968,8 @@ class _ShortcutToggleRow extends StatelessWidget {
     final theme = Theme.of(context);
     final enabled = launcher.isSlotEnabled(slot);
     final assignment = launcher.assignmentFor(slot);
+    final label = subtitle ?? assignment?.label ?? 'Select app';
+    final showPickPrompt = canToggle && slot.isAppSlot && assignment == null;
 
     return Row(
       children: [
@@ -960,13 +978,13 @@ class _ShortcutToggleRow extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
-              onTap: onPick,
+              onTap: canToggle ? onPick : null,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: [
                     Opacity(
-                      opacity: enabled ? 1 : 0.45,
+                      opacity: enabled ? 1 : (canToggle ? 0.45 : 0.3),
                       child: Container(
                         width: 38,
                         height: 38,
@@ -996,16 +1014,16 @@ class _ShortcutToggleRow extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            assignment?.label ?? 'Select app',
+                            label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: !enabled
+                              color: !canToggle || !enabled
                                   ? colors.inkFaint
-                                  : assignment == null
+                                  : showPickPrompt
                                   ? colors.accent
                                   : colors.inkMuted,
-                              fontWeight: assignment == null && enabled
+                              fontWeight: showPickPrompt
                                   ? FontWeight.w600
                                   : FontWeight.w400,
                             ),
@@ -1022,7 +1040,10 @@ class _ShortcutToggleRow extends StatelessWidget {
         const SizedBox(width: 8),
         SettingsSwitch(
           value: enabled,
-          semanticsLabel: enabled
+          enabled: canToggle,
+          semanticsLabel: !canToggle
+              ? '${slot.label} is not configured'
+              : enabled
               ? 'Hide ${slot.label} on Home'
               : 'Show ${slot.label} on Home',
           onChanged: (value) async {

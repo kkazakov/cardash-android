@@ -22,6 +22,11 @@ class VolumeCard extends StatefulWidget {
     required this.onPlayPause,
     required this.media,
     this.compact = false,
+    this.large = false,
+    this.onPrevious,
+    this.onNext,
+    this.canPrevious = false,
+    this.canNext = false,
     this.diagnostics,
     this.onToggleDiagnostics,
   });
@@ -33,6 +38,11 @@ class VolumeCard extends StatefulWidget {
   final VoidCallback onPlayPause;
   final MediaPlayback media;
   final bool compact;
+  final bool large;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final bool canPrevious;
+  final bool canNext;
   final String? diagnostics;
   final VoidCallback? onToggleDiagnostics;
 
@@ -73,17 +83,42 @@ class _VolumeCardState extends State<VolumeCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Pressable(
-                onTap: widget.onPlayPause,
-                semanticLabel: widget.isMusicPlaying
-                    ? 'Pause music'
-                    : 'Play music',
-                pressedScale: 0.94,
-                child: _VolumeRing(
-                  progress: widget.media.progress,
-                  isPlaying: widget.isMusicPlaying,
-                  size: compact ? 78 : 92,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.onPrevious != null) ...[
+                    _SkipButton(
+                      asset: 'assets/icons/skip-back.svg',
+                      semanticLabel: 'Previous track',
+                      onTap: widget.canPrevious ? widget.onPrevious : null,
+                      compact: compact,
+                      large: widget.large,
+                    ),
+                    SizedBox(width: compact ? 4 : 6),
+                  ],
+                  Pressable(
+                    onTap: widget.onPlayPause,
+                    semanticLabel: widget.isMusicPlaying
+                        ? 'Pause music'
+                        : 'Play music',
+                    pressedScale: 0.94,
+                    child: _VolumeRing(
+                      progress: widget.media.progress,
+                      isPlaying: widget.isMusicPlaying,
+                      size: widget.large ? 124 : (compact ? 78 : 92),
+                    ),
+                  ),
+                  if (widget.onNext != null) ...[
+                    SizedBox(width: compact ? 4 : 6),
+                    _SkipButton(
+                      asset: 'assets/icons/skip-forward.svg',
+                      semanticLabel: 'Next track',
+                      onTap: widget.canNext ? widget.onNext : null,
+                      compact: compact,
+                      large: widget.large,
+                    ),
+                  ],
+                ],
               ),
               SizedBox(width: compact ? 18 : 24),
               Expanded(
@@ -96,14 +131,18 @@ class _VolumeCardState extends State<VolumeCard> {
                       onLongPress: widget.onToggleDiagnostics,
                       child: Row(
                         children: [
-                          Text(
-                            'Media volume',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: colors.inkMuted,
-                              fontSize: compact ? 12 : 13,
+                          Flexible(
+                            child: Text(
+                              'Media volume',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: colors.inkMuted,
+                                fontSize: compact ? 12 : 13,
+                              ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 6),
                           Text(
                             '$_percent%',
                             style: theme.textTheme.headlineMedium?.copyWith(
@@ -187,29 +226,33 @@ class _VolumeCardState extends State<VolumeCard> {
                                         : colors.border,
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    AppIcon(
-                                      _muted
-                                          ? 'assets/icons/volume-x.svg'
-                                          : 'assets/icons/volume-2.svg',
-                                      size: compact ? 16 : 18,
-                                      color: _muted
-                                          ? colors.accent
-                                          : colors.inkMuted,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      _muted ? 'Unmute' : 'Mute',
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
-                                            color: _muted
-                                                ? colors.accent
-                                                : colors.inkMuted,
-                                          ),
-                                    ),
-                                  ],
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      AppIcon(
+                                        _muted
+                                            ? 'assets/icons/volume-x.svg'
+                                            : 'assets/icons/volume-2.svg',
+                                        size: compact ? 16 : 18,
+                                        color: _muted
+                                            ? colors.accent
+                                            : colors.inkMuted,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        _muted ? 'Unmute' : 'Mute',
+                                        style: theme.textTheme.labelMedium
+                                            ?.copyWith(
+                                              color: _muted
+                                                  ? colors.accent
+                                                  : colors.inkMuted,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -266,6 +309,47 @@ class _VolumeCardState extends State<VolumeCard> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SkipButton extends StatelessWidget {
+  const _SkipButton({
+    required this.asset,
+    required this.semanticLabel,
+    required this.onTap,
+    required this.compact,
+    required this.large,
+  });
+
+  final String asset;
+  final String semanticLabel;
+  final VoidCallback? onTap;
+  final bool compact;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final size = large ? 46.0 : (compact ? 36.0 : 40.0);
+    return Opacity(
+      opacity: onTap == null ? 0.4 : 1,
+      child: Pressable(
+        onTap: onTap,
+        semanticLabel: semanticLabel,
+        pressedScale: 0.92,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: colors.surfaceStrong,
+            shape: BoxShape.circle,
+            border: Border.all(color: colors.border),
+          ),
+          alignment: Alignment.center,
+          child: AppIcon(asset, size: size * 0.45, color: colors.inkMuted),
+        ),
       ),
     );
   }

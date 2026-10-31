@@ -5,13 +5,18 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../data/services/jellyfin_library_service.dart';
+import '../jellyfin/jellyfin_playback_controller.dart';
 import 'jellyfin_controller.dart';
+import 'jellyfin_genre_dialog.dart';
 import 'settings_widgets.dart';
 
 /// Settings card for the optional Jellyfin music server. Quick Connect is the
 /// only sign-in path; the token itself never leaves secure storage.
 class JellyfinSettingsCard extends StatefulWidget {
-  const JellyfinSettingsCard({super.key});
+  const JellyfinSettingsCard({super.key, this.playback});
+
+  final JellyfinPlaybackController? playback;
 
   @override
   State<JellyfinSettingsCard> createState() => _JellyfinSettingsCardState();
@@ -249,6 +254,17 @@ class _JellyfinSettingsCardState extends State<JellyfinSettingsCard>
               style: theme.textTheme.bodySmall?.copyWith(color: colors.danger),
             ),
           ],
+          const SizedBox(height: 4),
+          Divider(color: colors.border, height: 24),
+          _GenreRow(
+            controller: jellyfin,
+            onChoose: () => _openGenres(jellyfin),
+          ),
+          if (jellyfin.configured && widget.playback != null) ...[
+            const SizedBox(height: 4),
+            Divider(color: colors.border, height: 24),
+            _PlaybackNotificationRow(playback: widget.playback!),
+          ],
         ] else if (jellyfin.needsRepair) ...[
           const SizedBox(height: 12),
           Text(
@@ -271,12 +287,24 @@ class _JellyfinSettingsCardState extends State<JellyfinSettingsCard>
         ],
         const SizedBox(height: 8),
         Text(
-          'Only the music library is read. The access token is stored on this '
+          'CarDash reads your music library and reports playback so Jellyfin '
+          'can track recently played. The access token is stored on this '
           'device and can be removed at any time.',
           style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
         ),
       ],
     );
+  }
+
+  Future<void> _openGenres(JellyfinController jellyfin) async {
+    final library = context.read<JellyfinLibraryService>();
+    final result = await showJellyfinGenreDialog(
+      context,
+      library: library,
+      selected: jellyfin.genreSelections,
+    );
+    if (result == null || !mounted) return;
+    await jellyfin.setGenreSelections(result);
   }
 
   Color _statusColor(JellyfinController jellyfin, AppColors colors) {
@@ -288,6 +316,137 @@ class _JellyfinSettingsCardState extends State<JellyfinSettingsCard>
     }
     if (jellyfin.status == JellyfinStatus.offline) return colors.warning;
     return colors.inkFaint;
+  }
+}
+
+class _PlaybackNotificationRow extends StatefulWidget {
+  const _PlaybackNotificationRow({required this.playback});
+
+  final JellyfinPlaybackController playback;
+
+  @override
+  State<_PlaybackNotificationRow> createState() =>
+      _PlaybackNotificationRowState();
+}
+
+class _PlaybackNotificationRowState extends State<_PlaybackNotificationRow>
+    with WidgetsBindingObserver {
+  bool? _granted;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_check());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_check());
+    }
+  }
+
+  Future<void> _check() async {
+    final granted = await widget.playback.notificationPermissionGranted();
+    if (mounted) setState(() => _granted = granted);
+  }
+
+  Future<void> _request() async {
+    final granted = await widget.playback.requestNotificationPermission();
+    if (mounted) setState(() => _granted = granted);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final granted = _granted;
+    if (granted == null) return const SizedBox.shrink();
+    final colors = context.colors;
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Playback notifications', style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 2),
+              Text(
+                granted
+                    ? 'Allowed. Android shows the media controls.'
+                    : 'Hidden while Android notifications are off.',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: granted ? colors.inkMuted : colors.inkFaint,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (!granted)
+          TextButton(
+            onPressed: () => unawaited(_request()),
+            style: TextButton.styleFrom(foregroundColor: colors.accent),
+            child: const Text('Allow'),
+          ),
+      ],
+    );
+  }
+}
+
+class _GenreRow extends StatelessWidget {
+  const _GenreRow({required this.controller, required this.onChoose});
+
+  final JellyfinController controller;
+  final VoidCallback onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final theme = Theme.of(context);
+    final selections = controller.genreSelections;
+    final value = selections.isEmpty
+        ? (controller.configured
+              ? 'Not chosen — the Random row is hidden'
+              : 'Pair Jellyfin first')
+        : selections.map((selection) => selection.label).join(', ');
+
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Random genres', style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: controller.configured
+                      ? colors.inkMuted
+                      : colors.inkFaint,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        TextButton(
+          onPressed: controller.configured ? onChoose : null,
+          style: TextButton.styleFrom(foregroundColor: colors.accent),
+          child: const Text('Choose'),
+        ),
+      ],
+    );
   }
 }
 

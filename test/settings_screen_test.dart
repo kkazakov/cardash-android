@@ -237,6 +237,12 @@ void main() {
 
       expect(find.text('OBD-II'), findsOneWidget);
       expect(find.text('Jellyfin'), findsWidgets);
+      final jellyfinSwitch = find.descendant(
+        of: find.bySemanticsLabel('Jellyfin is not configured'),
+        matching: find.byType(Switch),
+      );
+      expect(jellyfinSwitch, findsOneWidget);
+      expect(tester.widget<Switch>(jellyfinSwitch).onChanged, isNull);
       expect(find.text('Speed'), findsOneWidget);
       expect(find.text('Temperature'), findsOneWidget);
       expect(find.text('Show speed'), findsOneWidget);

@@ -91,4 +91,33 @@ void main() {
     expect(last.bottom, moreOrLessEquals(grid.bottom, epsilon: 0.5));
     expect(wrap.center.dx, moreOrLessEquals(grid.center.dx, epsilon: 0.5));
   });
+
+  testWidgets('a long Jellyfin subtitle is clipped to the tile width', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: Center(
+            child: ShortcutTile(
+              title: 'Jellyfin',
+              subtitle: 'Paradise Lost — Drown In Darkness - The Early Demos',
+              iconAsset: 'assets/icons/headphones.svg',
+              size: 196,
+              assigned: true,
+              onTap: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.getSize(find.byType(ShortcutTile)).width, 196);
+    expect(tester.takeException(), isNull);
+  });
 }

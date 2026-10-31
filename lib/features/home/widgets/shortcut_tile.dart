@@ -58,103 +58,106 @@ class ShortcutTile extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       semanticLabel: semantics.toString(),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(size * 0.17),
-              border: Border.all(
-                color: placeholder
-                    ? colors.accent.withValues(alpha: 0.16)
-                    : colors.border,
+      child: SizedBox(
+        width: size,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(size * 0.17),
+                border: Border.all(
+                  color: placeholder
+                      ? colors.accent.withValues(alpha: 0.16)
+                      : colors.border,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.shadow.withValues(
+                      alpha: Theme.of(context).brightness == Brightness.dark
+                          ? 0.2
+                          : 0.04,
+                    ),
+                    blurRadius: 26,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.shadow.withValues(
-                    alpha: Theme.of(context).brightness == Brightness.dark
-                        ? 0.2
-                        : 0.04,
+              child: Stack(
+                children: [
+                  Center(
+                    child: iconBytes != null
+                        ? AppIconImage(
+                            bytes: iconBytes,
+                            size: (size * 0.36).clamp(28.0, 54.0),
+                          )
+                        : AppIcon(
+                            iconAsset,
+                            size: iconSize,
+                            color: placeholder ? colors.inkMuted : colors.ink,
+                          ),
                   ),
-                  blurRadius: 26,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Stack(
-              children: [
-                Center(
-                  child: iconBytes != null
-                      ? AppIconImage(
-                          bytes: iconBytes,
-                          size: (size * 0.36).clamp(28.0, 54.0),
-                        )
-                      : AppIcon(
-                          iconAsset,
-                          size: iconSize,
-                          color: placeholder ? colors.inkMuted : colors.ink,
+                  if (placeholder)
+                    Positioned(
+                      top: size * 0.09,
+                      right: size * 0.09,
+                      child: Container(
+                        width: badgeSize,
+                        height: badgeSize,
+                        decoration: BoxDecoration(
+                          color: colors.accent,
+                          shape: BoxShape.circle,
                         ),
-                ),
-                if (placeholder)
-                  Positioned(
-                    top: size * 0.09,
-                    right: size * 0.09,
-                    child: Container(
-                      width: badgeSize,
-                      height: badgeSize,
-                      decoration: BoxDecoration(
-                        color: colors.accent,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: AppIcon(
-                        'assets/icons/plus.svg',
-                        size: badgeSize * 0.54,
-                        color: colors.accentInk,
+                        alignment: Alignment.center,
+                        child: AppIcon(
+                          'assets/icons/plus.svg',
+                          size: badgeSize * 0.54,
+                          color: colors.accentInk,
+                        ),
                       ),
                     ),
-                  ),
-                if (showEqualizer)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: size * 0.07,
-                    child: Center(child: MusicEqualizer(compact: size < 130)),
-                  ),
-              ],
+                  if (showEqualizer)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: size * 0.07,
+                      child: Center(child: MusicEqualizer(compact: size < 130)),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(fontSize: titleSize),
-          ),
-          const SizedBox(height: 2),
-          SizedBox(
-            height: 17,
-            child: subtitle == null
-                ? null
-                : Text(
-                    subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: placeholder ? colors.accent : colors.inkMuted,
-                      fontWeight: placeholder
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                      fontSize: subtitleSize,
+            const SizedBox(height: 12),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(fontSize: titleSize),
+            ),
+            const SizedBox(height: 2),
+            SizedBox(
+              height: 17,
+              child: subtitle == null
+                  ? null
+                  : Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: placeholder ? colors.accent : colors.inkMuted,
+                        fontWeight: placeholder
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        fontSize: subtitleSize,
+                      ),
                     ),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

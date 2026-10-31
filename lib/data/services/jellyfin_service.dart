@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../../core/app_version.dart';
+import '../models/jellyfin_library.dart';
 import '../models/jellyfin_models.dart';
 
 /// The small part of the Jellyfin API CarDash needs for Quick Connect.
@@ -27,10 +29,49 @@ abstract class JellyfinGateway {
   void close() {}
 }
 
-/// Talks to Jellyfin over HTTPS using the documented Quick Connect endpoints.
-/// The access token is never logged; it only travels in the Authorization
-/// header and is stored by the caller in secure storage.
-class HttpJellyfinGateway implements JellyfinGateway {
+/// The music-library and playback-metadata calls layered on the same session.
+/// The access token travels in the Authorization header only.
+abstract class JellyfinLibraryGateway {
+  Future<List<JellyfinTrack>> playedTracks(
+    JellyfinConnection connection, {
+    int limit = 50,
+  });
+
+  Future<List<JellyfinAlbum>> latestAddedAlbums(
+    JellyfinConnection connection, {
+    int limit = 5,
+  });
+
+  Future<List<JellyfinAlbum>> randomAlbums(
+    JellyfinConnection connection, {
+    required List<String> genres,
+    int limit = 5,
+  });
+
+  Future<List<JellyfinTrack>> albumTracks(
+    JellyfinConnection connection,
+    String albumId,
+  );
+
+  Future<List<String>> musicLibraryIds(JellyfinConnection connection);
+
+  Future<List<String>> genreNames(
+    JellyfinConnection connection,
+    String libraryId,
+  );
+
+  Future<Uint8List?> albumArtwork(
+    JellyfinConnection connection,
+    String albumId, {
+    String? tag,
+    int maxHeight = 400,
+  });
+}
+
+/// Talks to Jellyfin over HTTPS. Quick Connect, library calls and artwork all
+/// share one client; the token is never logged and only travels in the
+/// Authorization header.
+class HttpJellyfinGateway implements JellyfinGateway, JellyfinLibraryGateway {
   HttpJellyfinGateway({
     HttpClient Function()? clientFactory,
     this.timeout = const Duration(seconds: 10),
@@ -170,6 +211,198 @@ class HttpJellyfinGateway implements JellyfinGateway {
   }
 
   @override
+  Future<List<JellyfinTrack>> playedTracks(
+    JellyfinConnection connection, {
+    int limit = 50,
+  }) async {
+    final uri = connection.baseUrl
+        .resolve('Items')
+        .replace(
+          queryParameters: {
+            'userId': connection.userId,
+            'recursive': 'true',
+            'includeItemTypes': 'Audio',
+            'filters': 'IsPlayed',
+            'sortBy': 'DatePlayed',
+            'sortOrder': 'Descending',
+            'limit': '$limit',
+            'fields': 'Genres,AlbumArtist,Artists,Album,AlbumId,ParentId,RunTimeTicks',
+            'enableUserData': 'true',
+            'enableImageTypes': 'Primary',
+            'imageTypeLimit': '1',
+          },
+        );
+    final json = await _getJson(connection, uri);
+    return _items(json)
+        .map(JellyfinTrack.fromJson)
+        .where((track) => track.id.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<JellyfinAlbum>> latestAddedAlbums(
+    JellyfinConnection connection, {
+    int limit = 5,
+  }) async {
+    final uri = connection.baseUrl
+        .resolve('Items/Latest')
+        .replace(
+          queryParameters: {
+            'userId': connection.userId,
+            'includeItemTypes': 'MusicAlbum',
+            'limit': '$limit',
+            'fields': 'Genres,DateCreated,ChildCount,AlbumArtist,Artists,PrimaryImageAspectRatio',
+            'enableUserData': 'true',
+            'enableImageTypes': 'Primary',
+            'imageTypeLimit': '1',
+          },
+        );
+    final list = await _getList(connection, uri);
+    return list
+        .whereType<Map>()
+        .map(
+          (entry) => JellyfinAlbum.fromJson(Map<String, dynamic>.from(entry)),
+        )
+        .where((album) => album.id.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<JellyfinAlbum>> randomAlbums(
+    JellyfinConnection connection, {
+    required List<String> genres,
+    int limit = 5,
+  }) async {
+    if (genres.isEmpty) return const [];
+    final uri = connection.baseUrl
+        .resolve('Items')
+        .replace(
+          queryParameters: {
+            'userId': connection.userId,
+            'recursive': 'true',
+            'includeItemTypes': 'MusicAlbum',
+            'genres': genres.join('|'),
+            'sortBy': 'Random',
+            'limit': '$limit',
+            'fields': 'Genres,DateCreated,ChildCount,AlbumArtist,Artists,PrimaryImageAspectRatio',
+            'enableUserData': 'true',
+            'enableImageTypes': 'Primary',
+            'imageTypeLimit': '1',
+          },
+        );
+    final json = await _getJson(connection, uri);
+    return _items(json)
+        .map(JellyfinAlbum.fromJson)
+        .where((album) => album.id.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<JellyfinTrack>> albumTracks(
+    JellyfinConnection connection,
+    String albumId,
+  ) async {
+    if (albumId.isEmpty) return const [];
+    final uri = connection.baseUrl
+        .resolve('Items')
+        .replace(
+          queryParameters: {
+            'userId': connection.userId,
+            'parentId': albumId,
+            'recursive': 'false',
+            'includeItemTypes': 'Audio',
+            'sortBy': 'ParentIndexNumber,IndexNumber',
+            'fields': 'MediaSources,MediaStreams,Genres,AlbumArtist,Artists,IndexNumber,ParentIndexNumber,RunTimeTicks',
+            'enableUserData': 'true',
+          },
+        );
+    final json = await _getJson(connection, uri);
+    return _items(json)
+        .map(JellyfinTrack.fromJson)
+        .where((track) => track.id.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<String>> musicLibraryIds(JellyfinConnection connection) async {
+    final uri = connection.baseUrl
+        .resolve('UserViews')
+        .replace(queryParameters: {'userId': connection.userId});
+    final json = await _getJson(connection, uri);
+    final ids = <String>[];
+    for (final item in _items(json)) {
+      if (item['CollectionType'] != 'music') continue;
+      final id = (item['Id'] as String?)?.trim();
+      if (id == null || id.isEmpty || ids.contains(id)) continue;
+      ids.add(id);
+    }
+    return ids;
+  }
+
+  @override
+  Future<List<String>> genreNames(
+    JellyfinConnection connection,
+    String libraryId,
+  ) async {
+    if (libraryId.isEmpty) return const [];
+    final uri = connection.baseUrl
+        .resolve('Genres')
+        .replace(
+          queryParameters: {'userId': connection.userId, 'parentId': libraryId},
+        );
+    final json = await _getJson(connection, uri);
+    final names = <String>[];
+    for (final item in _items(json)) {
+      final name = (item['Name'] as String?)?.trim();
+      if (name == null || name.isEmpty || names.contains(name)) continue;
+      names.add(name);
+    }
+    return names;
+  }
+
+  /// Album artwork is binary; the text decoder in [_send] cannot be used.
+  @override
+  Future<Uint8List?> albumArtwork(
+    JellyfinConnection connection,
+    String albumId, {
+    String? tag,
+    int maxHeight = 400,
+  }) async {
+    if (albumId.isEmpty) return null;
+    final uri = connection.baseUrl
+        .resolve('Items/$albumId/Images/Primary')
+        .replace(
+          queryParameters: {
+            'maxHeight': '$maxHeight',
+            if (tag != null && tag.isNotEmpty) 'tag': tag,
+          },
+        );
+    try {
+      final request = await _http.getUrl(uri).timeout(timeout);
+      request.headers.set(
+        HttpHeaders.authorizationHeader,
+        connection.authorizationHeader,
+      );
+      request.headers.set(HttpHeaders.acceptHeader, 'image/jpeg,image/png');
+      final response = await request.close().timeout(timeout);
+      if (response.statusCode != HttpStatus.ok) {
+        await response.drain<void>();
+        return null;
+      }
+      final builder = await response
+          .fold<BytesBuilder>(BytesBuilder(copy: false), (buffer, chunk) {
+            buffer.add(chunk);
+            return buffer;
+          })
+          .timeout(timeout);
+      final bytes = builder.takeBytes();
+      return bytes.isEmpty ? null : bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
   void close() {
     _client?.close(force: true);
     _client = null;
@@ -226,12 +459,58 @@ class HttpJellyfinGateway implements JellyfinGateway {
     return 'MediaBrowser ${parts.join(', ')}';
   }
 
+  Future<Map<String, dynamic>> _getJson(
+    JellyfinConnection connection,
+    Uri uri,
+  ) async {
+    final response = await _send(
+      'GET',
+      uri,
+      deviceId: connection.deviceId,
+      token: connection.accessToken,
+    );
+    if (response.status != HttpStatus.ok) {
+      throw _statusError(response);
+    }
+    return _decode(response.body);
+  }
+
+  Future<List<dynamic>> _getList(JellyfinConnection connection, Uri uri) async {
+    final response = await _send(
+      'GET',
+      uri,
+      deviceId: connection.deviceId,
+      token: connection.accessToken,
+    );
+    if (response.status != HttpStatus.ok) {
+      throw _statusError(response);
+    }
+    return _decodeList(response.body);
+  }
+
   Map<String, dynamic> _decode(String body) {
     final decoded = jsonDecode(body);
     if (decoded is! Map<String, dynamic>) {
       throw JellyfinException('The server returned an unexpected response.');
     }
     return decoded;
+  }
+
+  List<dynamic> _decodeList(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! List) {
+      throw JellyfinException('The server returned an unexpected response.');
+    }
+    return decoded;
+  }
+
+  List<Map<String, dynamic>> _items(Map<String, dynamic> json) {
+    final items = json['Items'];
+    if (items is! List) return const [];
+    return items
+        .whereType<Map>()
+        .map((entry) => Map<String, dynamic>.from(entry))
+        .toList(growable: false);
   }
 
   JellyfinException _statusError(

@@ -1,6 +1,6 @@
 # CarDash implementation plan
 
-_Last updated: 2026-10-30_
+_Last updated: 2026-10-31_
 
 ## 1. What we are building
 
@@ -12,11 +12,13 @@ compatibility:
 - Clock/date, battery/charging and Wi-Fi on the page.
 - A prominent now-playing card: song-progress ring around play/pause, scrolling
   title/artist, volume slider, −/+, mute.
-- Up to **16 home buttons**: Navigation, Music, Radio, All apps, plus apps
-  pinned from All Apps. Settings lives next to Wi-Fi in the top-right status
-  area, outside the grid.
+- Up to **16 home buttons**: Navigation, Music, optional Jellyfin, Radio,
+  All apps, plus apps pinned from All Apps. Settings lives next to Wi-Fi in the
+  top-right status area, outside the grid.
 - Navigation/Music/Radio are **app slots** with show/hide switches. They can be
-  assigned, changed and cleared. All apps is always present and last.
+  assigned, changed and cleared. Jellyfin is a built-in optional music source
+  (no app assignment): a dashboard, album page, grouped genres and an in-app
+  Media3 player. All apps is always present and last.
 - Pinned apps are added by long-pressing an app in All Apps and removed by
   long-pressing the added button on Home.
   Only pinned apps show their own icon by default; the fixed buttons and
@@ -27,8 +29,8 @@ compatibility:
 - Settings: light/dark/automatic theme, six accent colors, battery visibility,
   fixed night window, home-button switches, slot assignment, HOME-role setup,
   four-digit PIN, plus separate **OBD-II**, **Speed** and **Temperature** cards.
-- The stylized Music tile shows an animated equalizer while media audio is
-  active.
+- The stylized Music tile shows an animated equalizer while another app is
+  playing; the Jellyfin tile shows it only while CarDash's Jellyfin player plays.
 - Settings → Media grants notification access for the active MediaSession title,
   duration and position. CarDash does not read notification content.
 - The long-press hint is visible only during the first ten minutes after a fresh
@@ -109,7 +111,11 @@ Flutter
     GpsSpeedController  -> GPS speed fallback (permission requested from Speed settings)
     TelemetrySettingsController -> speed/temperature visibility + sources
     UpdateController    -> public Gogs release check + release-page link
-    JellyfinController  -> Quick Connect pairing, token reuse, retry/offline state
+    JellyfinController  -> Quick Connect pairing, token reuse, retry/offline state,
+                           genre selections
+  JellyfinDashboardScreen -> JellyfinDashboardController -> JellyfinLibraryService
+  JellyfinAlbumScreen     -> track list + JellyfinPlaybackController
+  JellyfinPlaybackController -> JellyfinPlaybackPlatform -> NativeJellyfinPlayback
     HomeScreen          -> NightModeOverlay on empty-background long press
   AllAppsScreen / AppPickerSheet
   SettingsScreen -> General / Media / Jellyfin / OBD-II / Speed / Temperature /
@@ -122,12 +128,15 @@ Android (Kotlin)
                -> MediaBridge (MediaSession title/progress) + NotificationListener
                -> TelemetryBridge (Bluetooth devices, OBD, location)
                -> ObdService (Classic SPP ELM327 worker)
+               -> JellyfinPlaybackBridge -> MediaController -> JellyfinPlaybackService
+                    (Media3 ExoPlayer, MediaSession, notification, JellyfinPlaybackReporter)
 ```
 
 - `SettingsRepository` is the only persistence path for theme, night window,
   slot visibility/assignments, pinned apps, onboarding time, speed/temperature
-  visibility and source choices, and the Jellyfin switch/URL. The Jellyfin
-  access token and the salted PIN hash live in `flutter_secure_storage`.
+  visibility and source choices, the Jellyfin switch/URL and the selected genre
+  families. The Jellyfin access token and the salted PIN hash live in
+  `flutter_secure_storage`.
 - Package enumeration and icon rendering happen on a worker thread in Kotlin and
   are returned as PNG bytes.
 - Timers for volume/status are stopped when the app leaves the foreground.
@@ -135,8 +144,19 @@ Android (Kotlin)
   locked cold start.
 - Jellyfin uses Quick Connect only. The pairing check runs after `runApp`, and a
   missing network retries with backoff instead of blocking the dashboard.
+  `configured` (URL + saved token) gates the Home switch; `connected` gates
+  network actions.
+- The Jellyfin dashboard asks for 6 albums per row and shows 6 columns when each
+  card is at least 160 px wide, otherwise 5. Album labels share the cover's left
+  edge; the album page cover is top-aligned; a Random selection re-rolls that
+  row after playback starts.
+- Jellyfin playback is Media3 1.11.1 in a foreground `mediaPlayback` service.
+  The Dart controller owns the queue and polls state; the service owns audio
+  focus, the notification and playback reporting. It pauses on permanent focus
+  loss, resumes after transient loss, and stops at album end.
 - Network access is limited to the optional Open-Meteo weather fallback, the
-  user-configured Jellyfin server and the Gogs release check; no telemetry.
+  user-configured Jellyfin server (library, artwork, audio), and the Gogs release
+  check; no telemetry.
 
 ## 4. Milestones
 
@@ -166,6 +186,7 @@ Android (Kotlin)
 | M21 | On-screen volume diagnostics and stream snapshots; 1.0.5 | Done |
 | M22 | Bluetooth/OBD freeze hardening: UI-thread offload, device filtering, bounded retries, resume debounce; 1.0.6 | Done |
 | M23 | Move the Impeller opt-out into `<application>` so Skia is actually used; 1.0.7 | Done |
+| M24 | Jellyfin 1.2.0: Home slot, dashboard/genres, album page, Media3 playback, background notification, audio focus, tests and release | Done |
 
 ## 5. Verification checklist
 
@@ -229,6 +250,13 @@ Android (Kotlin)
 - [x] 66 tests pass, including the onboarding window and source preferences.
 - [x] 1.0.3 universal APK built and published for in-app update.
 - [x] Jellyfin Settings card: enable switch, URL entry, Quick Connect code, saved-token reuse, status, offline retry and token invalidation covered by unit/widget tests.
+- [x] Jellyfin Home switch after Music, disabled/off until configured, counts toward the 16-button cap and clears on disconnect.
+- [x] Jellyfin dashboard: Albums/Artists strip, Recently played / Recently added / Random, grouped genres, 6 cards when they fit and 5 otherwise, Random re-shuffle after selection.
+- [x] Jellyfin album page: top-aligned cover, track list, current track, previous/next, play/pause and volume.
+- [x] Media3 playback: background foreground service, media notification, hardware media keys, audio-focus pause/resume, end-of-album stop and Jellyfin playback reporting.
+- [x] Exclusive Music/Jellyfin equalizers and the Jellyfin tile subtitle clipped to the button width.
+- [x] 134 tests pass, including the Jellyfin API contract, genre catalog, controllers, album page, dashboard and genre picker.
+- [x] 1.2.0 universal APK built and published for in-app update.
 - [x] Tablet has the 1.0.0 installer build; unknown-app confirmation is user-controlled.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
@@ -251,9 +279,11 @@ Android (Kotlin)
    limit explicit.
 7. **Screen-on battery use**: the flag applies only while the dashboard is
    foreground; it is not a background wake lock.
-8. **Media metadata**: the equalizer follows `AudioManager.isMusicActive`;
-   title/progress query the active MediaSession through the notification-listener
-   component. Notification access is user-granted and scoped to media metadata.
+8. **Media metadata**: the Music equalizer follows `AudioManager.isMusicActive`
+   and is suppressed while Jellyfin plays; Jellyfin title/progress come from its
+   own controller. Other apps' title/progress query the active MediaSession
+   through the notification-listener component, which is user-granted and scoped
+   to media metadata.
 9. **Pinned customizations**: Rename affects only the Home label. Default
    restores the app icon; a chosen stylized icon is a bundled asset and cannot
    become unavailable.
@@ -264,6 +294,20 @@ Android (Kotlin)
     the row; OBD ambient is always preferred when available.
 12. **Uninstall/reinstall** may drop the HOME role; Settings and the installer
     script can restore it.
+13. **Jellyfin 12.2 API differences** from older docs: keep the verified
+    endpoints and auth header in `JellyfinService`; recently played is derived
+    from played Audio tracks because album `UserData` is not updated by
+    playback. Parse defensively.
+14. **Media3/audio focus**: the service pauses and keeps position on permanent
+    focus loss and resumes only after a transient loss. The notification needs
+    POST_NOTIFICATIONS on Android 13+; playback works when it is denied. Test on
+    API 29/34/35 and a real tablet.
+15. **Jellyfin layout density**: 6 cards only when each is at least 160 px wide;
+    otherwise 5. Labels are clipped to the card/button width so long album names
+    cannot break the grid.
+16. **Jellyfin genre grouping is heuristic**: built-in families cover the known
+    tags (including Cyrillic); unknown tags become standalone. The picker is
+    capped at five families.
 
 ## 7. Out of scope (for now)
 
@@ -273,16 +317,30 @@ Android (Kotlin)
 - Calls, climate, reverse camera.
 - An app drawer with folders/pages; a single searchable All Apps page is enough.
 - Play Store packaging/signing, remote git, CI.
+- Jellyfin Artists tab, artist/album browsing and search.
+- Jellyfin offline caching/downloads; queue persistence across process death.
+- Data-aware streaming quality (Wi-Fi vs metered, bitrate caps).
+- User-editable genre mapping, gapless playback and richer metadata.
 
 ## 8. Change log
 
+- 2026-10-31: CarDash 1.2.0+20 adds the full optional Jellyfin music
+  source. The earlier Settings-only Quick Connect work now feeds a Home tile
+  after Music, a dashboard (Recently played / Recently added / Random, six cards
+  when they fit and five otherwise, grouped genre families, Random re-shuffle),
+  and an album page with a top-aligned cover, track list, previous/next,
+  play/pause and volume. Playback is Media3 1.11.1 in a foreground
+  `mediaPlayback` service with a media notification, background playback,
+  hardware media keys, audio-focus pause/resume, end-of-album stop and Jellyfin
+  playback reporting. The Music/Jellyfin equalizers are exclusive and the home
+  tile subtitle is clipped to the button width. 134 tests pass; the universal
+  release is `releases/cardash-android-1.2.0.apk`.
 - 2026-10-31: Added the optional Settings → Jellyfin integration. A switch and
   server URL drive the Quick Connect flow; the returned token is kept in secure
   storage and reused on later starts. The card shows connecting, waiting,
   connected, offline and error states. A rejected token disables the integration
   and clears the token; an unreachable server retries with 5–60 s backoff.
-  Nothing on Home consumes the connection yet. The controller exposes
-  `connected` as the active/inactive state for the next step. 84 tests pass.
+  84 tests passed at this intermediate step.
 - 2026-10-29: Pivoted from an overlay/head-unit chrome design to a
   launcher-native single home page, no top/bottom bars, full-screen external
   apps. Implemented core UI, Kotlin bridges, settings, PIN and documentation.

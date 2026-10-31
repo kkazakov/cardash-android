@@ -1,6 +1,6 @@
 # CarDash Jellyfin 1.2.0 — Dashboard, Album Page and Playback
 
-Status: **approved for implementation** (2026-10-31).
+Status: **implemented; release 1.2.0 pending** (2026-10-31).
 Target release: **CarDash 1.2.0+20**.
 Server used for API verification: **Jellyfin 12.2.0** at `https://jellyfin.drun.net/`
 (server `DarkTower`), plus a local 12.2.0 container with a generated
@@ -39,15 +39,18 @@ changes.
   and a small **Albums / Artists** strip.
   - **Albums** is selected.
   - **Artists** is greyed out and inert (planned later).
-- The Albums tab has three rows, five albums each:
-  1. **Recently played** — latest 5 distinct albums from this user's played
-     tracks on any device.
-  2. **Recently added** — latest 5 albums added to the music library.
-  3. **Random** — 5 albums drawn from the union of the selected genre
+- The Albums tab has three rows, up to six albums each:
+  1. **Recently played** — latest up to 6 distinct albums from this user's
+     played tracks on any device.
+  2. **Recently added** — latest up to 6 albums added to the music library.
+  3. **Random** — up to 6 albums drawn from the union of the selected genre
      families. A small refresh button in the row header re-rolls it.
-- All 15 cards are visible at 1280×800; no horizontal carousels. The page may
-  scroll vertically only if the 1024×600 layout cannot fit (to be verified and
-  adjusted before release).
+- The row uses **6 columns when six cards fit** (each card at least 160 px
+  wide) and **5 columns otherwise**. At 1280×800 that is six; at 1024×600 it is
+  five. The data query asks for six and the row hides the sixth when the layout
+  only fits five.
+- All cards are visible at 1280×800; no horizontal carousels. The page may
+  scroll vertically only if the 1024×600 layout cannot fit.
 - Genres are grouped by built-in rules. The picker shows grouped families, not
   every raw tag. The user selects up to **5** families. If none are selected,
   the Random row shows a **Choose genres in Settings** prompt.
@@ -80,6 +83,19 @@ changes.
   inline error and Retry; selected genres still persist.
 - One release: 1.2.0. Patch versions are for bug fixes after the release.
 - Data-aware streaming quality is **out of scope** and recorded in Future work.
+
+Post-plan refinements implemented on 2026-10-31:
+
+- Six cards per row when they fit; otherwise five.
+- Album names and artists share the album art's left edge on the dashboard.
+- The album cover is top-aligned with the track list and controls on the album
+  page.
+- Music and Jellyfin equalizers are exclusive (the source that is actually
+  playing).
+- The Jellyfin Home tile's artist/album subtitle is clipped to the rounded
+  button width, so a long album title cannot widen the shortcut grid.
+- Selecting an album from the Random row re-rolls the Random row once playback
+  starts.
 
 ## 2. Scope and non-goals
 
@@ -157,7 +173,7 @@ GET {base}Items
 ```
 
 Dedupe in server order by `AlbumId` (fallback `ParentId`), keep the first
-occurrence, take 5. Build the album card from the track's `AlbumId`, `Album`,
+occurrence, take up to 6. Build the album card from the track's `AlbumId`, `Album`,
 `AlbumArtist`/`Artists`, `AlbumPrimaryImageTag`, `ParentId` and
 `UserData.LastPlayedDate`. This row must include plays from other Jellyfin
 devices.
@@ -168,7 +184,7 @@ devices.
 GET {base}Items/Latest
   ?userId={userId}
   &includeItemTypes=MusicAlbum
-  &limit=5
+  &limit=6
   &fields=Genres,DateCreated,ChildCount,AlbumArtist,Artists,PrimaryImageAspectRatio
   &enableUserData=true
   &enableImageTypes=Primary
@@ -202,7 +218,7 @@ GET {base}Items
   &includeItemTypes=MusicAlbum
   &genres={raw-1|raw-2|...}
   &sortBy=Random
-  &limit=5
+  &limit=6
   &fields=Genres,DateCreated,ChildCount,AlbumArtist,Artists,PrimaryImageAspectRatio
   &enableUserData=true
   &enableImageTypes=Primary
@@ -211,7 +227,7 @@ GET {base}Items
 
 Build the `genres` value from every raw genre in every selected family, joined
 with `|`, and URL-encode it. If no family is selected, do not call the server.
-Prefer albums not duplicated on the page; if the library cannot supply five
+Prefer albums not duplicated on the page; if the library cannot supply six
 distinct albums, allow repeats rather than showing empty cards.
 
 ### 3.5 Album tracks
@@ -543,17 +559,18 @@ repair states. Add:
 
 - Full-screen route; back arrow, title **Jellyfin**.
 - Small **Albums** / **Artists** strip; Artists in `colors.inkFaint`, no tap.
-- Three sections with 5 cards each:
+- Three sections with up to 6 cards each:
   - **Recently played**
   - **Recently added**
   - **Random** + refresh icon in the section header
 - Album card: cover, album name, artist, playing indicator/border when it is
-  the active queue's album.
+  the active queue's album. The cover and the two labels share the same left
+  edge; the labels are not aligned to a wider card box.
 - Cover uses `Image.network` with auth headers, rounded corners, memory cache,
   and a headphones placeholder on error.
-- Layout: 5 columns, compact card size computed from the available height.
-  All 15 visible at 1280×800; verify 1024×600 and adjust card size/scroll
-  fallback before release.
+- Layout: 6 columns when six cards of at least 160 px fit, otherwise 5 columns.
+  The card size is computed from the available height. All cards are visible at
+  1280×800; the 1024×600 layout uses five.
 - States:
   - loading skeleton/spinner,
   - server error: inline message + Retry,
@@ -563,7 +580,9 @@ repair states. Add:
     Settings." and no cards,
   - random refresh in progress: disable the refresh button and show a small
     spinner.
-- Random refresh: re-roll 5 from the union; keep the rest of the page.
+- Random refresh: re-roll 6 from the union; keep the rest of the page.
+- Selecting an album from the Random row re-rolls the Random row once playback
+  starts, so returning to the dashboard shows a fresh set.
 - Returning from an album page may refresh Recently played (or the controller
   optimistically moves the started album to the front).
 
@@ -573,8 +592,8 @@ repair states. Add:
 - Header: back arrow, eyebrow **Album**, title = album name,
   subtitle = artist.
 - Layout at 1280×800:
-  - left: large square cover (max ~400 px), album/artist and a small
-    playing/paused label,
+  - left: large square cover (max ~400 px), aligned to the top with the other
+    two columns,
   - center: track list in a bounded scroll area,
   - right: current track info + transport + volume controls.
 - Track list:
@@ -600,8 +619,14 @@ repair states. Add:
 ### 7.6 Home integration
 
 - Jellyfin tile inserted between Music and Radio when visible.
-- `showEqualizer` on the Jellyfin tile while Jellyfin is playing.
-- The Music tile keeps its existing "any audio playing" equalizer behavior.
+- The tile's title and **Artist — Album** subtitle are constrained to the
+  rounded button width, one line with an ellipsis; the full text remains in the
+  accessibility label.
+- The equalizers are exclusive:
+  - Jellyfin playing → equalizer on the Jellyfin tile only,
+  - another app playing while Jellyfin is paused → equalizer on the Music tile
+    only,
+  - nothing playing → neither.
 - `VolumeCard` state selection:
   - if Jellyfin is playing, or Jellyfin has a queue and no other music is
     playing: show the Jellyfin `MediaPlayback` and route play/pause to the
@@ -731,7 +756,7 @@ confirmation; the default assumption is that the FGS + audio track is enough.
 
 - `JellyfinAlbum`/`JellyfinTrack` JSON parsing from real 12.2 payloads.
 - Recent-played dedupe: multiple tracks of one album, newest album first,
-  fallback to `ParentId`, take 5.
+  fallback to `ParentId`, take up to 6.
 - Random genre query building: pipe-delimited, URL-encoded, empty selection
   makes no request.
 - Genre catalog: all user-provided raw genres map to the expected family,
@@ -762,11 +787,13 @@ confirmation; the default assumption is that the FGS + audio track is enough.
 - Jellyfin settings card: genre row disabled/enabled; notification row;
   footer copy.
 - Genre dialog: grouped list, max 5, counter, save/cancel, error/retry.
-- Dashboard: five cards per row, three rows, Artists disabled, random refresh,
-  empty/error/no-genres states.
+- Dashboard: six cards per row on a wide screen, five when the width only fits
+  five, Artists disabled, random refresh, Random re-shuffle after selection,
+  empty/error/no-genres states, labels aligned to the cover's left.
 - Album page: cover, track list, current track, prev/next/play/pause/volume,
   track tap, loading/error.
-- Home Jellyfin tile: visible/hidden, subtitle, equalizer, tap opens dashboard.
+- Home Jellyfin tile: visible/hidden, subtitle clipped to the tile width,
+  equalizer, tap opens dashboard.
 - `VolumeCard` Jellyfin branch: uses Jellyfin media/title/progress and routes
   play/pause when active; falls back when another app is playing.
 
@@ -787,8 +814,8 @@ real server for final library/genre checks.
 - Android 13+ notification permission allowed and denied.
 - API 29 and API 35 emulators; real tablet.
 - Offline server, rejected token, empty library, no genre selection.
-- 1280×800 and 1024×600 Home/dashboard/album layouts; 16-button cap with the
-  Jellyfin button on.
+- 1280×800, 1280×720 and 1024×600 Home/dashboard/album layouts; 16-button cap
+  with the Jellyfin button on.
 - Release build install and cold start with Jellyfin configured.
 
 ### 10.4 Commands
@@ -840,9 +867,10 @@ JAVA_HOME=/usr/lib/jvm/java-21-openjdk flutter build apk --debug
 | Audio focus on the real radio unit | Service-managed focus with pause/keep-position; test with a real second player on the tablet. |
 | Foreground service/notification on API 29/35 | Manifest service type + runtime permission; test both AVDs with allowed/denied notification permission. |
 | Media3/AGP 9.1/JDK 21 build friction | Add dependencies early, build a debug APK before UI work, pin a compatible Media3 version. |
-| 15-card layout at 1024×600 | Compute card size from constraints; verify; allow vertical scroll only as a last resort. |
+| 15–18 card layout (6/5 columns) at tablet sizes | Compute the column count from the width (six if each card is at least 160 px), size from the height; verified at 1280×800 and 1024×600. |
 | Token leaks into logs/URLs | Auth header only; no URL token; redact reporter logs; never log the connection. |
-| Random row repeats or empties | Prefer distinct albums, allow repeats only when the library cannot fill 5; show a clear empty state. |
+| Random row repeats or empties | Prefer distinct albums, allow repeats only when the library cannot fill 6; show a clear empty state. |
+| Equalizer source attribution | Jellyfin playing wins; the Music tile only animates when another app is playing. The 700 ms controller poll may briefly lag the system session. |
 | Album page/notification artwork auth | Use the auth header for Flutter images; pass artwork bytes to native for the notification; placeholder on failure. |
 | Multiple music libraries | Query all albums globally; merge `/Genres` per `music` view; use the first/merged set for the picker. |
 

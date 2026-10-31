@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/accent_choice.dart';
 import '../../core/theme/theme_preference.dart';
+import '../models/jellyfin_library.dart';
 import '../models/slot_assignment.dart';
 import '../models/slot_type.dart';
 
@@ -38,6 +39,7 @@ class SettingsRepository {
   static const _jellyfinServerNameKey = 'jellyfin.serverName';
   static const _jellyfinUserIdKey = 'jellyfin.userId';
   static const _jellyfinUserNameKey = 'jellyfin.userName';
+  static const _jellyfinGenreFamiliesKey = 'jellyfin.genreFamilies';
 
   ThemePreference get themePreference {
     return ThemePreference.fromStorage(_prefs.getString(_themeKey));
@@ -208,6 +210,39 @@ class SettingsRepository {
     await _prefs.remove(_jellyfinUserNameKey);
   }
 
+  /// Genres selected for the Random row, stored as `{id,label}` pairs so the
+  /// picker and dashboard can show labels while offline. At most five.
+  List<JellyfinGenreSelection> get jellyfinGenreSelections {
+    final raw = _prefs.getString(_jellyfinGenreFamiliesKey);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return decoded
+          .whereType<Map>()
+          .map(
+            (entry) => JellyfinGenreSelection.fromJson(
+              Map<String, dynamic>.from(entry),
+            ),
+          )
+          .where((selection) => selection.id.isNotEmpty)
+          .take(5)
+          .toList(growable: false);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> setJellyfinGenreSelections(
+    List<JellyfinGenreSelection> selections,
+  ) {
+    final capped = selections.take(5).toList(growable: false);
+    return _prefs.setString(
+      _jellyfinGenreFamiliesKey,
+      jsonEncode(capped.map((selection) => selection.toJson()).toList()),
+    );
+  }
+
   /// A stable per-install device id for Quick Connect. Jellyfin shows it in
   /// its device list, so it must not change between launches.
   Future<String> ensureJellyfinDeviceId() async {
@@ -251,7 +286,11 @@ class SettingsRepository {
   }
 
   bool slotEnabled(SlotType slot) {
-    return _prefs.getBool('$_slotPrefix.${slot.key}.enabled') ?? true;
+    final stored = _prefs.getBool('$_slotPrefix.${slot.key}.enabled');
+    if (stored != null) return stored;
+    // The three app slots stay visible by default; Jellyfin is opt-in once the
+    // integration is paired.
+    return slot != SlotType.jellyfin;
   }
 
   Future<void> setSlotEnabled(SlotType slot, bool enabled) {

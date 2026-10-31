@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../data/models/jellyfin_library.dart';
 import '../../data/models/jellyfin_models.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../data/services/jellyfin_service.dart';
@@ -86,6 +87,39 @@ class JellyfinController extends ChangeNotifier {
   bool get hasServerUrl => _serverUrl.isNotEmpty;
 
   bool get hasSession => _token != null;
+
+  List<JellyfinGenreSelection> get genreSelections =>
+      _settings.jellyfinGenreSelections;
+
+  Future<void> setGenreSelections(
+    List<JellyfinGenreSelection> selections,
+  ) async {
+    await _settings.setJellyfinGenreSelections(selections);
+    _notify();
+  }
+
+  /// A saved server URL plus an access token. Unlike [connected] this stays
+  /// true during a temporary outage, so the Home button and dashboard can show
+  /// an offline state instead of disappearing.
+  bool get configured => _enabled && _serverUrl.isNotEmpty && _token != null;
+
+  /// Authenticated details for the library and playback services. Never pass
+  /// this to a widget; use it only inside controllers/services.
+  JellyfinConnection? get connection {
+    final base = normalizeJellyfinUrl(_serverUrl);
+    final token = _token;
+    final userId = _settings.jellyfinUserId;
+    if (!_enabled || base == null || token == null || userId == null) {
+      return null;
+    }
+    return JellyfinConnection(
+      baseUrl: base,
+      accessToken: token,
+      userId: userId,
+      deviceId: _deviceId,
+      userName: _userName ?? '',
+    );
+  }
 
   JellyfinStatus get status => _status;
 

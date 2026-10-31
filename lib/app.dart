@@ -13,6 +13,8 @@ import 'features/home/launcher_controller.dart';
 import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
 import 'features/home/weather_controller.dart';
+import 'features/jellyfin/jellyfin_playback_controller.dart';
+import 'features/settings/jellyfin_controller.dart';
 import 'features/settings/update_controller.dart';
 import 'features/lock/lock_controller.dart';
 import 'features/lock/lock_screen.dart';
@@ -25,23 +27,38 @@ class CarDashApp extends StatefulWidget {
 }
 
 class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
+  late final JellyfinController _jellyfin;
+
   @override
   void initState() {
     super.initState();
+    _jellyfin = context.read<JellyfinController>();
+    _jellyfin.addListener(_syncJellyfinConfigured);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _syncJellyfinConfigured();
       _applyImmersive();
       context.read<SystemController>().start();
       unawaited(context.read<ObdController>().start());
       unawaited(context.read<GpsSpeedController>().start());
       unawaited(context.read<UpdateController>().start());
       unawaited(context.read<WeatherController>().start());
+      unawaited(context.read<JellyfinPlaybackController>().restore());
     });
+  }
+
+  void _syncJellyfinConfigured() {
+    unawaited(
+      context.read<LauncherController>().setJellyfinConfigured(
+        _jellyfin.configured,
+      ),
+    );
   }
 
   @override
   void dispose() {
+    _jellyfin.removeListener(_syncJellyfinConfigured);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -61,6 +78,7 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
         unawaited(context.read<UpdateController>().start());
         unawaited(context.read<WeatherController>().start());
         context.read<LauncherController>().refresh();
+        context.read<JellyfinPlaybackController>().onAppResumed();
       case AppLifecycleState.inactive:
         // The system volume panel and permission dialogs can make the activity
         // inactive without hiding it. Keep polling so the volume ring stays in
@@ -73,6 +91,7 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
         context.read<ObdController>().stop();
         context.read<GpsSpeedController>().stop();
         context.read<WeatherController>().stop();
+        context.read<JellyfinPlaybackController>().onAppPaused();
     }
   }
 

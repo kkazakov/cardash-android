@@ -1,3 +1,42 @@
+import '../../core/app_version.dart';
+
+/// The authenticated details needed by the library and playback services.
+/// Keep this out of widgets; [toString] deliberately omits the token.
+class JellyfinConnection {
+  const JellyfinConnection({
+    required this.baseUrl,
+    required this.accessToken,
+    required this.userId,
+    required this.deviceId,
+    required this.userName,
+  });
+
+  final Uri baseUrl;
+  final String accessToken;
+  final String userId;
+  final String deviceId;
+  final String userName;
+
+  String get authorizationHeader {
+    final parts = [
+      'Client="CarDash"',
+      'Device="CarDash"',
+      'DeviceId="$deviceId"',
+      'Version="$appVersion"',
+      'Token="$accessToken"',
+    ];
+    return 'MediaBrowser ${parts.join(', ')}';
+  }
+
+  Map<String, String> get apiHeaders => {
+    'Authorization': authorizationHeader,
+    'Accept': 'application/json',
+  };
+
+  @override
+  String toString() => 'JellyfinConnection($baseUrl, user: $userName)';
+}
+
 /// Public identity of a Jellyfin server.
 class JellyfinServerInfo {
   const JellyfinServerInfo({required this.name, required this.version});

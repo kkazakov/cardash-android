@@ -9,6 +9,8 @@ import '../../data/models/slot_assignment.dart';
 import '../../data/models/slot_type.dart';
 import '../apps/all_apps_screen.dart';
 import '../apps/app_picker_sheet.dart';
+import '../jellyfin/jellyfin_dashboard_screen.dart';
+import '../jellyfin/jellyfin_playback_controller.dart';
 import '../settings/settings_screen.dart';
 import 'gps_speed_controller.dart';
 import 'launcher_controller.dart';
@@ -59,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final weather = context.watch<WeatherController>();
     final telemetrySettings = context.watch<TelemetrySettingsController>();
     final update = context.watch<UpdateController>();
+    final jellyfinPlayback = context.watch<JellyfinPlaybackController>();
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.height < 700 || screen.width < 1100;
     final horizontalPadding = compact ? 30.0 : 44.0;
@@ -90,10 +93,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final showGpsSpeed =
         telemetrySettings.speedEnabled && !showObdSpeed && gps.hasSpeed;
 
+    final jellyfinPlaying = jellyfinPlayback.playing;
+    final otherMusicPlaying = system.isMusicPlaying && !jellyfinPlaying;
+
     ShortcutSpec slotSpec(SlotType slot) {
       final assignment = launcher.assignmentFor(slot);
       final playing =
-          slot == SlotType.music && system.isMusicPlaying && assignment != null;
+          slot == SlotType.music && otherMusicPlaying && assignment != null;
 
       return ShortcutSpec(
         title: slot.label,
@@ -104,6 +110,22 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: () => _openSlot(context, slot),
         onLongPress: () => showAppPicker(context, slot),
         longPressHint: 'change the app',
+      );
+    }
+
+    ShortcutSpec jellyfinSpec() {
+      final album = jellyfinPlayback.nowPlayingAlbum;
+      final artist = jellyfinPlayback.nowPlayingArtist;
+      final subtitle = jellyfinPlayback.isActive && album != null
+          ? (artist != null && artist.isNotEmpty ? '$artist — $album' : album)
+          : 'Music library';
+      return ShortcutSpec(
+        title: 'Jellyfin',
+        subtitle: subtitle,
+        iconAsset: 'assets/icons/headphones.svg',
+        assigned: true,
+        showEqualizer: jellyfinPlaying,
+        onTap: () => _openJellyfin(context),
       );
     }
 
@@ -124,7 +146,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final shortcuts = <ShortcutSpec>[
       for (final slot in SlotType.values)
-        if (launcher.isSlotEnabled(slot)) slotSpec(slot),
+        if (launcher.isSlotEnabled(slot))
+          slot == SlotType.jellyfin ? jellyfinSpec() : slotSpec(slot),
       for (final pinned in launcher.pinnedApps) pinnedSpec(pinned),
       ShortcutSpec(
         title: 'All apps',
@@ -134,6 +157,16 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: () => _openAllApps(context),
       ),
     ];
+
+    final jellyfinActive =
+        jellyfinPlayback.isActive &&
+        (jellyfinPlaying || !system.isMusicPlaying);
+    final cardMedia = jellyfinActive
+        ? jellyfinPlayback.mediaPlayback
+        : system.media;
+    final cardPlaying = jellyfinActive
+        ? jellyfinPlayback.playing
+        : system.isMusicPlaying;
 
     return PopScope(
       canPop: false,
@@ -240,10 +273,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                   compact: compact,
                                   onSetVolume: system.setVolume,
                                   onToggleMute: system.toggleMute,
-                                  isMusicPlaying: system.isMusicPlaying,
-                                  onPlayPause: () =>
-                                      unawaited(_toggleMusic(context)),
-                                  media: system.media,
+                                  isMusicPlaying: cardPlaying,
+                                  onPlayPause: jellyfinActive
+                                      ? () =>
+                                            unawaited(jellyfinPlayback.toggle())
+                                      : () => unawaited(_toggleMusic(context)),
+                                  media: cardMedia,
                                   diagnostics: system.volumeDiagnostics,
                                   onToggleDiagnostics:
                                       system.toggleVolumeDiagnostics,
@@ -344,13 +379,23 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openSettings(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+    final playback = context.read<JellyfinPlaybackController>();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(playback: playback),
+      ),
+    );
   }
 
   void _openAllApps(BuildContext context) {
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const AllAppsScreen()));
+  }
+
+  void _openJellyfin(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const JellyfinDashboardScreen()),
+    );
   }
 
   void _showMessage(BuildContext context, String message) {
