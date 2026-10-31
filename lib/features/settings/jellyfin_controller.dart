@@ -85,6 +85,8 @@ class JellyfinController extends ChangeNotifier {
 
   bool get hasServerUrl => _serverUrl.isNotEmpty;
 
+  bool get hasSession => _token != null;
+
   JellyfinStatus get status => _status;
 
   String get serverUrl => _serverUrl;

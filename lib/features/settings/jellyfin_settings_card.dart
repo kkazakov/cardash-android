@@ -228,9 +228,12 @@ class _JellyfinSettingsCardState extends State<JellyfinSettingsCard>
               ),
             ] else if (!jellyfin.needsRepair) ...[
               Text(
-                jellyfin.hasServerUrl
+                jellyfin.hasSession
                     ? 'CarDash reuses the saved pairing. Connect to check it, '
                           'or enter a different server URL.'
+                    : jellyfin.hasServerUrl
+                    ? 'Press Connect to pair this server with a Quick Connect '
+                          'code.'
                     : 'Enter the address of your Jellyfin server to pair it '
                           'with CarDash.',
                 style: theme.textTheme.bodySmall?.copyWith(
