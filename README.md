@@ -100,8 +100,8 @@ live vehicle data.
   Music and Radio. **All apps** is always the last button; **Settings** now sits
   next to Wi-Fi in the top-right status area and is no longer a grid tile.
 - **Pin any app from All Apps** — long-press an app to add it to Home. The home
-  page holds up to **16 buttons including All apps**, and the grid shrinks as it
-  fills.
+  page holds up to **16 buttons including All apps**; the grid shrinks as it
+  fills and stays anchored to the bottom edge.
 - **Edit a pinned app** — long-press it on Home for Rename, Change icon and
   Remove. Pinned apps show their own icon by default. Rename changes only the
   Home label; Change icon offers **Default** plus 29 monochrome line icons

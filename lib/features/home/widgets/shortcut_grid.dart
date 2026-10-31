@@ -30,7 +30,8 @@ class ShortcutSpec {
 }
 
 /// Fits up to 16 home shortcuts. Columns and tile size are chosen together so
-/// the whole set stays visible and grows denser as apps are added.
+/// the whole set stays visible and grows denser as apps are added. The grid is
+/// anchored to the bottom so a short row does not float mid-page.
 class ShortcutGrid extends StatelessWidget {
   const ShortcutGrid({
     super.key,
@@ -78,7 +79,8 @@ class ShortcutGrid extends StatelessWidget {
 
         final size = bestSize.clamp(64.0, maxTileSize);
 
-        return Center(
+        return Align(
+          alignment: Alignment.bottomCenter,
           child: Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.start,

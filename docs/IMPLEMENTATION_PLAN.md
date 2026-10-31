@@ -21,7 +21,8 @@ compatibility:
   long-pressing the added button on Home.
   Only pinned apps show their own icon by default; the fixed buttons and
   predefined slots stay stylized.
-- The grid adapts from 2 to 6 columns and shrinks its tiles as the count grows.
+- The grid adapts from 2 to 6 columns, shrinks its tiles as the count grows, and
+  is anchored to the bottom edge so a short row never floats mid-page.
 - Every external app opens full-screen through a normal Android `Intent`.
 - Settings: light/dark/automatic theme, six accent colors, battery visibility,
   fixed night window, home-button switches, slot assignment, HOME-role setup,
