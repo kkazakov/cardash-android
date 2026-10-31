@@ -18,7 +18,7 @@ the normal Android launcher mechanism. No overlays, no root, no kiosk setup.
 ## Download
 
 - [Gogs release page](https://git.krasi.net/kkazakov/car-interface-android/releases) — published releases
-- [cardash-android-1.0.5.apk](releases/cardash-android-1.0.5.apk) — universal Android release
+- [cardash-android-1.0.6.apk](releases/cardash-android-1.0.6.apk) — universal Android release
 - SHA-256 and build details: [releases/README.md](releases/README.md)
 
 Gogs limits release attachments to 32 MB, so the 54 MB universal APK is linked
@@ -239,10 +239,15 @@ the app resumes.
   Nothing playing state.
 
 **OBD-II**
-- Adapter dropdown: None plus paired Bluetooth Classic devices.
+- Adapter dropdown: None plus paired Bluetooth Classic devices that look like
+  OBD-II adapters. **Show all paired devices** reveals phones, headsets and
+  other bonded devices for unusual adapters.
 - Connection status and a Find/Allow action for Bluetooth permission.
-- If Bluetooth is off: **Open Bluetooth settings** to turn it on, then return
-  and the paired-device list refreshes automatically.
+- If Bluetooth is off: **Open Bluetooth settings** to turn it on, then return.
+  CarDash checks the adapter state and reuses the cached device list instead of
+  querying the Bluetooth stack on every resume.
+- Connection attempts are bounded. After three failures the card shows
+  **Retry connection** instead of retrying forever.
 - Read-only note: CarDash never writes to the ECU. Adapter settings only; speed
   and temperature choices live in their own cards.
 
@@ -330,10 +335,10 @@ Open-Meteo fallback were verified live on the API 35 emulator. Now-playing
 title, artist, progress and pause/resume were verified against a live Chrome
 MediaSession. The OBD hardware path compiles and is covered by the
 parser/economy design, but no ELM327 adapter is available on this machine;
-socket behavior still needs a car test. Release
-The 1.0.5 universal APK is built from this tree and published; devices on 1.0.4
-will pick it up through Settings → Updates when the release is published. The
-emulator has verified the in-app update path.
+socket behavior still needs a car test. The 1.0.6 universal APK is built from
+this tree and published; devices on 1.0.5 will pick it up through
+Settings → Updates when the release is published. The emulator has verified the
+in-app update path.
 
 ## Troubleshooting the emulator
 
@@ -409,6 +414,8 @@ Android 15 AVD is left running headlessly after development; use
 - **OBD-II is a subset**: Bluetooth Classic SPP only, paired devices only,
   read-only. Speed, throttle, MAF economy and ambient temperature are implemented;
   RPM, coolant, voltage, MIL/DTCs, fuel level and BLE/Wi-Fi adapters are not.
+  The adapter list is class/name filtered, and connections stop after three
+  failures so an absent adapter cannot keep the Bluetooth stack busy.
 - **Temperature source** is selectable only while an OBD adapter is selected.
   Weather fallback uses Open-Meteo and the device location; it requires location
   permission and network access, and hides the row when unavailable.

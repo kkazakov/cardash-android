@@ -1,7 +1,7 @@
 name: cardash_launcher
 description: "CarDash — a calm, configurable Android car dashboard launcher."
 publish_to: "none"
-version: 1.0.5+17
+version: 1.0.6+18
 
 environment:
   sdk: ^3.13.7

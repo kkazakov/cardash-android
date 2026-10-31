@@ -4,6 +4,7 @@ import 'package:cardash_launcher/core/theme/theme_controller.dart';
 import 'package:cardash_launcher/core/theme/theme_preference.dart';
 import 'package:cardash_launcher/data/models/app_entry.dart';
 import 'package:cardash_launcher/data/models/bluetooth_device_info.dart';
+import 'package:cardash_launcher/data/models/bluetooth_power_state.dart';
 import 'package:cardash_launcher/data/models/gps_speed.dart';
 import 'package:cardash_launcher/data/models/location_reading.dart';
 import 'package:cardash_launcher/data/models/media_playback.dart';
@@ -82,7 +83,7 @@ class _TelemetryPlatform implements TelemetryPlatform {
   Future<List<BluetoothDeviceInfo>> listBondedDevices() async => const [];
 
   @override
-  Future<bool> isBluetoothEnabled() async => true;
+  Future<BluetoothPowerState> bluetoothState() async => BluetoothPowerState.on;
 
   @override
   Future<bool> ensureBluetoothPermission() async => true;

@@ -6,6 +6,11 @@ import android.bluetooth.BluetoothSocket
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.min
 
 /**
@@ -14,6 +19,10 @@ import kotlin.math.min
  * It deliberately only polls the values CarDash displays: speed, throttle, MAF
  * and ambient temperature. All writes happen through one thread; the Flutter
  * side polls [snapshot] for the latest values.
+ *
+ * Connection attempts are bounded and have a watchdog. A cheap adapter that is
+ * switched off or out of range must not keep the Bluetooth stack in a permanent
+ * connect loop.
  */
 class ObdService(
     private val adapter: BluetoothAdapter,
@@ -23,13 +32,22 @@ class ObdService(
         private val SPP_UUID: UUID =
             UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
         private const val READ_TIMEOUT_MS = 2_000L
+        private const val CONNECT_TIMEOUT_MS = 12_000L
+        private const val MAX_FAILURES = 3
         private const val AMBIENT_EVERY = 30
     }
 
-    private var thread: Thread? = null
+    private val socketLock = Any()
+    private val attemptId = AtomicInteger(0)
+    private val watchdog = Executors.newSingleThreadScheduledExecutor { runnable ->
+        Thread(runnable, "cardash-obd-watchdog").also { it.isDaemon = true }
+    }
+
+    @Volatile private var thread: Thread? = null
     @Volatile private var running = true
     @Volatile private var connected = false
     @Volatile private var connecting = true
+    @Volatile private var retryExhausted = false
     @Volatile private var speedKmh: Double? = null
     @Volatile private var throttlePercent: Double? = null
     @Volatile private var mafGramsPerSecond: Double? = null
@@ -37,11 +55,17 @@ class ObdService(
     @Volatile private var error: String? = null
     @Volatile private var lastPollAt: Long = 0L
 
-    private var socket: BluetoothSocket? = null
-    private var input: InputStream? = null
-    private var output: OutputStream? = null
+    @Volatile private var socket: BluetoothSocket? = null
+    @Volatile private var input: InputStream? = null
+    @Volatile private var output: OutputStream? = null
+    private var connectTimeout: ScheduledFuture<*>? = null
+    private var failures = 0
 
+    @Synchronized
     fun start() {
+        if (thread?.isAlive == true) return
+        running = true
+        retryExhausted = false
         thread = Thread({ runLoop() }, "cardash-obd").also {
             it.isDaemon = true
             it.start()
@@ -52,6 +76,10 @@ class ObdService(
         running = false
         connected = false
         connecting = false
+        retryExhausted = false
+        attemptId.incrementAndGet()
+        cancelConnectTimeout()
+        watchdog.shutdownNow()
         closeSocket()
         thread?.interrupt()
         thread = null
@@ -67,54 +95,138 @@ class ObdService(
             "ambient" to ambientCelsius,
             "error" to error,
             "updatedAt" to lastPollAt,
+            "retryExhausted" to retryExhausted,
         )
     }
 
     private fun runLoop() {
         var backoff = 1_000L
         while (running) {
+            connecting = true
+            connected = false
+            error = null
+            val attempt = attemptId.incrementAndGet()
             try {
-                connecting = true
-                connected = false
-                error = null
-                socket = device.createRfcommSocketToServiceRecord(SPP_UUID)
+                val candidate = device.createRfcommSocketToServiceRecord(SPP_UUID)
+                var stopped = false
+                synchronized(socketLock) {
+                    if (!running) {
+                        stopped = true
+                    } else {
+                        socket = candidate
+                    }
+                }
+                if (stopped) {
+                    closeQuietly(candidate)
+                    return
+                }
                 try {
                     adapter.cancelDiscovery()
                 } catch (_: Throwable) {
                     // Discovery is optional; some stacks reject this without scan permission.
                 }
-                socket?.connect()
-                input = socket?.inputStream
-                output = socket?.outputStream
+                scheduleConnectTimeout(candidate, attempt)
+                candidate.connect()
+                // Invalidate the watchdog before it can close a live socket.
+                attemptId.incrementAndGet()
+                cancelConnectTimeout()
+                if (!running) {
+                    closeSocket()
+                    return
+                }
+
+                val candidateInput = candidate.inputStream
+                val candidateOutput = candidate.outputStream
+                stopped = false
+                synchronized(socketLock) {
+                    if (!running) {
+                        stopped = true
+                    } else {
+                        input = candidateInput
+                        output = candidateOutput
+                    }
+                }
+                if (stopped) {
+                    closeQuietly(candidate)
+                    return
+                }
+
                 handshake()
+                if (!running) {
+                    closeSocket()
+                    return
+                }
                 connected = true
                 connecting = false
                 error = null
+                failures = 0
+                retryExhausted = false
                 backoff = 1_000L
                 pollLoop()
             } catch (problem: Throwable) {
                 connected = false
                 connecting = false
-                error = problem.message ?: "OBD connection lost"
+                cancelConnectTimeout()
                 closeSocket()
-                if (running) {
-                    try {
-                        Thread.sleep(backoff)
-                    } catch (_: InterruptedException) {
-                        Thread.currentThread().interrupt()
-                    }
-                    backoff = min(backoff * 2, 10_000L)
+                if (!running) break
+                failures++
+                if (failures >= MAX_FAILURES) {
+                    retryExhausted = true
+                    error = "Could not connect to the OBD-II adapter. Tap Retry."
+                    running = false
+                    break
                 }
+                error = "OBD adapter did not respond (attempt $failures/$MAX_FAILURES)."
+                try {
+                    Thread.sleep(backoff)
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    break
+                }
+                backoff = min(backoff * 2, 10_000L)
+            } finally {
+                cancelConnectTimeout()
             }
         }
         connected = false
         connecting = false
+        if (retryExhausted) {
+            error = "Could not connect to the OBD-II adapter. Tap Retry."
+        }
+    }
+
+    private fun scheduleConnectTimeout(target: BluetoothSocket, attempt: Int) {
+        cancelConnectTimeout()
+        connectTimeout = try {
+            watchdog.schedule(
+                {
+                    if (attemptId.get() == attempt) {
+                        // Closing the socket aborts a blocked RFCOMM connect.
+                        closeSocket()
+                    }
+                },
+                CONNECT_TIMEOUT_MS,
+                TimeUnit.MILLISECONDS,
+            )
+        } catch (_: RejectedExecutionException) {
+            null
+        }
+    }
+
+    private fun cancelConnectTimeout() {
+        connectTimeout?.cancel(false)
+        connectTimeout = null
     }
 
     private fun handshake() {
+        var responded = false
         for (command in listOf("ATZ", "ATE0", "ATL0", "ATS0", "ATSP0")) {
             send(command)
-            readResponse(if (command == "ATZ") 3_000L else 2_000L)
+            val response = readResponse(if (command == "ATZ") 3_000L else 2_000L)
+            if (response.isNotBlank()) responded = true
+        }
+        if (!responded) {
+            throw IllegalStateException("OBD adapter did not respond")
         }
     }
 
@@ -175,24 +287,24 @@ class ObdService(
     }
 
     private fun send(command: String) {
-        val out = output ?: error("OBD socket is not open")
+        val out = output ?: throw IllegalStateException("OBD socket is not open")
         out.write("$command\r".toByteArray())
         out.flush()
     }
 
     private fun readResponse(timeoutMs: Long): String {
-        val input = input ?: return ""
+        val source = input ?: return ""
         val deadline = System.currentTimeMillis() + timeoutMs
         val bytes = StringBuilder()
         val buffer = ByteArray(512)
         while (running && System.currentTimeMillis() < deadline) {
             val available = try {
-                input.available()
+                source.available()
             } catch (_: Throwable) {
                 0
             }
             if (available > 0) {
-                val count = input.read(buffer)
+                val count = source.read(buffer)
                 if (count > 0) {
                     bytes.append(String(buffer, 0, count, Charsets.US_ASCII))
                     if (bytes.contains('>')) break
@@ -210,13 +322,21 @@ class ObdService(
     }
 
     private fun closeSocket() {
+        val doomed = synchronized(socketLock) {
+            val current = socket
+            socket = null
+            input = null
+            output = null
+            current
+        }
+        closeQuietly(doomed)
+    }
+
+    private fun closeQuietly(target: BluetoothSocket?) {
         try {
-            socket?.close()
+            target?.close()
         } catch (_: Throwable) {
             // Best effort.
         }
-        socket = null
-        input = null
-        output = null
     }
 }

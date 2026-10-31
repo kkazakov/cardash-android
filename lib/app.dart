@@ -59,10 +59,6 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
         unawaited(context.read<ObdController>().start());
         unawaited(context.read<GpsSpeedController>().start());
         unawaited(context.read<UpdateController>().start());
-        unawaited(context.read<UpdateController>().start());
-        unawaited(context.read<GpsSpeedController>().start());
-        unawaited(context.read<UpdateController>().start());
-        unawaited(context.read<UpdateController>().start());
         unawaited(context.read<WeatherController>().start());
         context.read<LauncherController>().refresh();
       case AppLifecycleState.inactive:

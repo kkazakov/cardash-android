@@ -9,6 +9,7 @@ class ObdState {
     this.ambientCelsius,
     this.error,
     this.updatedAt = 0,
+    this.retryExhausted = false,
   });
 
   final bool connected;
@@ -19,6 +20,9 @@ class ObdState {
   final double? ambientCelsius;
   final String? error;
   final int updatedAt;
+
+  /// The native worker stopped retrying after repeated connection failures.
+  final bool retryExhausted;
 
   bool get hasVehicleData =>
       connected && (speedKmh != null || throttlePercent != null);
@@ -36,6 +40,7 @@ class ObdState {
       ambientCelsius: number('ambient'),
       error: map['error'] as String?,
       updatedAt: (map['updatedAt'] as num?)?.toInt() ?? 0,
+      retryExhausted: map['retryExhausted'] == true,
     );
   }
 }

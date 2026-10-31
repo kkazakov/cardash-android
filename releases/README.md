@@ -1,5 +1,19 @@
 # CarDash releases
 
+## 1.0.6 — Bluetooth/OBD freeze hardening
+
+- **File:** `cardash-android-1.0.6.apk`
+- **Version:** 1.0.6 (versionCode 18)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `180050ad7cb7db88b4e253d748e49dedb380f0ed11acad743c39b4f925e9afed`
+- **Signing:** project debug key matching all releases.
+- **Changes:** moves every Bluetooth binder call off the Android main thread,
+  filters the OBD-II picker to likely OBD-II adapters, adds a bounded
+  three-attempt connection limit with a **Retry connection** action, stops
+  re-querying bonded devices on every resume, and adds timeouts around the
+  telemetry bridge. Intended to remove the freeze that could occur after
+  returning from Bluetooth settings with the OBD-II card open.
+
 ## 1.0.5 — Volume diagnostics
 
 - **File:** `cardash-android-1.0.5.apk`

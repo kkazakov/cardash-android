@@ -1,7 +1,7 @@
 # CarDash — OBD-II and temperature design note
 
-_Status: implemented in CarDash 1.0.3; OBD hardware still needs a real-car test.
-Last updated: 2026-10-30_
+_Status: updated in CarDash 1.0.6; OBD hardware still needs a real-car test.
+Last updated: 2026-10-31_
 
 ## 1. Scope
 
@@ -46,6 +46,9 @@ coast above 10 km/h, and shows `—` until at least 0.5 km has accumulated.
 | D8 | Speed and temperature each have an independent show/hide switch in Settings. |
 | D9 | Source switches appear only while an OBD-II adapter is selected; GPS/weather is the fallback. |
 | D10 | Temperature starts off on fresh installs; upgrades that already used OBD or weather keep it on. |
+| D11 | The picker defaults to devices that look like Bluetooth Classic OBD-II adapters; **Show all paired devices** is the explicit escape hatch. |
+| D12 | Every Bluetooth binder call runs on one serialized native worker, never on the MethodChannel/main thread. |
+| D13 | Connection attempts stop after three failures; the card offers **Retry connection**. There is no infinite reconnect loop. |
 
 ## 3. Permissions
 
@@ -68,13 +71,14 @@ in `SettingsRepository`.
 ```
 Kotlin
   TelemetryBridge  MethodChannel "com.wasp.cardash_launcher/telemetry"
-    - listBondedDevices / isBluetoothEnabled / ensureBluetoothPermission
+    - bluetoothState / listBondedDevices / ensureBluetoothPermission
     - connectObd(mac) / disconnectObd / getObdState
     - ensureLocationPermission / getLocation (last-known or single fix + Geocoder)
+    - all Bluetooth binder work runs on the cardash-bluetooth worker
   ObdService       one worker thread over BluetoothSocket/RFCOMM SPP
     - handshake ATZ, ATE0, ATL0, ATS0, ATSP0
     - request/response serialized, prompt-terminated
-    - latest snapshot polled by Dart
+    - 12 s connect watchdog, three attempts, then retryExhausted
 
 Dart
   NativeTelemetryBridge  platform boundary
@@ -92,7 +96,9 @@ The native `ObdService` polls speed, throttle and MAF roughly once per second;
 ambient temperature is refreshed every 30 poll cycles. A snapshot carries
 `updatedAt`; the Dart side treats data older than five seconds as stale and
 hides the live card. Connection failures surface as a short Settings status and
-keep the dashboard quiet.
+keep the dashboard quiet. A failure after three attempts sets `retryExhausted`;
+the card then shows **Retry connection** and the controller does not auto-retry
+on the next resume.
 
 ## 5. Home UI
 
@@ -124,10 +130,16 @@ keep the dashboard quiet.
 ## 6. Settings cards
 
 **OBD-II**
-- Adapter dropdown containing `None` and paired Bluetooth Classic devices.
-  `Find`/`Allow` requests Bluetooth permission and refreshes the list.
-- Connection status: Off / Connecting / Connected / waiting for data / error.
-- Bluetooth-off action: **Open Bluetooth settings**.
+- Adapter dropdown containing `None` and paired Bluetooth Classic devices that
+  look like OBD-II adapters (known name, SPP UUID, or a plausible major class).
+  **Show all paired devices** reveals phones, headsets and other bonded devices.
+- `Find`/`Allow` requests Bluetooth permission and refreshes the list.
+- Connection status: Off / starting / turning off / unavailable / Connecting /
+  Connected / waiting for data / error.
+- Bluetooth-off action: **Open Bluetooth settings**. On return, the controller
+  checks the adapter state and reuses the cached list; it does not run a bond
+  query on every resume.
+- After three failed connection attempts: **Retry connection**.
 - Read-only note: CarDash never writes to the ECU.
 - This card contains adapter settings only.
 
@@ -171,11 +183,17 @@ coordinates are stored.
 - Weather failure → no row.
 - Permission denial is a normal state; the Temperature card shows the weather
   error while OBD temperature can still work.
+- Three consecutive connect/handshake failures stop the worker and expose
+  **Retry connection**; this prevents an absent adapter from keeping the
+  Bluetooth stack in a connect loop.
+- Bluetooth power transitions show a status instead of listing devices while
+  the adapter is still turning on or off.
 - The OBD status is visible only in Settings; the dashboard stays quiet.
 
 ## 9. Testing
 
-- Dart unit tests cover the rolling economy math, the OBD card and the
+- Dart unit tests cover the rolling economy math, the OBD card, adapter
+  classification/filtering, bounded-retry state, resume caching and the
   speed/temperature preference controller.
 - Settings persistence covers the adapter address, visibility switches, source
   choices and weather preference.
@@ -197,3 +215,7 @@ coordinates are stored.
   independent visibility toggles and OBD/GPS-weather source switches.
 - 2026-10-30 — Retired the two-minute process-start onboarding hint in favor of
   a ten-minute first-install window that never returns after an upgrade.
+- 2026-10-31 — After a freeze that followed a Bluetooth settings return, moved
+  all Bluetooth binder calls to a serialized worker, filtered the adapter picker,
+  bounded connection attempts to three, added a 12 s connect watchdog and made
+  resume reuse the cached bonded list.
