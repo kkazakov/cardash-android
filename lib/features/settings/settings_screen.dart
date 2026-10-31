@@ -17,6 +17,7 @@ import '../home/system_controller.dart';
 import 'update_controller.dart';
 import '../lock/lock_controller.dart';
 import '../lock/pin_setup_screen.dart';
+import 'jellyfin_settings_card.dart';
 import 'obd_settings_card.dart';
 import 'settings_widgets.dart';
 import 'speed_settings_card.dart';
@@ -235,6 +236,17 @@ class SettingsScreen extends StatelessWidget {
                     SurfaceCard(
                       padding: const EdgeInsets.fromLTRB(26, 20, 26, 20),
                       child: _NowPlayingAccessRow(system: system),
+                    ),
+                    const SizedBox(height: 30),
+                    _SectionTitle(
+                      title: 'Jellyfin',
+                      colors: colors,
+                      theme: theme,
+                    ),
+                    const SizedBox(height: 12),
+                    SurfaceCard(
+                      padding: const EdgeInsets.fromLTRB(26, 22, 26, 20),
+                      child: const JellyfinSettingsCard(),
                     ),
                     const SizedBox(height: 30),
                     _SectionTitle(

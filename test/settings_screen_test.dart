@@ -6,12 +6,14 @@ import 'package:cardash_launcher/data/models/app_entry.dart';
 import 'package:cardash_launcher/data/models/bluetooth_device_info.dart';
 import 'package:cardash_launcher/data/models/bluetooth_power_state.dart';
 import 'package:cardash_launcher/data/models/gps_speed.dart';
+import 'package:cardash_launcher/data/models/jellyfin_models.dart';
 import 'package:cardash_launcher/data/models/location_reading.dart';
 import 'package:cardash_launcher/data/models/media_playback.dart';
 import 'package:cardash_launcher/data/models/obd_state.dart';
 import 'package:cardash_launcher/data/models/system_status.dart';
 import 'package:cardash_launcher/data/models/update_info.dart';
 import 'package:cardash_launcher/data/repositories/settings_repository.dart';
+import 'package:cardash_launcher/data/services/jellyfin_service.dart';
 import 'package:cardash_launcher/data/services/native_bridge.dart';
 import 'package:cardash_launcher/data/services/pin_service.dart';
 import 'package:cardash_launcher/data/services/secure_store.dart';
@@ -22,6 +24,7 @@ import 'package:cardash_launcher/features/home/system_controller.dart';
 import 'package:cardash_launcher/features/home/telemetry_settings_controller.dart';
 import 'package:cardash_launcher/features/home/weather_controller.dart';
 import 'package:cardash_launcher/features/lock/lock_controller.dart';
+import 'package:cardash_launcher/features/settings/jellyfin_controller.dart';
 import 'package:cardash_launcher/features/settings/settings_screen.dart';
 import 'package:cardash_launcher/features/settings/update_controller.dart';
 import 'package:flutter/material.dart';
@@ -128,65 +131,116 @@ class _SecureStore implements SecureStore {
   Future<void> delete(String key) async {}
 }
 
+class _JellyfinGateway implements JellyfinGateway {
+  @override
+  Future<JellyfinServerInfo> serverInfo(Uri baseUrl) async {
+    return const JellyfinServerInfo(name: 'DarkTower', version: '12.2.0');
+  }
+
+  @override
+  Future<JellyfinQuickConnect> startQuickConnect(
+    Uri baseUrl, {
+    required String deviceId,
+  }) async {
+    return const JellyfinQuickConnect(code: '491006', secret: 'secret');
+  }
+
+  @override
+  Future<bool> isQuickConnectApproved(Uri baseUrl, String secret) async {
+    return false;
+  }
+
+  @override
+  Future<JellyfinSession> authenticateQuickConnect(
+    Uri baseUrl,
+    String secret, {
+    required String deviceId,
+  }) async {
+    return const JellyfinSession(
+      accessToken: 'token-1',
+      userId: 'user-1',
+      userName: 'wasp',
+    );
+  }
+
+  @override
+  Future<JellyfinUser> currentUser(Uri baseUrl, String token) async {
+    return const JellyfinUser(id: 'user-1', name: 'wasp');
+  }
+
+  @override
+  void close() {}
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('settings shows the OBD-II, Speed and Temperature cards', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(1280, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets(
+    'settings shows the Jellyfin, OBD-II, Speed and Temperature cards',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final settings = SettingsRepository(prefs);
-    await settings.setThemePreference(ThemePreference.light);
-    final platform = _LauncherPlatform();
-    final telemetry = _TelemetryPlatform();
-    final theme = ThemeController(settings);
-    addTearDown(theme.dispose);
-    final display = DisplayController(platform, settings);
-    await display.initialize();
-    final launcher = LauncherController(platform, settings);
-    final system = SystemController(platform);
-    final obd = ObdController(telemetry, settings)..initialize();
-    final weather = WeatherController(telemetry);
-    final telemetrySettings = TelemetrySettingsController(settings, weather)
-      ..initialize();
-    final update = UpdateController(platform);
-    final lock = LockController(PinService(_SecureStore(), iterations: 10));
-    await lock.initialize();
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final settings = SettingsRepository(prefs);
+      await settings.setThemePreference(ThemePreference.light);
+      final platform = _LauncherPlatform();
+      final telemetry = _TelemetryPlatform();
+      final theme = ThemeController(settings);
+      addTearDown(theme.dispose);
+      final display = DisplayController(platform, settings);
+      await display.initialize();
+      final launcher = LauncherController(platform, settings);
+      final system = SystemController(platform);
+      final obd = ObdController(telemetry, settings)..initialize();
+      final weather = WeatherController(telemetry);
+      final telemetrySettings = TelemetrySettingsController(settings, weather)
+        ..initialize();
+      final update = UpdateController(platform);
+      final lock = LockController(PinService(_SecureStore(), iterations: 10));
+      await lock.initialize();
+      final jellyfin = JellyfinController(
+        settings,
+        _JellyfinGateway(),
+        _SecureStore(),
+      );
+      await jellyfin.initialize();
+      addTearDown(jellyfin.dispose);
 
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider.value(value: theme),
-          ChangeNotifierProvider.value(value: display),
-          ChangeNotifierProvider.value(value: launcher),
-          ChangeNotifierProvider.value(value: system),
-          ChangeNotifierProvider.value(value: obd),
-          ChangeNotifierProvider.value(value: weather),
-          ChangeNotifierProvider.value(value: telemetrySettings),
-          ChangeNotifierProvider.value(value: update),
-          ChangeNotifierProvider.value(value: lock),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: const SettingsScreen(),
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: theme),
+            ChangeNotifierProvider.value(value: display),
+            ChangeNotifierProvider.value(value: launcher),
+            ChangeNotifierProvider.value(value: system),
+            ChangeNotifierProvider.value(value: obd),
+            ChangeNotifierProvider.value(value: weather),
+            ChangeNotifierProvider.value(value: telemetrySettings),
+            ChangeNotifierProvider.value(value: jellyfin),
+            ChangeNotifierProvider.value(value: update),
+            ChangeNotifierProvider.value(value: lock),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const SettingsScreen(),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('OBD-II'), findsOneWidget);
-    expect(find.text('Speed'), findsOneWidget);
-    expect(find.text('Temperature'), findsOneWidget);
-    expect(find.text('Show speed'), findsOneWidget);
-    expect(find.text('Show temperature'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      expect(find.text('OBD-II'), findsOneWidget);
+      expect(find.text('Jellyfin'), findsWidgets);
+      expect(find.text('Speed'), findsOneWidget);
+      expect(find.text('Temperature'), findsOneWidget);
+      expect(find.text('Show speed'), findsOneWidget);
+      expect(find.text('Show temperature'), findsOneWidget);
+      expect(tester.takeException(), isNull);
 
-    obd.dispose();
-    weather.dispose();
-    telemetrySettings.dispose();
-  });
+      obd.dispose();
+      weather.dispose();
+      telemetrySettings.dispose();
+    },
+  );
 }

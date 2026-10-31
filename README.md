@@ -80,6 +80,12 @@ live vehicle data.
   play/pause button. The song title and artist scroll along the bottom; paused
   audio stops the scroll and holds its position. When nothing is playing it
   reads **Nothing playing**. The volume slider, −/+, and Mute pill remain.
+- **Jellyfin (Settings only)** — optional music-server integration in
+  Settings → Jellyfin. Turn it on, enter the server URL and pair it with a
+  Quick Connect code; the saved token is reused on later starts. The card shows
+  connected, offline and error states. A rejected token is cleared and asks for
+  pairing again; a missing network pauses the connection and retries
+  automatically. Nothing on Home uses it yet.
 - **Update check** — on startup, CarDash queries the public Gogs release list
   without blocking the dashboard. Settings → Updates shows the current version,
   a Check button, and an Update action that downloads the APK and opens Android’s
@@ -122,7 +128,8 @@ live vehicle data.
 - **Standard Android home role** — no overlay, kiosk or root.
 - **Android 10+**, landscape-only, tablet-first (verified at 1280×800).
 - No accounts, no telemetry, no T&C screen. Network access is used only for the
-  optional Open-Meteo temperature fallback.
+  optional Open-Meteo temperature fallback, the Jellyfin server you configure,
+  and the public release check.
 
 ## Requirements
 
@@ -237,6 +244,22 @@ the app resumes.
 - Read-only: CarDash does not read notification content.
 - Without access the ring stays empty and the card shows a generic Playing /
   Nothing playing state.
+
+**Jellyfin**
+- One switch enables the optional integration. While it is off, CarDash never
+  contacts a Jellyfin server.
+- When enabled and not connected, enter the server URL (`https://host`,
+  `host:port` or a path such as `https://host/jellyfin`) and press **Connect**.
+- Without a saved pairing, the card shows a **Quick Connect** code. Open
+  Jellyfin, choose Quick Connect, enter the code and approve it there.
+- A saved pairing is reused on later starts; the card shows the server name and
+  the signed-in user. **Remove pairing** clears it and turns the switch off.
+- A rejected token turns the switch off, clears the token and offers
+  **Pair again**.
+- Without a network the card shows **No internet — retrying** and retries with
+  backoff until the server is reachable again.
+- Nothing on Home uses the connection yet; the active state is exposed for a
+  later feature.
 
 **OBD-II**
 - Adapter dropdown: None plus paired Bluetooth Classic devices that look like
@@ -421,13 +444,14 @@ Android 15 AVD is left running headlessly after development; use
   Weather fallback uses Open-Meteo and the device location; it requires location
   permission and network access, and hides the row when unavailable.
 - **Location data is not stored.** Only the selected adapter address, the
-  speed/temperature choices and the weather preference are persisted.
+  speed/temperature choices, the weather preference and the Jellyfin URL are
+  persisted. The Jellyfin access token is kept in Keystore-backed storage.
 - **`QUERY_ALL_PACKAGES`** is used to list all launchable apps. It is reasonable
   for a launcher but requires a Play policy declaration if the app is ever
   distributed; this is a local/sideload build for now.
-- **Network access** is used for the optional Open-Meteo temperature fallback and
-  the Gogs release check. There are no accounts, ads, telemetry or silent
-  auto-updates.
+- **Network access** is used for the optional Open-Meteo temperature fallback,
+  the Jellyfin server you configure and the Gogs release check. There are no
+  accounts, ads, telemetry or silent auto-updates.
 - The launcher cannot replace Android's lock screen. The PIN does not protect a
   running session, by design.
 

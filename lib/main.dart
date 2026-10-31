@@ -7,6 +7,7 @@ import 'app.dart';
 import 'core/display_controller.dart';
 import 'core/theme/theme_controller.dart';
 import 'data/repositories/settings_repository.dart';
+import 'data/services/jellyfin_service.dart';
 import 'data/services/native_bridge.dart';
 import 'data/services/pin_service.dart';
 import 'data/services/secure_store.dart';
@@ -17,6 +18,7 @@ import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
 import 'features/home/telemetry_settings_controller.dart';
 import 'features/home/weather_controller.dart';
+import 'features/settings/jellyfin_controller.dart';
 import 'features/settings/update_controller.dart';
 import 'features/lock/lock_controller.dart';
 
@@ -61,6 +63,13 @@ Future<void> main() async {
   )..initialize();
   final lockController = LockController(PinService(FlutterSecureStore()));
   await lockController.initialize();
+  final jellyfinController = JellyfinController(
+    settings,
+    HttpJellyfinGateway(),
+    FlutterSecureStore(),
+  );
+  await jellyfinController.initialize();
+  jellyfinController.start();
 
   runApp(
     MultiProvider(
@@ -73,6 +82,7 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: gpsSpeedController),
         ChangeNotifierProvider.value(value: weatherController),
         ChangeNotifierProvider.value(value: telemetrySettingsController),
+        ChangeNotifierProvider.value(value: jellyfinController),
         ChangeNotifierProvider.value(value: updateController),
         ChangeNotifierProvider.value(value: lockController),
       ],

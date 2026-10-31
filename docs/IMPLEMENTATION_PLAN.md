@@ -108,9 +108,11 @@ Flutter
     GpsSpeedController  -> GPS speed fallback (permission already granted)
     TelemetrySettingsController -> speed/temperature visibility + sources
     UpdateController    -> public Gogs release check + release-page link
+    JellyfinController  -> Quick Connect pairing, token reuse, retry/offline state
     HomeScreen          -> NightModeOverlay on empty-background long press
   AllAppsScreen / AppPickerSheet
-  SettingsScreen -> General / OBD-II / Speed / Temperature / Security
+  SettingsScreen -> General / Media / Jellyfin / OBD-II / Speed / Temperature /
+                    Security / Updates
   PinSetupScreen / LockScreen -> LockController -> PinService
 Android (Kotlin)
   MainActivity -> keep-screen-on, volume keys, permission forwarding
@@ -123,14 +125,17 @@ Android (Kotlin)
 
 - `SettingsRepository` is the only persistence path for theme, night window,
   slot visibility/assignments, pinned apps, onboarding time, speed/temperature
-  visibility and source choices. `flutter_secure_storage` holds the salted PIN
-  hash.
+  visibility and source choices, and the Jellyfin switch/URL. The Jellyfin
+  access token and the salted PIN hash live in `flutter_secure_storage`.
 - Package enumeration and icon rendering happen on a worker thread in Kotlin and
   are returned as PNG bytes.
 - Timers for volume/status are stopped when the app leaves the foreground.
 - The PIN check is awaited before `runApp`, so there is no dashboard flash on a
   locked cold start.
-- Network access is limited to the optional Open-Meteo weather fallback; no telemetry.
+- Jellyfin uses Quick Connect only. The pairing check runs after `runApp`, and a
+  missing network retries with backoff instead of blocking the dashboard.
+- Network access is limited to the optional Open-Meteo weather fallback, the
+  user-configured Jellyfin server and the Gogs release check; no telemetry.
 
 ## 4. Milestones
 
@@ -222,6 +227,7 @@ Android (Kotlin)
 - [x] Onboarding hint is limited to ten minutes after a fresh install; upgraded installs never show it.
 - [x] 66 tests pass, including the onboarding window and source preferences.
 - [x] 1.0.3 universal APK built and published for in-app update.
+- [x] Jellyfin Settings card: enable switch, URL entry, Quick Connect code, saved-token reuse, status, offline retry and token invalidation covered by unit/widget tests.
 - [x] Tablet has the 1.0.0 installer build; unknown-app confirmation is user-controlled.
 - [x] Screenshots in `docs/screenshots/`; README/AGENTS/plan/OBD doc updated.
 
@@ -269,6 +275,13 @@ Android (Kotlin)
 
 ## 8. Change log
 
+- 2026-10-31: Added the optional Settings → Jellyfin integration. A switch and
+  server URL drive the Quick Connect flow; the returned token is kept in secure
+  storage and reused on later starts. The card shows connecting, waiting,
+  connected, offline and error states. A rejected token disables the integration
+  and clears the token; an unreachable server retries with 5–60 s backoff.
+  Nothing on Home consumes the connection yet. The controller exposes
+  `connected` as the active/inactive state for the next step. 84 tests pass.
 - 2026-10-29: Pivoted from an overlay/head-unit chrome design to a
   launcher-native single home page, no top/bottom bars, full-screen external
   apps. Implemented core UI, Kotlin bridges, settings, PIN and documentation.

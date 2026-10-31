@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,6 +32,12 @@ class SettingsRepository {
   static const _speedUseObdKey = 'carData.speedUseObd';
   static const _temperatureEnabledKey = 'carData.temperatureEnabled';
   static const _temperatureUseObdKey = 'carData.temperatureUseObd';
+  static const _jellyfinEnabledKey = 'jellyfin.enabled';
+  static const _jellyfinServerUrlKey = 'jellyfin.serverUrl';
+  static const _jellyfinDeviceIdKey = 'jellyfin.deviceId';
+  static const _jellyfinServerNameKey = 'jellyfin.serverName';
+  static const _jellyfinUserIdKey = 'jellyfin.userId';
+  static const _jellyfinUserNameKey = 'jellyfin.userName';
 
   ThemePreference get themePreference {
     return ThemePreference.fromStorage(_prefs.getString(_themeKey));
@@ -94,6 +101,29 @@ class SettingsRepository {
   /// OBD-II ambient is preferred when available; weather is the fallback.
   bool get temperatureUseObd => _prefs.getBool(_temperatureUseObdKey) ?? true;
 
+  /// Whether the optional Jellyfin integration is enabled. The access token is
+  /// kept in secure storage; this flag and the URL are safe in preferences.
+  bool get jellyfinEnabled => _prefs.getBool(_jellyfinEnabledKey) ?? false;
+
+  String get jellyfinServerUrl {
+    return _prefs.getString(_jellyfinServerUrlKey)?.trim() ?? '';
+  }
+
+  String? get jellyfinServerName {
+    final value = _prefs.getString(_jellyfinServerNameKey)?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  String? get jellyfinUserId {
+    final value = _prefs.getString(_jellyfinUserIdKey)?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  String? get jellyfinUserName {
+    final value = _prefs.getString(_jellyfinUserNameKey)?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
   String? get obdAdapterAddress {
     final value = _prefs.getString(_obdAddressKey)?.trim();
     return value == null || value.isEmpty ? null : value;
@@ -134,6 +164,62 @@ class SettingsRepository {
 
   Future<void> setTemperatureUseObd(bool enabled) {
     return _prefs.setBool(_temperatureUseObdKey, enabled);
+  }
+
+  Future<void> setJellyfinEnabled(bool enabled) {
+    return _prefs.setBool(_jellyfinEnabledKey, enabled);
+  }
+
+  Future<void> setJellyfinServerUrl(String url) {
+    final value = url.trim();
+    if (value.isEmpty) return _prefs.remove(_jellyfinServerUrlKey);
+    return _prefs.setString(_jellyfinServerUrlKey, value);
+  }
+
+  Future<void> setJellyfinServerName(String? name) {
+    final value = name?.trim();
+    if (value == null || value.isEmpty) {
+      return _prefs.remove(_jellyfinServerNameKey);
+    }
+    return _prefs.setString(_jellyfinServerNameKey, value);
+  }
+
+  Future<void> setJellyfinUserName(String? name) {
+    final value = name?.trim();
+    if (value == null || value.isEmpty) {
+      return _prefs.remove(_jellyfinUserNameKey);
+    }
+    return _prefs.setString(_jellyfinUserNameKey, value);
+  }
+
+  Future<void> setJellyfinSession({
+    required String userId,
+    required String userName,
+  }) async {
+    await _prefs.setString(_jellyfinUserIdKey, userId);
+    await _prefs.setString(_jellyfinUserNameKey, userName);
+  }
+
+  /// Drops the cached profile but keeps the device id and server URL so the
+  /// user can pair again without retyping the address.
+  Future<void> clearJellyfinSession() async {
+    await _prefs.remove(_jellyfinServerNameKey);
+    await _prefs.remove(_jellyfinUserIdKey);
+    await _prefs.remove(_jellyfinUserNameKey);
+  }
+
+  /// A stable per-install device id for Quick Connect. Jellyfin shows it in
+  /// its device list, so it must not change between launches.
+  Future<String> ensureJellyfinDeviceId() async {
+    final existing = _prefs.getString(_jellyfinDeviceIdKey)?.trim();
+    if (existing != null && existing.isNotEmpty) return existing;
+    final random = Random.secure();
+    final id = List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+    await _prefs.setString(_jellyfinDeviceIdKey, id);
+    return id;
   }
 
   Future<void> setHomeRoleHintShown(bool shown) {
