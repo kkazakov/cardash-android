@@ -1,8 +1,8 @@
 # CarDash Jellyfin 1.2.0 — Dashboard, Album Page and Playback
 
-Status: **released 2026-10-31** (Gogs tag `v1.2.0`, commit `2715eeb`).
-Patch **1.2.1** fixes the brief Music-tile equalizer flash after pausing Jellyfin
-from Home.
+Status: **released 2026-10-31** (Gogs tag `v1.2.0`, commit `2715eeb`; patch
+`v1.2.1`, commit `aef4581`). Patch **1.2.1** fixes the brief Music-tile
+equalizer flash after pausing Jellyfin from Home.
 Target release: **CarDash 1.2.0+20**; patch **1.2.1+21**.
 Server used for API verification: **Jellyfin 12.2.0** at `https://jellyfin.drun.net/`
 (server `DarkTower`), plus a local 12.2.0 container with a generated
