@@ -1,6 +1,6 @@
 # CarDash Jellyfin 1.2.0 — Dashboard, Album Page and Playback
 
-Status: **implemented; release 1.2.0 pending** (2026-10-31).
+Status: **released 2026-10-31** (Gogs tag `v1.2.0`, commit `2715eeb`).
 Target release: **CarDash 1.2.0+20**.
 Server used for API verification: **Jellyfin 12.2.0** at `https://jellyfin.drun.net/`
 (server `DarkTower`), plus a local 12.2.0 container with a generated
