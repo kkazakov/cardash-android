@@ -336,10 +336,10 @@ title, artist, progress and pause/resume were verified against a live Chrome
 MediaSession. The OBD hardware path compiles and is covered by the
 parser/economy design, but no ELM327 adapter is available on this machine;
 socket behavior still needs a car test. The 1.0.7 universal APK is built from
-this tree and published; devices on 1.0.6 will pick it up through
-Settings → Updates when the release is published. The emulator has verified the
-in-app update path. 1.0.7 moves the Impeller opt-out into the manifest's
-`<application>` block; Flutter ignored it under `<activity>`.
+this tree and published; devices on 1.0.6 can pick it up through
+Settings → Updates. The emulator has verified the in-app update path. 1.0.7
+moves the Impeller opt-out into the manifest's `<application>` block; Flutter
+ignored it under `<activity>`.
 
 ## Troubleshooting the emulator
 

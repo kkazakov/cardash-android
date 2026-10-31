@@ -49,3 +49,6 @@ app.*.map.json
 
 # Local Gogs release token; never commit.
 android/keystore/gogs_token
+
+# Local Gogs web credentials; never commit.
+android/keystore/gogs_credentials

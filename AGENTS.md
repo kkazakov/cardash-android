@@ -122,7 +122,9 @@ Release checklist:
 3. Build the universal APK:
    `JAVA_HOME=/usr/lib/jvm/java-21-openjdk flutter build apk --release --target-platform android-arm,android-arm64,android-x64`
 4. Copy to `releases/cardash-android-<version>.apk`, write `releases/cardash-android-<version>.apk.sha256`, update `releases/README.md`, then commit and push.
-5. Create a Gogs release at `/releases/new`: tag `v<version>`, target `main`, title/body, link the raw APK:
+5. Create and publish a Gogs release:
+   - Preferred: `./tool/gogs_release.sh v<version> "CarDash <version>" releases/<version>.md`. It uses the web form (the API cannot create releases), reads credentials locally, and never prints them.
+   - Or use `/releases/new` in the web UI: tag `v<version>`, target `main`, title/body, link the raw APK:
    `https://git.krasi.net/kkazakov/car-interface-android/raw/main/releases/cardash-android-<version>.apk`.
    Gogs attachments cap at 32 MB, so the ~54 MB universal APK is linked from the release body instead of attached.
 6. Publishing the Gogs release is the deployment for in-app updates. The app queries
@@ -134,8 +136,8 @@ Release checklist:
 
 ## 8. Gogs credentials
 
-- Never commit, print, or paste the Gogs token into chat, commit messages, logs, release bodies, or shell history. It is not part of the repository.
-- Read it from the `GOGS_TOKEN` environment variable, else `$HOME/.config/cardash/gogs_token`, else `android/keystore/gogs_token` (all mode `600`; the repo-local file is gitignored). The token belongs to `kkazakov`.
-- Authenticate API calls with `Authorization: token $GOGS_TOKEN`. The token can list releases and read repository data.
-- This Gogs build exposes only `GET /repos/:owner/:repo/releases`; `POST /api/v1/repos/.../releases` returns an HTML 404. Create and publish releases in the web UI at `/releases/new`; do not block a release, or claim it is published, just because the API cannot create one.
+- Never commit, print, or paste the Gogs token or web password into chat, commit messages, logs, release bodies, or shell history.
+- **API token:** read from `GOGS_TOKEN`, else `$HOME/.config/cardash/gogs_token`, else `android/keystore/gogs_token` (all mode `600`; the repo-local file is gitignored). It belongs to `kkazakov`. Authenticate with `Authorization: token $GOGS_TOKEN`; it can list releases and read repository data.
+- **Web credentials:** `tool/gogs_release.sh` logs into the web form to publish releases, because this Gogs build only exposes `GET /repos/:owner/:repo/releases` and returns 404 for creating releases over the API. It reads `username=` / `password=` from `GOGS_CREDENTIALS`, else `$HOME/.config/cardash/gogs_credentials`, else `android/keystore/gogs_credentials` (mode `600`, gitignored). The repo-local file is the durable path across Paseo rebuilds.
+- Do not block a release, or claim it is published, just because the API cannot create one. Publish with `./tool/gogs_release.sh ...` or the web UI, then verify the `draft: false` release through the API/page.
 - Use the token only for API operations this Gogs version actually supports.
