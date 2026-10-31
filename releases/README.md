@@ -1,5 +1,24 @@
 # CarDash releases
 
+## 1.2.0 — Jellyfin
+
+- **File:** `cardash-android-1.2.0.apk`
+- **Version:** 1.2.0 (versionCode 20)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `cd8e7de1225dc9caa04d7caffe0d254db79f1bb0af872d5437f90adeab784acf`
+- **Signing:** project debug key matching all releases.
+- **Changes:** adds the optional full Jellyfin music source: a Home button after
+  Music, dashboard with recently played/added and grouped-genre Random rows
+  (six cards when they fit, five otherwise), album page with track list and
+  previous/next, in-app Media3 playback with background/notification/audio
+  focus, Jellyfin playback reporting, exclusive Music/Jellyfin equalizers and a
+  clipped Home subtitle. Artists, offline caching and data-aware streaming are
+  deferred. See `releases/1.2.0.md`.
+- **Verified:** 134 tests; Android 14 emulator at 1280×800 and 1024×600 against
+  Jellyfin 12.2 (Quick Connect, genre grouping, album/transport, notification,
+  media keys, audio focus, Random re-shuffle). Testing against the real account
+  marked a few played tracks, as expected from playback reporting.
+
 ## 1.0.7 — Truly disable Impeller
 
 - **File:** `cardash-android-1.0.7.apk`
@@ -97,7 +116,7 @@
 The release is published at:
 <https://git.krasi.net/kkazakov/car-interface-android/releases>
 
-Gogs limits release attachments to 32 MB, so these 54 MB universal APKs are
+Gogs limits release attachments to 32 MB, so the universal APKs (59 MB for 1.2.0) are
 linked directly from the repository rather than attached to the release.
 
 This is a single universal APK containing all supported Android ABIs. It is
