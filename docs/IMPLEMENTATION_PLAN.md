@@ -280,10 +280,12 @@ Android (Kotlin)
 7. **Screen-on battery use**: the flag applies only while the dashboard is
    foreground; it is not a background wake lock.
 8. **Media metadata**: the Music equalizer follows `AudioManager.isMusicActive`
-   and is suppressed while Jellyfin plays; Jellyfin title/progress come from its
-   own controller. Other apps' title/progress query the active MediaSession
-   through the notification-listener component, which is user-granted and scoped
-   to media metadata.
+   and is suppressed while Jellyfin plays and while the active system session is
+   CarDash's own package. That package guard prevents a flash while a Jellyfin
+   pause propagates through the 900 ms system poll. Jellyfin title/progress come
+   from its own controller. Other apps' title/progress query the active
+   MediaSession through the notification-listener component, which is
+   user-granted and scoped to media metadata.
 9. **Pinned customizations**: Rename affects only the Home label. Default
    restores the app icon; a chosen stylized icon is a bundled asset and cannot
    become unavailable.
@@ -324,6 +326,11 @@ Android (Kotlin)
 
 ## 8. Change log
 
+- 2026-10-31: CarDash 1.2.1+21 fixes the brief Music-tile equalizer flash after
+  pausing Jellyfin from the Home card. The Music equalizer now ignores
+  CarDash's own stale system MediaSession while a Jellyfin pause propagates, and
+  the Home card stays on the paused Jellyfin queue during that gap. 139 tests
+  pass; release `releases/cardash-android-1.2.1.apk`.
 - 2026-10-31: CarDash 1.2.0+20 adds the full optional Jellyfin music
   source. The earlier Settings-only Quick Connect work now feeds a Home tile
   after Music, a dashboard (Recently played / Recently added / Random, six cards

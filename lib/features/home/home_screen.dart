@@ -13,6 +13,7 @@ import '../jellyfin/jellyfin_dashboard_screen.dart';
 import '../jellyfin/jellyfin_playback_controller.dart';
 import '../settings/settings_screen.dart';
 import 'gps_speed_controller.dart';
+import 'home_media_state.dart';
 import 'launcher_controller.dart';
 import 'obd_controller.dart';
 import 'pinned_app_actions.dart';
@@ -94,7 +95,12 @@ class _HomeScreenState extends State<HomeScreen> {
         telemetrySettings.speedEnabled && !showObdSpeed && gps.hasSpeed;
 
     final jellyfinPlaying = jellyfinPlayback.playing;
-    final otherMusicPlaying = system.isMusicPlaying && !jellyfinPlaying;
+    final systemMediaIsExternal = isExternalSystemMedia(system.media);
+    final otherMusicPlaying = shouldShowMusicEqualizer(
+      systemMusicPlaying: system.isMusicPlaying,
+      jellyfinPlaying: jellyfinPlaying,
+      systemMedia: system.media,
+    );
 
     ShortcutSpec slotSpec(SlotType slot) {
       final assignment = launcher.assignmentFor(slot);
@@ -158,14 +164,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ];
 
+    final otherSystemMusicPlaying =
+        system.isMusicPlaying && systemMediaIsExternal;
     final jellyfinActive =
         jellyfinPlayback.isActive &&
-        (jellyfinPlaying || !system.isMusicPlaying);
+        (jellyfinPlaying || !otherSystemMusicPlaying);
     final cardMedia = jellyfinActive
         ? jellyfinPlayback.mediaPlayback
         : system.media;
     final cardPlaying = jellyfinActive
-        ? jellyfinPlayback.playing
+        ? jellyfinPlaying
         : system.isMusicPlaying;
 
     return PopScope(

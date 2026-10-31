@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/app_identity.dart';
 import 'media_playback.dart';
 
 /// One track in the native Jellyfin playback queue.
@@ -190,7 +191,7 @@ class JellyfinPlaybackSnapshot {
       playing: playing,
       title: title,
       artist: artist,
-      packageName: 'com.wasp.cardash_launcher',
+      packageName: appPackageName,
       durationMs: durationMs,
       positionMs: positionMs,
     );

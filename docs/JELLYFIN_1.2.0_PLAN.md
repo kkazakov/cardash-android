@@ -1,7 +1,9 @@
 # CarDash Jellyfin 1.2.0 — Dashboard, Album Page and Playback
 
 Status: **released 2026-10-31** (Gogs tag `v1.2.0`, commit `2715eeb`).
-Target release: **CarDash 1.2.0+20**.
+Patch **1.2.1** fixes the brief Music-tile equalizer flash after pausing Jellyfin
+from Home.
+Target release: **CarDash 1.2.0+20**; patch **1.2.1+21**.
 Server used for API verification: **Jellyfin 12.2.0** at `https://jellyfin.drun.net/`
 (server `DarkTower`), plus a local 12.2.0 container with a generated
 6-album / 24-track / 24-raw-genre test library.
@@ -91,7 +93,8 @@ Post-plan refinements implemented on 2026-10-31:
 - The album cover is top-aligned with the track list and controls on the album
   page.
 - Music and Jellyfin equalizers are exclusive (the source that is actually
-  playing).
+  playing). CarDash's own stale MediaSession is ignored, so a Jellyfin pause
+  cannot briefly animate the Music tile.
 - The Jellyfin Home tile's artist/album subtitle is clipped to the rounded
   button width, so a long album title cannot widen the shortcut grid.
 - Selecting an album from the Random row re-rolls the Random row once playback
@@ -627,6 +630,9 @@ repair states. Add:
   - another app playing while Jellyfin is paused → equalizer on the Music tile
     only,
   - nothing playing → neither.
+- The Music tile also requires the active system media session to be an external
+  package. CarDash's own Jellyfin MediaSession is excluded, so pausing Jellyfin
+  cannot flash the Music equalizer while the system snapshot catches up.
 - `VolumeCard` state selection:
   - if Jellyfin is playing, or Jellyfin has a queue and no other music is
     playing: show the Jellyfin `MediaPlayback` and route play/pause to the
