@@ -1,5 +1,20 @@
 # CarDash releases
 
+## 1.2.1 — Jellyfin pause equalizer fix
+
+- **File:** `cardash-android-1.2.1.apk`
+- **Version:** 1.2.1 (versionCode 21)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `8fc6de444c2811dfe8269b21a7ad7b1f927cdde6b97d4f2f9fadd7cf0ea9b97e`
+- **Signing:** project debug key matching all releases.
+- **Changes:** the Music equalizer only animates for an external system media
+  session, so pausing Jellyfin from Home cannot briefly light it up while
+  CarDash's own stale MediaSession snapshot catches up. The Home card stays on
+  the paused Jellyfin queue during that gap. No playback changes. Includes all
+  1.2.0 Jellyfin features.
+- **Verified:** 139 tests; Android 14 emulator pause sequence leaves the Music
+  tile quiet and the Jellyfin tile stopped immediately.
+
 ## 1.2.0 — Jellyfin
 
 - **File:** `cardash-android-1.2.0.apk`
