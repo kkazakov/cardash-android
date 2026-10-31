@@ -18,7 +18,7 @@ the normal Android launcher mechanism. No overlays, no root, no kiosk setup.
 ## Download
 
 - [Gogs release page](https://git.krasi.net/kkazakov/car-interface-android/releases) — published releases
-- [cardash-android-1.0.6.apk](releases/cardash-android-1.0.6.apk) — universal Android release
+- [cardash-android-1.0.7.apk](releases/cardash-android-1.0.7.apk) — universal Android release
 - SHA-256 and build details: [releases/README.md](releases/README.md)
 
 Gogs limits release attachments to 32 MB, so the 54 MB universal APK is linked
@@ -335,10 +335,11 @@ Open-Meteo fallback were verified live on the API 35 emulator. Now-playing
 title, artist, progress and pause/resume were verified against a live Chrome
 MediaSession. The OBD hardware path compiles and is covered by the
 parser/economy design, but no ELM327 adapter is available on this machine;
-socket behavior still needs a car test. The 1.0.6 universal APK is built from
-this tree and published; devices on 1.0.5 will pick it up through
+socket behavior still needs a car test. The 1.0.7 universal APK is built from
+this tree and published; devices on 1.0.6 will pick it up through
 Settings → Updates when the release is published. The emulator has verified the
-in-app update path.
+in-app update path. 1.0.7 moves the Impeller opt-out into the manifest's
+`<application>` block; Flutter ignored it under `<activity>`.
 
 ## Troubleshooting the emulator
 

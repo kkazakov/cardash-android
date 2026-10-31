@@ -1,5 +1,21 @@
 # CarDash releases
 
+## 1.0.7 — Truly disable Impeller
+
+- **File:** `cardash-android-1.0.7.apk`
+- **Version:** 1.0.7 (versionCode 19)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `5b37116b38683ae5e9c42f36841ca509a417f21164902ffe0a93e7b5b29c61ae`
+- **Signing:** project debug key matching all releases.
+- **Changes:** moves the `EnableImpeller=false` manifest entry from
+  `<activity>` to `<application>`. Flutter ignores the activity-scoped key, so
+  1.0.6 and earlier silently ran Impeller. That caused the host emulator's
+  SwiftShader process to segfault when Settings opened. 1.0.7 uses Skia as
+  originally intended. Includes all 1.0.6 Bluetooth/OBD hardening.
+- **Verified:** on the 1024×600 Android 14 SwiftShader emulator, opening
+  Settings, granting Bluetooth permission, and the Bluetooth-off → Android
+  settings → Bluetooth-on → return flow all stay alive.
+
 ## 1.0.6 — Bluetooth/OBD freeze hardening
 
 - **File:** `cardash-android-1.0.6.apk`

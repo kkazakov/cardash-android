@@ -39,12 +39,6 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
 
-            <!-- Skia is more stable than Impeller on software-rendered and older
-                 car tablets; the UI is intentionally lightweight. -->
-            <meta-data
-                android:name="io.flutter.embedding.android.EnableImpeller"
-                android:value="false" />
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
@@ -76,6 +70,13 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- Skia is more stable than Impeller on software-rendered and older
+             car tablets. Flutter reads this key from <application>, not from
+             <activity>; putting it on the activity silently leaves Impeller on. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
     </application>
 
     <queries>
