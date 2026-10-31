@@ -60,6 +60,7 @@ Future<void> main() async {
   final telemetrySettingsController = TelemetrySettingsController(
     settings,
     weatherController,
+    gpsSpeedController,
   )..initialize();
   final lockController = LockController(PinService(FlutterSecureStore()));
   await lockController.initialize();

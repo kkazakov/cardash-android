@@ -32,11 +32,29 @@ class GpsSpeedController extends ChangeNotifier {
     _active = true;
     final started = await _platform.startGpsSpeed();
     if (!started) {
+      _active = false;
       _notify();
       return;
     }
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _poll());
     await _poll();
+  }
+
+  /// Asks for precise location access and starts the fallback when granted.
+  ///
+  /// Used only by the Settings switches that explicitly choose GPS speed; the
+  /// normal resume path still never prompts.
+  Future<bool> requestPermission() async {
+    final granted = await _platform.ensureLocationPermission();
+    if (!granted) {
+      _notify();
+      return false;
+    }
+    _timer?.cancel();
+    _timer = null;
+    _active = false;
+    await start();
+    return true;
   }
 
   void stop() {

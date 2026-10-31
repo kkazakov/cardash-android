@@ -13,13 +13,16 @@ import 'package:flutter_test/flutter_test.dart';
 class _GpsPlatform implements TelemetryPlatform {
   _GpsPlatform({this.permission = true, this.speedKmh = 0});
 
-  final bool permission;
+  bool permission;
   final double speedKmh;
   var started = false;
+  var startCalls = 0;
+  var permissionRequests = 0;
 
   @override
   Future<bool> startGpsSpeed() async {
     started = true;
+    startCalls++;
     return permission;
   }
 
@@ -50,7 +53,10 @@ class _GpsPlatform implements TelemetryPlatform {
   Future<bool> openBluetoothSettings() async => true;
 
   @override
-  Future<bool> ensureLocationPermission() async => permission;
+  Future<bool> ensureLocationPermission() async {
+    permissionRequests++;
+    return permission;
+  }
 
   @override
   Future<LocationReading> getLocation() async =>
@@ -90,6 +96,27 @@ void main() {
     await controller.start();
     expect(controller.hasPermission, isFalse);
     expect(controller.hasSpeed, isFalse);
+    controller.stop();
+  });
+
+  test('permission grant retries the GPS fallback', () async {
+    final platform = _GpsPlatform(permission: false);
+    final controller = GpsSpeedController(
+      platform,
+      clock: () => DateTime(2026),
+    );
+    addTearDown(controller.dispose);
+    await controller.start();
+    expect(platform.startCalls, 1);
+    expect(controller.hasPermission, isFalse);
+
+    platform.permission = true;
+    final granted = await controller.requestPermission();
+
+    expect(granted, isTrue);
+    expect(platform.permissionRequests, 1);
+    expect(platform.startCalls, 2);
+    expect(controller.hasPermission, isTrue);
     controller.stop();
   });
 

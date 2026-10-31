@@ -18,6 +18,7 @@ import 'package:cardash_launcher/data/services/native_bridge.dart';
 import 'package:cardash_launcher/data/services/pin_service.dart';
 import 'package:cardash_launcher/data/services/secure_store.dart';
 import 'package:cardash_launcher/data/services/telemetry_bridge.dart';
+import 'package:cardash_launcher/features/home/gps_speed_controller.dart';
 import 'package:cardash_launcher/features/home/launcher_controller.dart';
 import 'package:cardash_launcher/features/home/obd_controller.dart';
 import 'package:cardash_launcher/features/home/system_controller.dart';
@@ -194,9 +195,13 @@ void main() {
       final launcher = LauncherController(platform, settings);
       final system = SystemController(platform);
       final obd = ObdController(telemetry, settings)..initialize();
+      final gps = GpsSpeedController(telemetry);
       final weather = WeatherController(telemetry);
-      final telemetrySettings = TelemetrySettingsController(settings, weather)
-        ..initialize();
+      final telemetrySettings = TelemetrySettingsController(
+        settings,
+        weather,
+        gps,
+      )..initialize();
       final update = UpdateController(platform);
       final lock = LockController(PinService(_SecureStore(), iterations: 10));
       await lock.initialize();
@@ -239,6 +244,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       obd.dispose();
+      gps.dispose();
       weather.dispose();
       telemetrySettings.dispose();
     },

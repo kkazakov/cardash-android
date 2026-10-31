@@ -59,7 +59,15 @@ class SpeedSettingsCard extends StatelessWidget {
               semanticsLabel: telemetry.speedEnabled
                   ? 'Hide the speed card'
                   : 'Show the speed card',
-              onChanged: telemetry.setSpeedEnabled,
+              onChanged: (value) async {
+                final ok = await telemetry.setSpeedEnabled(value);
+                if (!ok && context.mounted) {
+                  _message(
+                    context,
+                    'Location permission is required for GPS speed.',
+                  );
+                }
+              },
             ),
           ],
         ),
@@ -91,12 +99,26 @@ class SpeedSettingsCard extends StatelessWidget {
                 semanticsLabel: telemetry.speedUseObd
                     ? 'Use GPS for speed'
                     : 'Use OBD-II for speed',
-                onChanged: telemetry.setSpeedUseObd,
+                onChanged: (value) async {
+                  final ok = await telemetry.setSpeedUseObd(value);
+                  if (!ok && context.mounted) {
+                    _message(
+                      context,
+                      'Location permission is required for GPS speed.',
+                    );
+                  }
+                },
               ),
             ],
           ),
         ],
       ],
     );
+  }
+
+  void _message(BuildContext context, String message) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }

@@ -69,7 +69,8 @@ live vehicle data.
 - **Speed card with source choice** — Settings → **Speed** shows or hides the
   speed card and, while an adapter is selected, chooses OBD-II or GPS. GPS is
   the fallback when OBD speed is off or unavailable; it reads 0 km/h when
-  stationary and never prompts for location by itself.
+  stationary, and enabling speed with GPS as the source asks for location
+  permission.
 - **Temperature row with source choice** — Settings → **Temperature** shows or
   hides the outside temperature and, while an adapter is selected, chooses
   OBD-II or GPS + weather. Enabling temperature asks for location permission
@@ -278,9 +279,9 @@ the app resumes.
 - One switch shows or hides the speed card on Home.
 - While an OBD-II adapter is selected, **Use OBD-II for speed** selects the
   source. Off means GPS is used.
-- Without OBD (or with OBD speed unavailable), the GPS fallback is used when
-  precise location is already granted. It never prompts from this path and
-  reads 0 km/h when stationary.
+- Without OBD (or with OBD speed off), the GPS fallback is used. Enabling speed
+  or switching the source to GPS asks for location permission; if denied, the
+  switch stays on and a message explains why. It reads 0 km/h when stationary.
 
 **Temperature**
 - One switch shows or hides the outside-temperature row below the clock.
@@ -343,18 +344,19 @@ flutter test
 ./tool/check.sh
 ```
 
-The 66 tests cover PIN hashing/persistence, settings persistence, theme/accent,
+The 89 tests cover PIN hashing/persistence, settings persistence, theme/accent,
 dark accent tinting, battery visibility, first-run state, the ten-minute
 onboarding hint, slot visibility, pinned apps, custom labels/icons, the
 16-button cap at 1280×800, 1280×720 and 1024×600, the dense shortcut grid, the
 equalizer animation, OBD economy, the OBD card, media-key playback, media
 metadata/progress, the marquee, the play/pause ring, fixed-volume handling,
 volume-write diagnostics, the keep-awake preference, the night overlay, GPS
-speed fallback, speed/temperature source persistence, weather fallback, the
-update version/availability logic and the Settings update dot. Native package
-enumeration, the HOME role, volume, app launching and PIN flows were verified
-on API 35 and API 29 emulators. Location permission, reverse geocoding and the
-Open-Meteo fallback were verified live on the API 35 emulator. Now-playing
+speed fallback and its permission prompt, speed/temperature source persistence,
+weather fallback, the update version/availability logic and the Settings update
+dot. Native package enumeration, the HOME role, volume, app launching and PIN
+flows were verified on API 35 and API 29 emulators. Location permission,
+reverse geocoding and the Open-Meteo fallback were verified live on the API 35
+emulator. Now-playing
 title, artist, progress and pause/resume were verified against a live Chrome
 MediaSession. The OBD hardware path compiles and is covered by the
 parser/economy design, but no ELM327 adapter is available on this machine;
@@ -432,9 +434,9 @@ Android 15 AVD is left running headlessly after development; use
   not expose MediaSession metadata to a normal launcher; the card still controls
   playback and shows Nothing playing or Playing.
 - **Speed source** is selectable only while an OBD adapter is selected. GPS
-  fallback requires precise location already granted and the GPS provider
-  enabled; CarDash does not request permission from this path. Stale/no-fix GPS
-  values are hidden.
+  fallback requires fine location and the GPS provider enabled; enabling speed
+  with GPS as the source asks for location permission. Stale/no-fix GPS values
+  are hidden.
 - **OBD-II is a subset**: Bluetooth Classic SPP only, paired devices only,
   read-only. Speed, throttle, MAF economy and ambient temperature are implemented;
   RPM, coolant, voltage, MIL/DTCs, fuel level and BLE/Wi-Fi adapters are not.
