@@ -73,6 +73,13 @@ void main() {
     expect(find.bySemanticsLabel('Volume down'), findsOneWidget);
     expect(find.bySemanticsLabel('Volume up'), findsOneWidget);
     expect(find.bySemanticsLabel('Remove from favorites'), findsOneWidget);
+    final coverRect = tester.getRect(
+      find.byKey(const ValueKey('jellyfin-album-cover')),
+    );
+    final cardRect = tester.getRect(
+      find.byKey(const ValueKey('jellyfin-album-progress-card')),
+    );
+    expect(cardRect.bottom, moreOrLessEquals(coverRect.bottom, epsilon: 0.5));
     expect(tester.takeException(), isNull);
 
     await tester.drag(find.byType(Slider), const Offset(120, 0));
@@ -103,6 +110,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(platform.commands, contains('previous'));
     expect(playback.currentItem?.trackId, 't2');
+
+    await tester.binding.setSurfaceSize(const Size(1024, 600));
+    await tester.pumpAndSettle();
+    final narrowCover = tester.getRect(
+      find.byKey(const ValueKey('jellyfin-album-cover')),
+    );
+    final narrowCard = tester.getRect(
+      find.byKey(const ValueKey('jellyfin-album-progress-card')),
+    );
+    expect(
+      narrowCard.bottom,
+      moreOrLessEquals(narrowCover.bottom, epsilon: 0.5),
+    );
+    expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
     playback.dispose();

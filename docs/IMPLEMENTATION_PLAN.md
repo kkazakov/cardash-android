@@ -331,6 +331,12 @@ Android (Kotlin)
 
 ## 8. Change log
 
+- 2026-11-01: CarDash 1.2.5+25 aligns the Jellyfin album progress/transport card
+  with the bottom of the album cover in both wide and narrow layouts. The
+  previous/play-pause/next buttons grow to 62/80 px and the compact volume steps
+  to 40 px. The album page still has one seekable slider with elapsed / total
+  time and the compact −/Mute/+ card beside the now-playing block. 150 tests
+  pass; release `releases/cardash-android-1.2.5.apk`.
 - 2026-11-01: CarDash 1.2.4+24 redesigns the Jellyfin album controls. The old
   ring card is replaced by one seekable song-progress slider with elapsed /
   total time, and a centered previous / play-pause / next row. A compact volume

@@ -1,5 +1,17 @@
 # CarDash releases
 
+## 1.2.5 — album card alignment and larger controls
+
+- **File:** `cardash-android-1.2.5.apk`
+- **Version:** 1.2.5 (versionCode 25)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `47ba0960bf9bf16122f482f65941f27f166283d8aeeb0eb6ae718216aaf0dad5`
+- **Signing:** project debug key matching all releases.
+- **Changes:** bottoms the album progress/transport card against the album cover;
+  enlarges previous/next to 62 px, play/pause to 80 px and the compact volume
+  controls to 40 px. Includes all 1.2.4 album controls and prior Jellyfin work.
+- **Verified:** analyze, formatting, 150 tests and universal release build.
+
 ## 1.2.4 — Jellyfin album controls redesign
 
 - **File:** `cardash-android-1.2.4.apk`
