@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../data/models/jellyfin_library.dart';
 import '../../data/services/jellyfin_library_service.dart';
 import '../jellyfin/jellyfin_playback_controller.dart';
 import 'jellyfin_controller.dart';
@@ -260,6 +261,9 @@ class _JellyfinSettingsCardState extends State<JellyfinSettingsCard>
             controller: jellyfin,
             onChoose: () => _openGenres(jellyfin),
           ),
+          const SizedBox(height: 4),
+          Divider(color: colors.border, height: 24),
+          _AudioQualityRow(controller: jellyfin),
           if (jellyfin.configured && widget.playback != null) ...[
             const SizedBox(height: 4),
             Divider(color: colors.border, height: 24),
@@ -396,6 +400,63 @@ class _PlaybackNotificationRowState extends State<_PlaybackNotificationRow>
             style: TextButton.styleFrom(foregroundColor: colors.accent),
             child: const Text('Allow'),
           ),
+      ],
+    );
+  }
+}
+
+class _AudioQualityRow extends StatelessWidget {
+  const _AudioQualityRow({required this.controller});
+
+  final JellyfinController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final theme = Theme.of(context);
+    final quality = controller.audioQuality;
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Streaming quality', style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 2),
+              Text(
+                quality.isDirect
+                    ? 'Direct plays the original file. Applies to the next album.'
+                    : 'Transcodes to MP3 at ${quality.label}. '
+                          'Applies to the next album.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        DropdownButton<JellyfinAudioQuality>(
+          value: quality,
+          isDense: true,
+          borderRadius: BorderRadius.circular(12),
+          dropdownColor: colors.surface,
+          underline: const SizedBox.shrink(),
+          icon: Icon(
+            Icons.expand_more_rounded,
+            size: 20,
+            color: colors.inkMuted,
+          ),
+          style: theme.textTheme.bodyMedium?.copyWith(color: colors.ink),
+          items: [
+            for (final option in JellyfinAudioQuality.values)
+              DropdownMenuItem(value: option, child: Text(option.label)),
+          ],
+          onChanged: (value) {
+            if (value == null) return;
+            unawaited(controller.setAudioQuality(value));
+          },
+        ),
       ],
     );
   }

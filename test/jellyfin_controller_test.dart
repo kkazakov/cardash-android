@@ -1,3 +1,4 @@
+import 'package:cardash_launcher/data/models/jellyfin_library.dart';
 import 'package:cardash_launcher/data/models/jellyfin_models.dart';
 import 'package:cardash_launcher/data/repositories/settings_repository.dart';
 import 'package:cardash_launcher/data/services/jellyfin_service.dart';
@@ -247,6 +248,28 @@ void main() {
 
     expect(controller.status, JellyfinStatus.connected);
     expect(controller.userName, 'wasp');
+  });
+
+  test('audio quality defaults to direct and persists', () async {
+    final settings = await _settings();
+    final controller = JellyfinController(
+      settings,
+      _FakeGateway(),
+      _MemoryStore(),
+    );
+    addTearDown(controller.dispose);
+    await controller.initialize();
+
+    expect(controller.audioQuality, JellyfinAudioQuality.direct);
+
+    await controller.setAudioQuality(JellyfinAudioQuality.kbps320);
+    expect(controller.audioQuality, JellyfinAudioQuality.kbps320);
+    expect(settings.jellyfinAudioQuality, JellyfinAudioQuality.kbps320);
+
+    final second = JellyfinController(settings, _FakeGateway(), _MemoryStore());
+    addTearDown(second.dispose);
+    await second.initialize();
+    expect(second.audioQuality, JellyfinAudioQuality.kbps320);
   });
 
   test('urls are normalized with a scheme and without a trailing slash', () {

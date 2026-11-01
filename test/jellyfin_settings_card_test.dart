@@ -1,4 +1,5 @@
 import 'package:cardash_launcher/core/theme/app_theme.dart';
+import 'package:cardash_launcher/data/models/jellyfin_library.dart';
 import 'package:cardash_launcher/data/models/jellyfin_models.dart';
 import 'package:cardash_launcher/data/repositories/settings_repository.dart';
 import 'package:cardash_launcher/data/services/jellyfin_service.dart';
@@ -115,6 +116,15 @@ void main() {
 
       expect(find.text('Server URL'), findsOneWidget);
       expect(find.text('Connect'), findsOneWidget);
+      expect(find.text('Streaming quality'), findsOneWidget);
+      expect(find.text('Direct'), findsOneWidget);
+
+      await tester.tap(find.text('Direct'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('320 kbps').last);
+      await tester.pumpAndSettle();
+      expect(controller.audioQuality, JellyfinAudioQuality.kbps320);
+      expect(find.text('320 kbps'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'jellyfin.example.com');
       await tester.tap(find.text('Connect'));

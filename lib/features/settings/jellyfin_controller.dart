@@ -69,6 +69,7 @@ class JellyfinController extends ChangeNotifier {
   String _deviceId = '';
   int _generation = 0;
   int _retryAttempt = 0;
+  JellyfinAudioQuality _audioQuality = JellyfinAudioQuality.direct;
   Timer? _pollTimer;
   Timer? _pairingTimer;
   Timer? _healthTimer;
@@ -88,6 +89,8 @@ class JellyfinController extends ChangeNotifier {
 
   bool get hasSession => _token != null;
 
+  JellyfinAudioQuality get audioQuality => _audioQuality;
+
   List<JellyfinGenreSelection> get genreSelections =>
       _settings.jellyfinGenreSelections;
 
@@ -96,6 +99,13 @@ class JellyfinController extends ChangeNotifier {
   ) async {
     await _settings.setJellyfinGenreSelections(selections);
     _notify();
+  }
+
+  Future<void> setAudioQuality(JellyfinAudioQuality quality) async {
+    if (_audioQuality == quality) return;
+    _audioQuality = quality;
+    _notify();
+    await _settings.setJellyfinAudioQuality(quality);
   }
 
   /// A saved server URL plus an access token. Unlike [connected] this stays
@@ -159,6 +169,7 @@ class JellyfinController extends ChangeNotifier {
   /// app is running so a cold start is never delayed by Jellyfin.
   Future<void> initialize() async {
     _enabled = _settings.jellyfinEnabled;
+    _audioQuality = _settings.jellyfinAudioQuality;
     _serverUrl = _settings.jellyfinServerUrl;
     _serverName = _settings.jellyfinServerName;
     _userName = _settings.jellyfinUserName;

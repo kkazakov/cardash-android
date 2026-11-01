@@ -24,12 +24,14 @@ class JellyfinLibraryService {
   JellyfinLibraryService({
     required this.connectionProvider,
     required this.gateway,
+    this.audioQualityProvider,
     this.catalog = const JellyfinGenreCatalog(),
     this.genreCacheTtl = const Duration(minutes: 5),
   });
 
   final JellyfinConnection? Function() connectionProvider;
   final JellyfinLibraryGateway gateway;
+  final JellyfinAudioQuality Function()? audioQualityProvider;
   final JellyfinGenreCatalog catalog;
   final Duration genreCacheTtl;
 
@@ -133,8 +135,19 @@ class JellyfinLibraryService {
 
   /// Builds the direct/transcode URL. The token is never added here; the
   /// native player sends the Authorization header.
-  Uri streamUrl(JellyfinTrack track, {int maxStreamingBitrate = 1500000}) {
+  ///
+  /// Direct quality keeps the source file. A bitrate quality sends MP3 as the
+  /// only container/codec and caps the stream, which asks Jellyfin to transcode
+  /// high-resolution audio that a car head unit may play back incorrectly.
+  Uri streamUrl(
+    JellyfinTrack track, {
+    JellyfinAudioQuality? quality,
+    int? maxStreamingBitrate,
+  }) {
     final connection = _require();
+    final selected =
+        quality ?? audioQualityProvider?.call() ?? JellyfinAudioQuality.direct;
+    final bitrate = maxStreamingBitrate ?? selected.maxStreamingBitrate;
     return connection.baseUrl
         .resolve('Audio/${track.id}/universal')
         .replace(
@@ -142,12 +155,17 @@ class JellyfinLibraryService {
             'UserId': connection.userId,
             'DeviceId': connection.deviceId,
             'MediaSourceId': track.mediaSourceId,
-            'MaxStreamingBitrate': '$maxStreamingBitrate',
-            'Container': 'mp3,m4a,aac,flac,ogg,opus,wav',
             'TranscodingContainer': 'mp3',
             'TranscodingProtocol': 'http',
-            'AudioCodec': 'mp3,aac,flac,opus,vorbis',
             'EnableRedirection': 'true',
+            if (bitrate == null) ...{
+              'Container': 'mp3,m4a,aac,flac,ogg,opus,wav',
+              'AudioCodec': 'mp3,aac,flac,opus,vorbis',
+            } else ...{
+              'MaxStreamingBitrate': '$bitrate',
+              'Container': 'mp3',
+              'AudioCodec': 'mp3',
+            },
           },
         );
   }

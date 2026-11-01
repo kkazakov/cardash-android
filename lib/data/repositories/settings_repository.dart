@@ -40,6 +40,7 @@ class SettingsRepository {
   static const _jellyfinUserIdKey = 'jellyfin.userId';
   static const _jellyfinUserNameKey = 'jellyfin.userName';
   static const _jellyfinGenreFamiliesKey = 'jellyfin.genreFamilies';
+  static const _jellyfinAudioQualityKey = 'jellyfin.audioQuality';
 
   ThemePreference get themePreference {
     return ThemePreference.fromStorage(_prefs.getString(_themeKey));
@@ -126,6 +127,13 @@ class SettingsRepository {
     return value == null || value.isEmpty ? null : value;
   }
 
+  /// Direct play by default. Bitrate choices request a Jellyfin audio transcode.
+  JellyfinAudioQuality get jellyfinAudioQuality {
+    return JellyfinAudioQuality.fromStorage(
+      _prefs.getString(_jellyfinAudioQualityKey),
+    );
+  }
+
   String? get obdAdapterAddress {
     final value = _prefs.getString(_obdAddressKey)?.trim();
     return value == null || value.isEmpty ? null : value;
@@ -192,6 +200,10 @@ class SettingsRepository {
       return _prefs.remove(_jellyfinUserNameKey);
     }
     return _prefs.setString(_jellyfinUserNameKey, value);
+  }
+
+  Future<void> setJellyfinAudioQuality(JellyfinAudioQuality quality) {
+    return _prefs.setString(_jellyfinAudioQualityKey, quality.name);
   }
 
   Future<void> setJellyfinSession({

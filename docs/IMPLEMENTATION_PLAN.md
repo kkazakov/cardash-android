@@ -310,6 +310,10 @@ Android (Kotlin)
 16. **Jellyfin genre grouping is heuristic**: built-in families cover the known
     tags (including Cyrillic); unknown tags become standalone. The picker is
     capped at five families.
+17. **High-resolution Jellyfin audio on a car head unit**: direct play can sound
+    slow or quiet on some DSP/audio HAL combinations. The staged streaming
+    quality setting offers 320/256/192/128 kbps MP3 transcodes; verify which one
+    fixes the user's unit. The choice applies to the next album queue.
 
 ## 7. Out of scope (for now)
 
@@ -321,11 +325,17 @@ Android (Kotlin)
 - Play Store packaging/signing, remote git, CI.
 - Jellyfin Artists tab, artist/album browsing and search.
 - Jellyfin offline caching/downloads; queue persistence across process death.
-- Data-aware streaming quality (Wi-Fi vs metered, bitrate caps).
+- Data-aware automatic streaming quality (Wi-Fi vs metered). A manual
+  Direct/320/256/192/128 kbps choice is staged in the next build.
 - User-editable genre mapping, gapless playback and richer metadata.
 
 ## 8. Change log
 
+- 2026-10-31 (unreleased): adds a Jellyfin **Streaming quality** dropdown:
+  Direct (default) or 320/256/192/128 kbps MP3 transcoding. The choice is
+  persisted in `SettingsRepository`, read when the next album queue is built,
+  and shown in the Jellyfin settings card. Staged for the next version; no APK
+  or version bump has been made. 142 tests pass.
 - 2026-10-31: CarDash 1.2.1+21 fixes the brief Music-tile equalizer flash after
   pausing Jellyfin from the Home card. The Music equalizer now ignores
   CarDash's own stale system MediaSession while a Jellyfin pause propagates, and

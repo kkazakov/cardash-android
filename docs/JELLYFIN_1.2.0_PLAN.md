@@ -100,6 +100,15 @@ Post-plan refinements implemented on 2026-10-31:
 - Selecting an album from the Random row re-rolls the Random row once playback
   starts.
 
+Next-version work staged (unreleased):
+
+- **Streaming quality** dropdown in Settings → Jellyfin: Direct (default) or
+  320/256/192/128 kbps. Bitrate choices request an MP3 transcode from Jellyfin
+  and apply when the next album queue is built. This is intended to diagnose
+  high-resolution sources that some car head units play too slowly or quietly.
+- The setting is persisted in `SettingsRepository`; no version bump or APK has
+  been produced for it yet.
+
 ## 2. Scope and non-goals
 
 In scope:

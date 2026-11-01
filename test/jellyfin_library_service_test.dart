@@ -143,6 +143,41 @@ void main() {
     expect(text, isNot(contains('api_key')));
   });
 
+  test('audio quality requests an MP3 transcode at the selected cap', () {
+    final service = JellyfinLibraryService(
+      connectionProvider: () => testJellyfinConnection,
+      gateway: FakeJellyfinLibraryGateway(),
+      audioQualityProvider: () => JellyfinAudioQuality.kbps128,
+    );
+
+    final query = service
+        .streamUrl(track('a1', mediaSourceId: 'source-a1'))
+        .queryParameters;
+
+    expect(query['MaxStreamingBitrate'], '128000');
+    expect(query['Container'], 'mp3');
+    expect(query['AudioCodec'], 'mp3');
+    expect(query['TranscodingContainer'], 'mp3');
+  });
+
+  test('direct quality leaves the source codecs and has no bitrate cap', () {
+    final service = JellyfinLibraryService(
+      connectionProvider: () => testJellyfinConnection,
+      gateway: FakeJellyfinLibraryGateway(),
+    );
+
+    final query = service
+        .streamUrl(
+          track('a1', mediaSourceId: 'source-a1'),
+          quality: JellyfinAudioQuality.direct,
+        )
+        .queryParameters;
+
+    expect(query.containsKey('MaxStreamingBitrate'), isFalse);
+    expect(query['Container'], contains('flac'));
+    expect(query['AudioCodec'], contains('flac'));
+  });
+
   test('buildQueue produces a native queue with artwork and auth', () async {
     final gateway = FakeJellyfinLibraryGateway()
       ..tracks = {

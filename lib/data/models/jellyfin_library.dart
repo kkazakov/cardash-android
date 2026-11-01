@@ -1,5 +1,32 @@
 import 'package:flutter/foundation.dart';
 
+/// Streaming quality for Jellyfin audio.
+///
+/// [direct] sends the original file. Bitrate choices ask Jellyfin to transcode
+/// to MP3 at that cap, which is useful when a car head unit mishandles a
+/// high-resolution source.
+enum JellyfinAudioQuality {
+  direct('Direct', null),
+  kbps320('320 kbps', 320000),
+  kbps256('256 kbps', 256000),
+  kbps192('192 kbps', 192000),
+  kbps128('128 kbps', 128000);
+
+  const JellyfinAudioQuality(this.label, this.maxStreamingBitrate);
+
+  final String label;
+  final int? maxStreamingBitrate;
+
+  bool get isDirect => maxStreamingBitrate == null;
+
+  static JellyfinAudioQuality fromStorage(String? value) {
+    return values.firstWhere(
+      (quality) => quality.name == value,
+      orElse: () => direct,
+    );
+  }
+}
+
 /// A saved Jellyfin selection in the genre picker.
 @immutable
 class JellyfinGenreSelection {

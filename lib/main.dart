@@ -76,6 +76,7 @@ Future<void> main() async {
   final jellyfinLibrary = JellyfinLibraryService(
     connectionProvider: () => jellyfinController.connection,
     gateway: jellyfinGateway,
+    audioQualityProvider: () => jellyfinController.audioQuality,
   );
   final jellyfinPlayback = JellyfinPlaybackController(
     NativeJellyfinPlayback(),
