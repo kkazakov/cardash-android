@@ -171,12 +171,15 @@ class FakeJellyfinLibraryGateway implements JellyfinLibraryGateway {
   List<JellyfinTrack> played = const [];
   List<JellyfinAlbum> added = const [];
   List<JellyfinAlbum> random = const [];
+  List<JellyfinAlbum> favorites = const [];
   Map<String, List<JellyfinTrack>> tracks = const {};
   List<String> libraryIds = const ['library-1'];
   List<String> genres = const [];
   Uint8List? artwork;
   Object? error;
   Object? randomError;
+  Object? favoriteError;
+  bool albumFavorite = false;
 
   int playedCalls = 0;
   int addedCalls = 0;
@@ -184,8 +187,12 @@ class FakeJellyfinLibraryGateway implements JellyfinLibraryGateway {
   int genreCalls = 0;
   int trackCalls = 0;
   int artworkCalls = 0;
+  int favoriteCalls = 0;
+  int favoriteStateCalls = 0;
+  int setFavoriteCalls = 0;
   List<String>? lastRandomGenres;
   String? lastAlbumId;
+  bool? lastFavoriteValue;
 
   void resetCounters() {
     playedCalls = 0;
@@ -194,6 +201,9 @@ class FakeJellyfinLibraryGateway implements JellyfinLibraryGateway {
     genreCalls = 0;
     trackCalls = 0;
     artworkCalls = 0;
+    favoriteCalls = 0;
+    favoriteStateCalls = 0;
+    setFavoriteCalls = 0;
   }
 
   @override
@@ -226,6 +236,43 @@ class FakeJellyfinLibraryGateway implements JellyfinLibraryGateway {
     lastRandomGenres = List<String>.from(genres);
     if (randomError != null) throw randomError!;
     return random.take(limit).toList(growable: false);
+  }
+
+  @override
+  Future<List<JellyfinAlbum>> favoriteAlbums(
+    JellyfinConnection connection,
+  ) async {
+    favoriteCalls++;
+    if (favoriteError != null) throw favoriteError!;
+    return favorites;
+  }
+
+  @override
+  Future<bool> isAlbumFavorite(
+    JellyfinConnection connection,
+    String albumId,
+  ) async {
+    favoriteStateCalls++;
+    if (favoriteError != null) throw favoriteError!;
+    return albumFavorite || favorites.any((album) => album.id == albumId);
+  }
+
+  @override
+  Future<void> setAlbumFavorite(
+    JellyfinConnection connection,
+    String albumId, {
+    required bool favorite,
+  }) async {
+    setFavoriteCalls++;
+    lastAlbumId = albumId;
+    lastFavoriteValue = favorite;
+    if (favoriteError != null) throw favoriteError!;
+    albumFavorite = favorite;
+    if (!favorite) {
+      favorites = favorites
+          .where((album) => album.id != albumId)
+          .toList(growable: false);
+    }
   }
 
   @override

@@ -108,6 +108,13 @@ Next-version work staged (unreleased):
   high-resolution sources that some car head units play too slowly or quietly.
 - The setting is persisted in `SettingsRepository`; no version bump or APK has
   been produced for it yet.
+- **Favorites** tab between Albums and Artists, backed by Jellyfin's
+  `/Items?filters=IsFavorite` list. It uses the same 5/6-column rule in a
+  scrollable multi-row grid and shows a centered `No favorites` when empty. The
+  album page has a heart that POSTs/DELETEs `/UserFavoriteItems/{itemId}` and
+  refreshes the Favorites tab on return.
+- The Home Jellyfin tile opens the active album page when one is playing, with
+  the dashboard underneath; Back returns to the Albums tab.
 
 ## 2. Scope and non-goals
 

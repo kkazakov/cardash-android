@@ -20,6 +20,7 @@ void main() {
 
     final jellyfin = await configuredJellyfinController();
     final gateway = FakeJellyfinLibraryGateway()
+      ..albumFavorite = true
       ..tracks = {
         'album-1': [
           track('t1', albumId: 'album-1', albumName: 'Album 1', index: 1),
@@ -69,7 +70,14 @@ void main() {
     expect(find.byType(VolumeCard), findsOneWidget);
     expect(find.bySemanticsLabel('Previous track'), findsOneWidget);
     expect(find.bySemanticsLabel('Next track'), findsOneWidget);
+    expect(find.bySemanticsLabel('Remove from favorites'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await tester.tap(find.bySemanticsLabel('Remove from favorites'));
+    await tester.pumpAndSettle();
+    expect(gateway.setFavoriteCalls, 1);
+    expect(gateway.lastFavoriteValue, isFalse);
+    expect(find.bySemanticsLabel('Add to favorites'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Next track'));
     await tester.pumpAndSettle();

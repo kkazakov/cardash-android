@@ -172,4 +172,24 @@ void main() {
     expect(dashboard.hasLoaded, isTrue);
     expect(dashboard.error, contains('Pair Jellyfin'));
   });
+
+  test('loads favorites and surfaces a favorite error', () async {
+    final fixture = await _fixture();
+    addTearDown(fixture.dashboard.dispose);
+    addTearDown(fixture.jellyfin.dispose);
+    fixture.gateway.favorites = [album('fav-1'), album('fav-2')];
+
+    await fixture.dashboard.loadFavorites();
+
+    expect(fixture.dashboard.favorites.length, 2);
+    expect(fixture.dashboard.favorites.first.id, 'fav-1');
+    expect(fixture.dashboard.favoritesLoading, isFalse);
+    expect(fixture.dashboard.favoritesLoaded, isTrue);
+
+    fixture.gateway.favoriteError = JellyfinUnreachable('offline');
+    await fixture.dashboard.retryFavorites();
+
+    expect(fixture.dashboard.favoritesError, contains('unreachable'));
+    expect(fixture.dashboard.favorites, isEmpty);
+  });
 }

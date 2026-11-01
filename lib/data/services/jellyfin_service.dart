@@ -48,6 +48,16 @@ abstract class JellyfinLibraryGateway {
     int limit = 5,
   });
 
+  Future<List<JellyfinAlbum>> favoriteAlbums(JellyfinConnection connection);
+
+  Future<bool> isAlbumFavorite(JellyfinConnection connection, String albumId);
+
+  Future<void> setAlbumFavorite(
+    JellyfinConnection connection,
+    String albumId, {
+    required bool favorite,
+  });
+
   Future<List<JellyfinTrack>> albumTracks(
     JellyfinConnection connection,
     String albumId,
@@ -295,6 +305,81 @@ class HttpJellyfinGateway implements JellyfinGateway, JellyfinLibraryGateway {
         .map(JellyfinAlbum.fromJson)
         .where((album) => album.id.isNotEmpty)
         .toList(growable: false);
+  }
+
+  @override
+  Future<List<JellyfinAlbum>> favoriteAlbums(
+    JellyfinConnection connection,
+  ) async {
+    final uri = connection.baseUrl
+        .resolve('Items')
+        .replace(
+          queryParameters: {
+            'userId': connection.userId,
+            'recursive': 'true',
+            'includeItemTypes': 'MusicAlbum',
+            'filters': 'IsFavorite',
+            'sortBy': 'SortName',
+            'sortOrder': 'Ascending',
+            'fields': 'Genres,DateCreated,ChildCount,AlbumArtist,Artists,PrimaryImageAspectRatio',
+            'enableUserData': 'true',
+            'enableImageTypes': 'Primary',
+            'imageTypeLimit': '1',
+          },
+        );
+    final json = await _getJson(connection, uri);
+    return _items(json)
+        .map(JellyfinAlbum.fromJson)
+        .where((album) => album.id.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<bool> isAlbumFavorite(
+    JellyfinConnection connection,
+    String albumId,
+  ) async {
+    if (albumId.isEmpty) return false;
+    final uri = connection.baseUrl
+        .resolve('Items')
+        .replace(
+          queryParameters: {
+            'userId': connection.userId,
+            'ids': albumId,
+            'includeItemTypes': 'MusicAlbum',
+            'enableUserData': 'true',
+            'limit': '1',
+          },
+        );
+    final json = await _getJson(connection, uri);
+    final items = _items(json);
+    if (items.isEmpty) return false;
+    final userData = items.first['UserData'];
+    return userData is Map && userData['IsFavorite'] == true;
+  }
+
+  @override
+  Future<void> setAlbumFavorite(
+    JellyfinConnection connection,
+    String albumId, {
+    required bool favorite,
+  }) async {
+    if (albumId.isEmpty) {
+      throw JellyfinException('Unknown Jellyfin album.');
+    }
+    final uri = connection.baseUrl
+        .resolve('UserFavoriteItems/$albumId')
+        .replace(queryParameters: {'userId': connection.userId});
+    final response = await _send(
+      favorite ? 'POST' : 'DELETE',
+      uri,
+      deviceId: connection.deviceId,
+      token: connection.accessToken,
+    );
+    if (response.status != HttpStatus.ok &&
+        response.status != HttpStatus.noContent) {
+      throw _statusError(response);
+    }
   }
 
   @override

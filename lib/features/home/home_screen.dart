@@ -401,8 +401,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openJellyfin(BuildContext context) {
+    final playback = context.read<JellyfinPlaybackController>();
+    final album = playback.isActive ? playback.currentAlbum : null;
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const JellyfinDashboardScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => JellyfinDashboardScreen(openAlbum: album),
+      ),
     );
   }
 

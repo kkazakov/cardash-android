@@ -178,6 +178,25 @@ void main() {
     expect(query['AudioCodec'], contains('flac'));
   });
 
+  test('favorites are read and toggled through the gateway', () async {
+    final gateway = FakeJellyfinLibraryGateway()
+      ..favorites = [album('fav-1')]
+      ..albumFavorite = true;
+    final service = JellyfinLibraryService(
+      connectionProvider: () => testJellyfinConnection,
+      gateway: gateway,
+    );
+
+    final favorites = await service.favoriteAlbums();
+    expect(favorites.single.id, 'fav-1');
+    expect(await service.isFavorite('fav-1'), isTrue);
+
+    await service.setFavorite('fav-1', false);
+    expect(gateway.setFavoriteCalls, 1);
+    expect(gateway.lastAlbumId, 'fav-1');
+    expect(gateway.lastFavoriteValue, isFalse);
+  });
+
   test('buildQueue produces a native queue with artwork and auth', () async {
     final gateway = FakeJellyfinLibraryGateway()
       ..tracks = {

@@ -331,11 +331,16 @@ Android (Kotlin)
 
 ## 8. Change log
 
-- 2026-10-31 (unreleased): adds a Jellyfin **Streaming quality** dropdown:
-  Direct (default) or 320/256/192/128 kbps MP3 transcoding. The choice is
-  persisted in `SettingsRepository`, read when the next album queue is built,
-  and shown in the Jellyfin settings card. Staged for the next version; no APK
-  or version bump has been made. 142 tests pass.
+- 2026-10-31 (unreleased): adds a Jellyfin **Favorites** tab between Albums and
+  Artists, backed by the Jellyfin favorites API; a scrollable 5/6-column grid and
+  a centered `No favorites` empty state. The album page gains a heart that sets
+  or unsets the server favorite, and the Favorites tab refreshes when you return.
+  The Home Jellyfin tile opens the currently active album with the dashboard
+  underneath, so Back returns to Albums instead of Home. Also adds a **Streaming
+  quality** dropdown: Direct (default) or 320/256/192/128 kbps MP3 transcoding.
+  The quality is persisted in `SettingsRepository`, read when the next album
+  queue is built, and shown in the Jellyfin settings card. Staged for the next
+  version; no APK or version bump has been made. 149 tests pass.
 - 2026-10-31: CarDash 1.2.1+21 fixes the brief Music-tile equalizer flash after
   pausing Jellyfin from the Home card. The Music equalizer now ignores
   CarDash's own stale system MediaSession while a Jellyfin pause propagates, and

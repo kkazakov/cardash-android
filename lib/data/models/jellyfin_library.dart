@@ -111,6 +111,7 @@ class JellyfinAlbum {
     this.childCount,
     this.dateCreated,
     this.lastPlayed,
+    this.isFavorite = false,
   });
 
   final String id;
@@ -121,6 +122,7 @@ class JellyfinAlbum {
   final int? childCount;
   final DateTime? dateCreated;
   final DateTime? lastPlayed;
+  final bool isFavorite;
 
   bool get hasArtwork => (imageTag?.isNotEmpty ?? false);
 
@@ -136,6 +138,7 @@ class JellyfinAlbum {
       childCount: _int(json['ChildCount']),
       dateCreated: _date(json['DateCreated']),
       lastPlayed: _lastPlayed(json['UserData']),
+      isFavorite: _isFavorite(json['UserData']),
     );
   }
 
@@ -292,6 +295,10 @@ DateTime? _date(Object? value) {
 DateTime? _lastPlayed(Object? userData) {
   if (userData is! Map) return null;
   return _date(userData['LastPlayedDate']);
+}
+
+bool _isFavorite(Object? userData) {
+  return userData is Map && userData['IsFavorite'] == true;
 }
 
 String? _imageTag(Object? imageTags) {

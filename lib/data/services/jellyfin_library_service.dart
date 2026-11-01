@@ -129,6 +129,18 @@ class JellyfinLibraryService {
     return gateway.randomAlbums(_require(), genres: rawGenres, limit: limit);
   }
 
+  Future<List<JellyfinAlbum>> favoriteAlbums() {
+    return gateway.favoriteAlbums(_require());
+  }
+
+  Future<bool> isFavorite(String albumId) {
+    return gateway.isAlbumFavorite(_require(), albumId);
+  }
+
+  Future<void> setFavorite(String albumId, bool favorite) {
+    return gateway.setAlbumFavorite(_require(), albumId, favorite: favorite);
+  }
+
   Future<List<JellyfinTrack>> albumTracks(String albumId) {
     return gateway.albumTracks(_require(), albumId);
   }

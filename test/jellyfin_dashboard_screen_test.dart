@@ -2,6 +2,7 @@ import 'package:cardash_launcher/core/theme/app_theme.dart';
 import 'package:cardash_launcher/data/models/jellyfin_library.dart';
 import 'package:cardash_launcher/data/models/jellyfin_models.dart';
 import 'package:cardash_launcher/data/services/jellyfin_library_service.dart';
+import 'package:cardash_launcher/features/home/system_controller.dart';
 import 'package:cardash_launcher/features/jellyfin/jellyfin_dashboard_screen.dart';
 import 'package:cardash_launcher/features/jellyfin/jellyfin_playback_controller.dart';
 import 'package:cardash_launcher/features/settings/jellyfin_controller.dart';
@@ -72,11 +73,17 @@ Future<_Fixture> _fixture({List<String> genres = const ['metal']}) async {
   );
 }
 
-Future<void> _pump(WidgetTester tester, _Fixture fixture) async {
+Future<void> _pump(
+  WidgetTester tester,
+  _Fixture fixture, {
+  JellyfinAlbum? openAlbum,
+}) async {
   await tester.binding.setSurfaceSize(const Size(1280, 800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   addTearDown(fixture.playback.dispose);
   addTearDown(fixture.jellyfin.dispose);
+  final system = SystemController(FakeSystemPlatform());
+  addTearDown(system.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -88,10 +95,11 @@ Future<void> _pump(WidgetTester tester, _Fixture fixture) async {
         ChangeNotifierProvider<JellyfinPlaybackController>.value(
           value: fixture.playback,
         ),
+        ChangeNotifierProvider<SystemController>.value(value: system),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
-        home: const JellyfinDashboardScreen(),
+        home: JellyfinDashboardScreen(openAlbum: openAlbum),
       ),
     ),
   );
@@ -141,5 +149,59 @@ void main() {
     );
     expect(find.text('Retry'), findsOneWidget);
     expect(find.bySemanticsLabel('Shuffle random albums'), findsNothing);
+  });
+
+  testWidgets('favorites tab shows a scrollable album grid', (tester) async {
+    final fixture = await _fixture();
+    fixture.gateway.favorites = [
+      album('fav-1'),
+      album('fav-2'),
+      album('fav-3'),
+    ];
+    await _pump(tester, fixture);
+
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Album fav-1'), findsOneWidget);
+    expect(find.text('Album fav-2'), findsOneWidget);
+    expect(find.text('Album fav-3'), findsOneWidget);
+    expect(find.text('Recently played'), findsNothing);
+    expect(fixture.gateway.favoriteCalls, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('favorites tab shows No favorites when empty', (tester) async {
+    final fixture = await _fixture();
+    await _pump(tester, fixture);
+
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No favorites'), findsOneWidget);
+    expect(find.text('Recently played'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('openAlbum opens the album page and Back returns to Albums', (
+    tester,
+  ) async {
+    final fixture = await _fixture();
+    fixture.gateway.tracks = {
+      'album-a': [track('a1', albumId: 'album-a', albumName: 'Album A')],
+    };
+
+    await _pump(tester, fixture, openAlbum: album('album-a'));
+
+    expect(find.text('Album album-a'), findsWidgets);
+    expect(find.text('Tracks'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Back').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recently played'), findsOneWidget);
+    expect(find.text('Albums'), findsOneWidget);
+    expect(find.text('Favorites'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

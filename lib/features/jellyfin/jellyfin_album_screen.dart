@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_icon.dart';
+import '../../core/widgets/pressable.dart';
 import '../../data/models/jellyfin_library.dart';
 import '../../data/models/media_playback.dart';
 import '../../data/services/jellyfin_library_service.dart';
@@ -25,18 +26,52 @@ class JellyfinAlbumScreen extends StatefulWidget {
 class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
   late final JellyfinLibraryService _library;
   late Future<List<JellyfinTrack>> _tracksFuture;
+  late bool _isFavorite;
+  bool _favoriteBusy = false;
 
   @override
   void initState() {
     super.initState();
     _library = context.read<JellyfinLibraryService>();
     _tracksFuture = _library.albumTracks(widget.album.id);
+    _isFavorite = widget.album.isFavorite;
+    unawaited(_loadFavorite());
   }
 
   void _reloadTracks() {
     setState(() {
       _tracksFuture = _library.albumTracks(widget.album.id);
     });
+  }
+
+  Future<void> _loadFavorite() async {
+    try {
+      final favorite = await _library.isFavorite(widget.album.id);
+      if (!mounted) return;
+      setState(() => _isFavorite = favorite);
+    } catch (_) {
+      // Keep the album's incoming state if the lookup fails.
+    }
+  }
+
+  Future<void> _toggleFavorite() async {
+    if (_favoriteBusy) return;
+    final next = !_isFavorite;
+    setState(() => _favoriteBusy = true);
+    try {
+      await _library.setFavorite(widget.album.id, next);
+      if (!mounted) return;
+      setState(() {
+        _isFavorite = next;
+        _favoriteBusy = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _favoriteBusy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not update favorites.')),
+      );
+    }
   }
 
   @override
@@ -313,7 +348,12 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _AlbumHeader(album: widget.album),
+                _AlbumHeader(
+                  album: widget.album,
+                  isFavorite: _isFavorite,
+                  favoriteBusy: _favoriteBusy,
+                  onToggleFavorite: _toggleFavorite,
+                ),
                 const SizedBox(height: 14),
                 Expanded(
                   child: LayoutBuilder(
@@ -347,9 +387,17 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
 }
 
 class _AlbumHeader extends StatelessWidget {
-  const _AlbumHeader({required this.album});
+  const _AlbumHeader({
+    required this.album,
+    required this.isFavorite,
+    required this.favoriteBusy,
+    required this.onToggleFavorite,
+  });
 
   final JellyfinAlbum album;
+  final bool isFavorite;
+  final bool favoriteBusy;
+  final VoidCallback onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -389,7 +437,64 @@ class _AlbumHeader extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(width: 12),
+        _FavoriteButton(
+          isFavorite: isFavorite,
+          busy: favoriteBusy,
+          onTap: onToggleFavorite,
+        ),
       ],
+    );
+  }
+}
+
+class _FavoriteButton extends StatelessWidget {
+  const _FavoriteButton({
+    required this.isFavorite,
+    required this.busy,
+    required this.onTap,
+  });
+
+  final bool isFavorite;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Pressable(
+      onTap: busy ? null : onTap,
+      semanticLabel: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          color: isFavorite ? colors.accentSoft : colors.surface,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isFavorite
+                ? colors.accent.withValues(alpha: 0.3)
+                : colors.border,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: busy
+            ? SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colors.accent,
+                ),
+              )
+            : AppIcon(
+                isFavorite
+                    ? 'assets/icons/heart-filled.svg'
+                    : 'assets/icons/heart.svg',
+                size: 21,
+                color: isFavorite ? colors.accent : colors.inkMuted,
+              ),
+      ),
     );
   }
 }

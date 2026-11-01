@@ -20,12 +20,16 @@ class JellyfinDashboardController extends ChangeNotifier {
   List<JellyfinAlbum> _latestPlayed = const [];
   List<JellyfinAlbum> _latestAdded = const [];
   List<JellyfinAlbum> _random = const [];
+  List<JellyfinAlbum> _favorites = const [];
   bool _loading = false;
   bool _randomLoading = false;
+  bool _favoritesLoading = false;
   bool _hasLoaded = false;
+  bool _favoritesLoaded = false;
   bool _disposed = false;
   String? _error;
   String? _randomError;
+  String? _favoritesError;
 
   List<JellyfinAlbum> get latestPlayed => _latestPlayed;
 
@@ -33,15 +37,23 @@ class JellyfinDashboardController extends ChangeNotifier {
 
   List<JellyfinAlbum> get random => _random;
 
+  List<JellyfinAlbum> get favorites => _favorites;
+
   bool get loading => _loading;
 
   bool get randomLoading => _randomLoading;
 
+  bool get favoritesLoading => _favoritesLoading;
+
   bool get hasLoaded => _hasLoaded;
+
+  bool get favoritesLoaded => _favoritesLoaded;
 
   String? get error => _error;
 
   String? get randomError => _randomError;
+
+  String? get favoritesError => _favoritesError;
 
   bool get hasGenres => jellyfin.genreSelections.isNotEmpty;
 
@@ -92,6 +104,38 @@ class JellyfinDashboardController extends ChangeNotifier {
   }
 
   Future<void> retry() => load();
+
+  Future<void> loadFavorites() async {
+    if (_disposed || _favoritesLoading) return;
+    if (!library.isConfigured) {
+      _favorites = const [];
+      _favoritesError = 'Pair Jellyfin first.';
+      _favoritesLoaded = true;
+      _notify();
+      return;
+    }
+    _favoritesLoading = true;
+    _favoritesError = null;
+    _notify();
+    try {
+      final favorites = await library.favoriteAlbums();
+      if (_disposed) return;
+      _favorites = favorites;
+      _favoritesLoaded = true;
+    } catch (error) {
+      if (_disposed) return;
+      _favoritesError = _messageFor(error);
+      _favorites = const [];
+      _favoritesLoaded = true;
+    } finally {
+      if (!_disposed) {
+        _favoritesLoading = false;
+        _notify();
+      }
+    }
+  }
+
+  Future<void> retryFavorites() => loadFavorites();
 
   Future<void> shuffle() async {
     if (_disposed || _randomLoading) return;
