@@ -67,7 +67,7 @@ compatibility:
 | Home cap | 16 buttons total, including All apps; Settings is outside the grid | Keeps the single page legible at tablet resolutions; enforced in `LauncherController`. |
 | Settings placement | Gear next to Wi-Fi in `StatusCluster` | Keeps Settings reachable without spending a grid slot. |
 | Playback control | Circled volume ring is play/pause; Mute pill remains | One prominent control for play/resume/pause without adding another card. |
-| Volume control | Absolute `setStreamVolume`, relative `adjustStreamVolume` fallback, fixed-policy detection | Some car units ignore absolute writes; fixed-volume amplifiers cannot be controlled by apps. |
+| Volume control | FYT/Syu MCU sound module, then absolute `setStreamVolume`, UI-panel write, relative `adjustStreamVolume`, fixed-policy detection | Car amplifiers ignore the Android stream on many Chinese units; the MCU module is the only app-reachable master volume there. |
 | Icons | Only pinned apps show their own icon by default; fixed slots stay stylized | Keeps the dashboard consistent while making added apps recognizable. |
 | Accent | Six curated choices, persisted in Settings | Changes the whole theme without a color picker or arbitrary contrast failures. |
 | Battery visibility | One switch hides level and charging bolt | One control for both indicators, as requested. |
@@ -331,7 +331,7 @@ Android (Kotlin)
 
 ## 8. Change log
 
-- 2026-10-31 (unreleased): adds a Jellyfin **Favorites** tab between Albums and
+- 2026-10-31: adds a Jellyfin **Favorites** tab between Albums and
   Artists, backed by the Jellyfin favorites API; a scrollable 5/6-column grid and
   a centered `No favorites` empty state. The album page gains a heart that sets
   or unsets the server favorite, and the Favorites tab refreshes when you return.
@@ -339,8 +339,7 @@ Android (Kotlin)
   underneath, so Back returns to Albums instead of Home. Also adds a **Streaming
   quality** dropdown: Direct (default) or 320/256/192/128 kbps MP3 transcoding.
   The quality is persisted in `SettingsRepository`, read when the next album
-  queue is built, and shown in the Jellyfin settings card. Staged for the next
-  version; no APK or version bump has been made. 149 tests pass.
+  queue is built, and shown in the Jellyfin settings card. Included in 1.2.2.
 - 2026-10-31: CarDash 1.2.1+21 fixes the brief Music-tile equalizer flash after
   pausing Jellyfin from the Home card. The Music equalizer now ignores
   CarDash's own stale system MediaSession while a Jellyfin pause propagates, and
@@ -443,3 +442,18 @@ Android (Kotlin)
   selected or OBD speed off) now requests location permission and retries the
   GPS fallback; a denied request leaves the switch on and shows an explanation.
   The normal resume path still never prompts. 89 tests pass.
+- 2026-11-01: Volume against a real FYT/Syu head unit. CarDash now binds the
+  car's `com.syu.ms` toolkit service and drives the sound module's absolute
+  master volume (command 0, module 4, 0–36), so the on-screen slider changes the
+  amplifier instead of the unused Android media stream. The car's own knob and
+  steering-wheel controls stay independent; the Android key path is unchanged.
+  On other units the existing absolute/relative/UI-panel fallbacks remain.
+  Reads that never follow a write no longer snap the slider back: the requested
+  level is kept and shown with a `?`, and the diagnostics panel gained the
+  minimum, control source and vendor state. No new permission, no root and no
+  manifest change.
+- 2026-11-01: CarDash 1.2.2+22 releases the car-volume work together with the
+  Jellyfin favorites/active-album shortcut and streaming-quality setting. The
+  volume card now prefers the FYT/Syu MCU master level, keeps an unconfirmed
+  write instead of snapping back, and exposes the control source in diagnostics.
+  149 tests pass; release `releases/cardash-android-1.2.2.apk`.

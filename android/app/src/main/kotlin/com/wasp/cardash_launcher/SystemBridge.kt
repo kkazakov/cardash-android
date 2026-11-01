@@ -24,12 +24,15 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
 
     private var channel: MethodChannel? = null
     private var lastVolumeLog: String? = null
+    private val syu = SyuVolumeBridge(activity.applicationContext)
 
     fun attach(messenger: BinaryMessenger) {
+        syu.start()
         channel = MethodChannel(messenger, CHANNEL).also { it.setMethodCallHandler(this) }
     }
 
     fun dispose() {
+        syu.dispose()
         channel?.setMethodCallHandler(null)
         channel = null
     }
@@ -101,11 +104,33 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
 
     private fun readVolume(): Map<String, Any?> {
         val audio = audioManager()
+        // Until the MCU reports its current level we keep showing Android's
+        // stream value; an absolute write based on the wrong scale could jump
+        // the amplifier to full volume.
+        val syuActive = syu.connected && syu.level != null
+        val max = if (syuActive) {
+            SyuVolumeBridge.MAX_LEVEL
+        } else {
+            audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        }
+        val min = if (syuActive) 0 else minStreamVolume(audio, AudioManager.STREAM_MUSIC)
+        val index = if (syuActive) {
+            syu.level ?: 0
+        } else {
+            streamVolume(audio, AudioManager.STREAM_MUSIC)
+        }
         val snapshot =
             mapOf(
-                "index" to streamVolume(audio, AudioManager.STREAM_MUSIC),
-                "max" to audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
-                "fixed" to audio.isVolumeFixed,
+                "index" to index,
+                "max" to max,
+                "min" to min,
+                "fixed" to (if (syuActive) false else audio.isVolumeFixed),
+                "source" to when {
+                    syuActive -> "syu"
+                    syu.connected -> "syu-wait"
+                    else -> "system"
+                },
+                "vendor" to syu.status,
                 "streams" to
                     mapOf(
                         "music" to streamVolume(audio, AudioManager.STREAM_MUSIC),
@@ -131,6 +156,14 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
             audio.getStreamVolume(stream)
         } catch (_: Throwable) {
             -1
+        }
+    }
+
+    private fun minStreamVolume(audio: AudioManager, stream: Int): Int {
+        return try {
+            audio.getStreamMinVolume(stream)
+        } catch (_: Throwable) {
+            0
         }
     }
 
@@ -174,6 +207,15 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
     }
 
     private fun setVolume(index: Int): Boolean {
+        // On FYT/Syu units the amplifier ignores Android's stream volume, so
+        // hand the change to the MCU app first.
+        if (syu.connected && syu.level != null) {
+            val target = index.coerceIn(0, SyuVolumeBridge.MAX_LEVEL)
+            if (syu.setLevel(target)) {
+                Log.i(VOLUME_TAG, "set syu target=$target")
+                return true
+            }
+        }
         return try {
             val audio = audioManager()
             // A fixed-volume policy means the car amplifier owns the level;
@@ -187,9 +229,23 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
             val target = index.coerceIn(0, max)
             val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
-            val after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+            var after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
             Log.i(VOLUME_TAG, "set target=$target before=$before after=$after max=$max")
             if (after == target) return true
+
+            if (after == before) {
+                // Some head units only route a volume change through their own
+                // panel; asking Android to show it uses a different code path
+                // than a silent write.
+                audio.setStreamVolume(
+                    AudioManager.STREAM_MUSIC,
+                    target,
+                    AudioManager.FLAG_SHOW_UI,
+                )
+                after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+                Log.i(VOLUME_TAG, "set with ui target=$target after=$after")
+                if (after == target) return true
+            }
 
             // Some head units ignore absolute volume writes but accept the
             // same relative steps as the hardware volume keys.

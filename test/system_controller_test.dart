@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _MediaPlatform implements LauncherPlatform {
   bool playing = false;
+  bool applyWrites = false;
   MediaPlayback media = const MediaPlayback();
   VolumeInfo volume = const VolumeInfo(index: 8, max: 15);
   final List<String> keys = [];
@@ -37,6 +38,9 @@ class _MediaPlatform implements LauncherPlatform {
   @override
   Future<void> setVolume(int index) async {
     volumeWrites.add(index);
+    if (applyWrites) {
+      volume = volume.copyWith(index: index);
+    }
   }
 
   @override
@@ -137,7 +141,7 @@ void main() {
     controller.stop();
   });
 
-  test('a rejected volume write reverts and exposes diagnostics', () async {
+  test('a rejected volume write keeps the requested level', () async {
     final platform = _MediaPlatform()
       ..volume = const VolumeInfo(
         index: 100,
@@ -151,13 +155,31 @@ void main() {
     await controller.setVolume(25);
 
     expect(platform.volumeWrites, contains(25));
-    expect(controller.volume.index, 100);
-    expect(controller.volumeDiagnostics, isNotNull);
+    expect(controller.volume.index, 25);
+    expect(controller.volumeUnconfirmed, isFalse);
+
+    controller.toggleVolumeDiagnostics();
     expect(controller.volumeDiagnostics, contains('25 -> 100'));
     expect(controller.volumeDiagnostics, contains('music 100'));
 
     controller.toggleVolumeDiagnostics();
     expect(controller.volumeDiagnostics, isNull);
+    controller.stop();
+  });
+
+  test('a confirmed volume write adopts the car level', () async {
+    final platform = _MediaPlatform()
+      ..applyWrites = true
+      ..volume = const VolumeInfo(index: 8, max: 15);
+    final controller = SystemController(platform);
+    await controller.start();
+    addTearDown(controller.dispose);
+
+    await controller.setVolume(3);
+
+    expect(platform.volumeWrites, contains(3));
+    expect(controller.volume.index, 3);
+    expect(controller.volumeUnconfirmed, isFalse);
     controller.stop();
   });
 }

@@ -216,6 +216,7 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
             onNext: active ? () => unawaited(playback.next()) : null,
             canPrevious: active && playback.canGoPrevious,
             canNext: active && playback.canGoNext,
+            unconfirmed: system.volumeUnconfirmed,
           ),
         ],
       );

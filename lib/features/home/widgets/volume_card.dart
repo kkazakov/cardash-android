@@ -29,6 +29,7 @@ class VolumeCard extends StatefulWidget {
     this.canNext = false,
     this.diagnostics,
     this.onToggleDiagnostics,
+    this.unconfirmed = false,
   });
 
   final VolumeInfo volume;
@@ -46,6 +47,9 @@ class VolumeCard extends StatefulWidget {
   final String? diagnostics;
   final VoidCallback? onToggleDiagnostics;
 
+  /// The car kept reporting a different level than the one written.
+  final bool unconfirmed;
+
   @override
   State<VolumeCard> createState() => _VolumeCardState();
 }
@@ -56,7 +60,7 @@ class _VolumeCardState extends State<VolumeCard> {
   int get _max => widget.volume.max <= 0 ? 15 : widget.volume.max;
   int get _value => widget.volume.index.clamp(0, _max);
   bool get _muted => _value == 0;
-  bool get _fixed => widget.volume.fixed;
+  bool get _fixed => !widget.volume.isControllable;
   int get _percent => ((_value / _max) * 100).round();
 
   String get _nowPlayingLabel {
@@ -144,7 +148,7 @@ class _VolumeCardState extends State<VolumeCard> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            '$_percent%',
+                            '$_percent%${widget.unconfirmed ? '?' : ''}',
                             style: theme.textTheme.headlineMedium?.copyWith(
                               fontSize: compact ? 24 : 28,
                               fontFeatures: const [

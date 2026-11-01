@@ -290,6 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   diagnostics: system.volumeDiagnostics,
                                   onToggleDiagnostics:
                                       system.toggleVolumeDiagnostics,
+                                  unconfirmed: system.volumeUnconfirmed,
                                 ),
                               ],
                             ),

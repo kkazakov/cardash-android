@@ -82,6 +82,29 @@ void main() {
     expect(find.text('Mute'), findsNothing);
   });
 
+  testWidgets('an unconfirmed level is marked with a question mark', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: const Scaffold(
+          body: VolumeCard(
+            volume: VolumeInfo(index: 5, max: 15),
+            onSetVolume: _ignoreVolume,
+            onToggleMute: _ignore,
+            isMusicPlaying: false,
+            onPlayPause: _ignore,
+            media: MediaPlayback(),
+            unconfirmed: true,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('33%?'), findsOneWidget);
+  });
+
   testWidgets('the ring switches between play and pause', (tester) async {
     var playing = false;
     var taps = 0;

@@ -19,7 +19,8 @@ the normal Android launcher mechanism. No overlays, no root, no kiosk setup.
 ## Download
 
 - [Gogs release page](https://git.krasi.net/kkazakov/car-interface-android/releases) — published releases
-- [cardash-android-1.2.1.apk](releases/cardash-android-1.2.1.apk) — universal Android release
+- [cardash-android-1.2.2.apk](releases/cardash-android-1.2.2.apk) — universal Android release
+- [cardash-android-1.2.1.apk](releases/cardash-android-1.2.1.apk) — previous release
 - SHA-256 and build details: [releases/README.md](releases/README.md)
 
 Gogs limits release attachments to 32 MB, so the 59 MB universal APK is linked
@@ -433,10 +434,12 @@ real 12.2 server (Quick Connect, grouped genres, 6/5-card dashboard, album page,
 background playback, notification, media keys, exclusive equalizers, audio-focus
 handover, Random re-shuffle) and against a local 12.2 container. The OBD hardware
 path compiles and is covered by the parser/economy design, but no ELM327 adapter
-is available on this machine; socket behavior still needs a car test. The 1.2.1
-universal APK is the current published release; the streaming-quality setting,
-Favorites and the playing-album Home shortcut are staged for the next build. The
-emulator has verified the in-app update path.
+is available on this machine; socket behavior still needs a car test. The 1.2.2
+universal APK is the current published release. It adds the FYT/Syu MCU volume
+bridge and the no-snap-back volume handling, and includes the streaming-quality
+setting, Favorites and the playing-album Home shortcut. The emulator has
+verified the in-app update path; the MCU volume path still needs the real-car
+test.
 
 ## Troubleshooting the emulator
 
@@ -472,15 +475,19 @@ Android 15 AVD is left running headlessly after development; use
 - **Notification access is used only for media metadata.** CarDash does not read
   notification text or store track history. Revoke it in Android settings at any
   time; the ring and title then fall back to an empty/generic state.
-- **Volume control** writes the media stream. If Android reports a fixed-volume
-  policy (common on car head units), the vehicle amplifier owns the level;
-  CarDash disables the slider and explains why. Otherwise, if a unit ignores
-  absolute volume writes, CarDash falls back to the same relative steps as the
-  hardware volume keys.
+- **Volume control** prefers the car's own MCU module on FYT/Syu head units
+  (Joying, Junsun, Teyes, Atoto and similar Chinese firmware). When the
+  `com.syu.ms` sound service is present, CarDash sends it the absolute master
+  level (0–36) and follows the level the MCU reports, including changes made
+  with the car's knob. On other units it writes the media stream. A fixed-volume
+  policy disables the slider with an explanation; ignored absolute writes fall
+  back to relative steps and then to a write that asks Android to show its
+  volume panel. If a unit still reports the old level after a write, the card
+  keeps the requested level and marks it with `?` instead of snapping back.
 - **Volume diagnostics** — long-press the **Media volume** label to show the raw
-  `index/max`, fixed-volume flag, every stream level, and the target/actual of
-  the last write. The same values are logged under the `CarDashVolume` logcat
-  tag.
+  `index/max`, minimum, fixed-volume flag, control source (`system` or `syu`),
+  the vendor bridge state, every stream level, and the target/actual of the last
+  write. The same values are logged under the `CarDashVolume` logcat tag.
 - **Screen-on** is controlled by Settings → Prevent CarDash from sleeping
   (default on). It applies only while CarDash is the foreground window; with the
   switch off, the normal Android display timeout applies.

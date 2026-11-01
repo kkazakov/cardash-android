@@ -1,5 +1,21 @@
 # CarDash releases
 
+## 1.2.2 — car volume on FYT/Syu units
+
+- **File:** `cardash-android-1.2.2.apk`
+- **Version:** 1.2.2 (versionCode 22)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `fed6d1818cfd28b19c0e568652ad14f44ce4bf15291a635f73fd97efe1ef5a35`
+- **Signing:** project debug key matching all releases.
+- **Changes:** the volume card now drives the FYT/Syu MCU master volume through
+  `com.syu.ms` (sound module, `C_VOL` 0–36), follows the level the car reports,
+  and keeps an unconfirmed write instead of snapping back to 100%. Non-Syu units
+  keep the Android path with an extra UI-panel write. Diagnostics show the
+  control source and vendor state. Includes the Jellyfin Favorites tab, the
+  playing-album Home shortcut and the streaming-quality setting.
+- **Verified:** 149 tests, `flutter analyze`, formatting, debug and release
+  builds. The MCU volume path still needs the real-car test.
+
 ## 1.2.1 — Jellyfin pause equalizer fix
 
 - **File:** `cardash-android-1.2.1.apk`
