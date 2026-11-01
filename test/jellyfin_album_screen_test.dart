@@ -1,7 +1,6 @@
 import 'package:cardash_launcher/core/theme/app_theme.dart';
 import 'package:cardash_launcher/data/services/jellyfin_library_service.dart';
 import 'package:cardash_launcher/features/home/system_controller.dart';
-import 'package:cardash_launcher/features/home/widgets/volume_card.dart';
 import 'package:cardash_launcher/features/jellyfin/jellyfin_album_screen.dart';
 import 'package:cardash_launcher/features/jellyfin/jellyfin_playback_controller.dart';
 import 'package:cardash_launcher/features/settings/jellyfin_controller.dart';
@@ -67,11 +66,21 @@ void main() {
     expect(find.text('Track t2'), findsOneWidget);
     expect(find.text('Track t3'), findsOneWidget);
     expect(find.text('Now playing'), findsOneWidget);
-    expect(find.byType(VolumeCard), findsOneWidget);
+    expect(find.byType(Slider), findsOneWidget);
     expect(find.bySemanticsLabel('Previous track'), findsOneWidget);
+    expect(find.bySemanticsLabel('Pause music'), findsOneWidget);
     expect(find.bySemanticsLabel('Next track'), findsOneWidget);
+    expect(find.bySemanticsLabel('Volume down'), findsOneWidget);
+    expect(find.bySemanticsLabel('Volume up'), findsOneWidget);
     expect(find.bySemanticsLabel('Remove from favorites'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await tester.drag(find.byType(Slider), const Offset(120, 0));
+    await tester.pumpAndSettle();
+    expect(
+      platform.commands.any((command) => command.startsWith('seek:')),
+      isTrue,
+    );
 
     await tester.tap(find.bySemanticsLabel('Remove from favorites'));
     await tester.pumpAndSettle();

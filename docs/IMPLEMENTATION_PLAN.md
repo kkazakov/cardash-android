@@ -331,6 +331,14 @@ Android (Kotlin)
 
 ## 8. Change log
 
+- 2026-11-01: CarDash 1.2.4+24 redesigns the Jellyfin album controls. The old
+  ring card is replaced by one seekable song-progress slider with elapsed /
+  total time, and a centered previous / play-pause / next row. A compact volume
+  card (−, Mute / Unmute, +) sits to the right of the now-playing block. The
+  album slider seeks through `JellyfinPlaybackController.seek` and keeps a local
+  drag value until the next poll. Includes the 1.2.3 recents/normal-app work and
+  the Jellyfin progress-duration fallback. 150 tests pass; release
+  `releases/cardash-android-1.2.4.apk`.
 - 2026-11-01: CarDash 1.2.3+23 makes the launcher usable as a normal app as
   well as a HOME app. The activity no longer sets `excludeFromRecents`, so it
   appears in the recents/overview list and can be switched back to.

@@ -1,5 +1,19 @@
 # CarDash releases
 
+## 1.2.4 — Jellyfin album controls redesign
+
+- **File:** `cardash-android-1.2.4.apk`
+- **Version:** 1.2.4 (versionCode 24)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `7a157490ae5c312edd87cac448d1fc7f2ceb01a57a9cce36f3bc4fe25fcfeafb`
+- **Signing:** project debug key matching all releases.
+- **Changes:** the album page now uses one seekable song-progress slider with
+  elapsed / total time, a centered previous / play-pause / next row, and a
+  compact volume card (−, Mute / Unmute, +) beside the now-playing block. The
+  old album ring/volume card is gone; Home keeps it. Includes the 1.2.3
+  recents/normal-app work and the Jellyfin progress-duration fallback.
+- **Verified:** analyze, formatting, 150 tests and universal release build.
+
 ## 1.2.3 — normal-app recents and Home-transition fix
 
 - **File:** `cardash-android-1.2.3.apk`
