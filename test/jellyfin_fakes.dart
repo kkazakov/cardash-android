@@ -24,12 +24,13 @@ final testJellyfinConnection = JellyfinConnection(
   userName: 'wasp',
 );
 
-JellyfinAlbum album(String id, {String? imageTag}) {
+JellyfinAlbum album(String id, {String? imageTag, int? year}) {
   return JellyfinAlbum(
     id: id,
     name: 'Album $id',
     artist: 'Artist $id',
     imageTag: imageTag,
+    year: year,
   );
 }
 

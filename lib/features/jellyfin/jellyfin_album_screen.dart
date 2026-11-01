@@ -527,6 +527,10 @@ class _AlbumHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
+    final year = album.year;
+    final title = year == null || year <= 0 || album.name.contains('($year)')
+        ? album.name
+        : '${album.name} ($year)';
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -544,7 +548,7 @@ class _AlbumHeader extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                album.name,
+                title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.headlineLarge,

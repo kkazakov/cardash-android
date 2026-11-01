@@ -335,7 +335,9 @@ the app resumes.
   play-pause / next buttons below it. The card is bottom-aligned with the album
   cover. A compact volume card (−, Mute / Unmute, +) sits to the right of the
   now-playing block. The heart adds or removes the album through the Jellyfin
-  API; the Favorites tab refreshes when you return.
+  API; the Favorites tab refreshes when you return. The album heading includes
+  the release year in parentheses, for example `Ascension (2025)`, when Jellyfin
+  provides it.
 - **Home tile**: if a Jellyfin album is active, the Home tile opens that album's
   page with the dashboard underneath, so Back returns to the Albums tab.
 - **Playback**: in-app Media3 with background playback, a media notification on

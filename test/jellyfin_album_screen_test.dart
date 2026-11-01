@@ -38,7 +38,8 @@ void main() {
       jellyfin,
       pollInterval: const Duration(hours: 1),
     );
-    await playback.playAlbum(album('album-1'));
+    final albumOne = album('album-1', year: 2025);
+    await playback.playAlbum(albumOne);
 
     final system = SystemController(FakeSystemPlatform());
 
@@ -54,13 +55,13 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
-          home: JellyfinAlbumScreen(album: album('album-1')),
+          home: JellyfinAlbumScreen(album: albumOne),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Album album-1'), findsOneWidget);
+    expect(find.text('Album album-1 (2025)'), findsOneWidget);
     expect(find.text('Tracks'), findsOneWidget);
     expect(find.text('Track t1'), findsWidgets);
     expect(find.text('Track t2'), findsOneWidget);
