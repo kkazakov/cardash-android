@@ -223,6 +223,22 @@ accept the system prompt. Android will not let an app force itself into the home
 role silently. CarDash no longer keeps a home-role banner on the dashboard; the
 first run shows a one-time tip pointing to this setting.
 
+### Normal-app mode and recents
+
+CarDash can also be used without the HOME role. The launcher activity is included
+in the recents/overview list, so it can be switched back to like a normal app.
+`resumeWhilePausing` and `alwaysRetainTaskState` keep the return transition and
+task state sane. Android may still kill any background app; CarDash deliberately
+does not add a keep-alive foreground service, `persistent` flag or battery
+exemption request. On vendor firmware, set CarDash to **No battery restrictions**
+and allow autostart if the system keeps killing it.
+
+When CarDash does hold the HOME role, Android may still filter the home task out
+of recents; press Home to return. The recents entry is primarily useful in
+normal-app mode. For the Home transition and crash investigation, being the HOME
+app is still the relevant configuration.
+
+
 ## Using CarDash
 
 | Action | Result |

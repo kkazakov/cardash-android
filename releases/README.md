@@ -1,5 +1,22 @@
 # CarDash releases
 
+## 1.2.3 — normal-app recents and Home-transition fix
+
+- **File:** `cardash-android-1.2.3.apk`
+- **Version:** 1.2.3 (versionCode 23)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `72c9c1dca0c852104e9531b7cb532cf478ce121df83da4431669e20874d2837b`
+- **Signing:** project debug key matching all releases.
+- **Changes:** CarDash now appears in recents when used as a normal app; the
+  activity no longer sets `excludeFromRecents`. Adds `resumeWhilePausing` and
+  `alwaysRetainTaskState` for the Home transition and task retention. Includes
+  all 1.2.2 Syu volume, Jellyfin favorites and streaming-quality work. Android
+  can still kill a background app; no keep-alive service or battery exemption
+  was added.
+- **Verified:** analyze, formatting, 149 tests and universal release build. The
+  packaged manifest has no `excludeFromRecents`; no emulator is installed here,
+  so on-device recents behaviour is not exercised in this workspace.
+
 ## 1.2.2 — car volume on FYT/Syu units
 
 - **File:** `cardash-android-1.2.2.apk`

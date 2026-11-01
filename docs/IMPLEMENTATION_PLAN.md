@@ -1,6 +1,6 @@
 # CarDash implementation plan
 
-_Last updated: 2026-10-31_
+_Last updated: 2026-11-01_
 
 ## 1. What we are building
 
@@ -331,6 +331,15 @@ Android (Kotlin)
 
 ## 8. Change log
 
+- 2026-11-01: CarDash 1.2.3+23 makes the launcher usable as a normal app as
+  well as a HOME app. The activity no longer sets `excludeFromRecents`, so it
+  appears in the recents/overview list and can be switched back to.
+  `resumeWhilePausing` and `alwaysRetainTaskState` were added for a cleaner Home
+  transition and task retention. Android can still kill a background app; no
+  keep-alive service, `persistent` flag or battery-exemption request was added.
+  On vendor firmware the user must allow autostart/no battery restrictions.
+  Includes all 1.2.2 Syu volume, Jellyfin favorites and streaming-quality work.
+  Release `releases/cardash-android-1.2.3.apk`.
 - 2026-10-31: adds a Jellyfin **Favorites** tab between Albums and
   Artists, backed by the Jellyfin favorites API; a scrollable 5/6-column grid and
   a centered `No favorites` empty state. The album page gains a heart that sets
