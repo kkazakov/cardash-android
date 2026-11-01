@@ -76,7 +76,9 @@ class JellyfinPlaybackController extends ChangeNotifier {
 
   MediaPlayback get mediaPlayback {
     if (!_snapshot.available) return const MediaPlayback();
-    return _snapshot.toMediaPlayback();
+    return _snapshot.toMediaPlayback(
+      fallbackDurationMs: currentItem?.durationMs ?? 0,
+    );
   }
 
   bool get canGoNext => _snapshot.hasNext;

@@ -354,6 +354,7 @@ class FakeJellyfinPlaybackPlatform implements JellyfinPlaybackPlatform {
   int setQueueCalls = 0;
   bool setQueueResult = true;
   bool permissionGranted = false;
+  bool zeroDuration = false;
 
   @override
   Future<bool> setQueue(JellyfinPlaybackQueue queue) async {
@@ -384,7 +385,7 @@ class FakeJellyfinPlaybackPlatform implements JellyfinPlaybackPlatform {
       title: item.title,
       artist: item.artist,
       album: item.album,
-      durationMs: item.durationMs,
+      durationMs: zeroDuration ? 0 : item.durationMs,
       positionMs: positionMs,
       index: safeIndex,
       hasPrevious: safeIndex > 0,

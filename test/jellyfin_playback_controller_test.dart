@@ -175,6 +175,28 @@ void main() {
     expect(fixture.platform.permissionGranted, isTrue);
   });
 
+  test('media progress falls back to the queued track duration', () async {
+    final fixture = await _fixture();
+    addTearDown(fixture.playback.dispose);
+    addTearDown(fixture.jellyfin.dispose);
+
+    await fixture.playback.playAlbum(album('album-1'));
+    fixture.platform.zeroDuration = true;
+    fixture.platform.state = fixture.platform.snapshotAt(
+      0,
+      playing: true,
+      positionMs: 30000,
+    );
+
+    await fixture.playback.toggle();
+
+    expect(fixture.playback.snapshot.durationMs, 0);
+    final media = fixture.playback.mediaPlayback;
+    expect(media.durationMs, fixture.playback.currentItem!.durationMs);
+    expect(media.positionMs, 30000);
+    expect(media.progress, greaterThan(0));
+  });
+
   test('a failed queue start surfaces an error', () async {
     final fixture = await _fixture();
     addTearDown(fixture.playback.dispose);

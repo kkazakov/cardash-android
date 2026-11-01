@@ -184,7 +184,14 @@ class JellyfinPlaybackSnapshot {
   }
 
   /// Snapshot consumed by the Home volume card and the existing media widgets.
-  MediaPlayback toMediaPlayback() {
+  ///
+  /// A progressive/transcoded Jellyfin stream often has an unknown duration in
+  /// ExoPlayer. [fallbackDurationMs] comes from the queued track metadata so
+  /// the progress ring still has a denominator.
+  MediaPlayback toMediaPlayback({int fallbackDurationMs = 0}) {
+    final effectiveDuration = durationMs > 0
+        ? durationMs
+        : (fallbackDurationMs > 0 ? fallbackDurationMs : 0);
     return MediaPlayback(
       hasAccess: available,
       hasSession: available && itemId != null,
@@ -192,7 +199,7 @@ class JellyfinPlaybackSnapshot {
       title: title,
       artist: artist,
       packageName: appPackageName,
-      durationMs: durationMs,
+      durationMs: effectiveDuration,
       positionMs: positionMs,
     );
   }
