@@ -81,6 +81,10 @@ void main() {
       find.byKey(const ValueKey('jellyfin-album-progress-card')),
     );
     expect(cardRect.bottom, moreOrLessEquals(coverRect.bottom, epsilon: 0.5));
+    final trackListRect = tester.getRect(
+      find.byKey(const ValueKey('jellyfin-album-track-list')),
+    );
+    expect(trackListRect.top, greaterThan(coverRect.bottom));
     expect(tester.takeException(), isNull);
 
     await tester.drag(find.byType(Slider), const Offset(120, 0));

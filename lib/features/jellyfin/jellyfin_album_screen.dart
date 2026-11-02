@@ -422,27 +422,8 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
       );
     }
 
-    Widget wideBody(BoxConstraints constraints) {
-      final coverWidth = (constraints.maxWidth * 0.30).clamp(280.0, 380.0);
-      final controlsWidth = (constraints.maxWidth * 0.44).clamp(520.0, 600.0);
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: coverWidth, child: cover()),
-          const SizedBox(width: 22),
-          Expanded(child: trackList()),
-          const SizedBox(width: 22),
-          SizedBox(
-            width: controlsWidth,
-            height: coverWidth,
-            child: controls(minHeight: coverWidth),
-          ),
-        ],
-      );
-    }
-
-    Widget narrowBody(BoxConstraints constraints) {
-      final coverWidth = (constraints.maxWidth * 0.34).clamp(200.0, 260.0);
+    Widget body(BoxConstraints constraints) {
+      final coverWidth = (constraints.maxWidth * 0.30).clamp(200.0, 360.0);
       return SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -456,7 +437,11 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            SizedBox(height: 260, child: trackList()),
+            SizedBox(
+              key: const ValueKey('jellyfin-album-track-list'),
+              height: 260,
+              child: trackList(),
+            ),
           ],
         ),
       );
@@ -481,11 +466,7 @@ class _JellyfinAlbumScreenState extends State<JellyfinAlbumScreen> {
                 const SizedBox(height: 14),
                 Expanded(
                   child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return constraints.maxWidth >= 1180
-                          ? wideBody(constraints)
-                          : narrowBody(constraints);
-                    },
+                    builder: (context, constraints) => body(constraints),
                   ),
                 ),
               ],

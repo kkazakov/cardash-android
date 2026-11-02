@@ -331,10 +331,13 @@ Android (Kotlin)
 
 ## 8. Change log
 
-- 2026-11-01 (unreleased): the Jellyfin album header shows the release year in
-  parentheses after the album name, e.g. `Ascension (2025)`, when Jellyfin
-  provides `ProductionYear`. It does not add a duplicate year already present in
-  the name. No version bump, APK or release has been made.
+- 2026-11-01: CarDash 1.2.6+26 uses the stacked Jellyfin album layout at every
+  resolution: cover and controls on top, track list below. The cover is 30% of
+  the body width clamped to 200–360 px, so larger screens get a larger cover; the
+  wide three-column layout is gone. The album header shows the release year in
+  parentheses after the name, e.g. `Ascension (2025)`, without duplicating a year
+  already present. Includes the 1.2.5 bottom alignment and larger controls. 150
+  tests pass; release `releases/cardash-android-1.2.6.apk`.
 - 2026-11-01: CarDash 1.2.5+25 aligns the Jellyfin album progress/transport card
   with the bottom of the album cover in both wide and narrow layouts. The
   previous/play-pause/next buttons grow to 62/80 px and the compact volume steps

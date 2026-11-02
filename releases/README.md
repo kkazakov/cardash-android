@@ -1,5 +1,18 @@
 # CarDash releases
 
+## 1.2.6 — stacked Jellyfin album layout at every resolution
+
+- **File:** `cardash-android-1.2.6.apk`
+- **Version:** 1.2.6 (versionCode 26)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `d664e9dff1ba499df93e03c0a44fe274b78ac438c665471a781c698c8650100f`
+- **Signing:** project debug key matching all releases.
+- **Changes:** uses the stacked album layout everywhere — cover and controls on
+  top, track list below — with the cover scaling from 200 to 360 px. Adds the
+  album year in the header. Includes all 1.2.5 bottom alignment, larger controls
+  and earlier Jellyfin work.
+- **Verified:** analyze, formatting, 150 tests and universal release build.
+
 ## 1.2.5 — album card alignment and larger controls
 
 - **File:** `cardash-android-1.2.5.apk`
