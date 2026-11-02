@@ -1,18 +1,21 @@
-/// Rolling 5 km fuel economy calculated from MAF, speed and throttle.
+/// Rolling 5 km fuel economy calculated from the ECU fuel rate or MAF.
 ///
-/// Petrol constants: stoichiometric AFR 14.7 and 745 g/L. This is deliberately
-/// an estimate; the dashboard presents it as a trend, not a measurement.
+/// The ECU's engine-fuel-rate PID (`5E`) is preferred because it uses the same
+/// injection data as the car's trip computer and works for petrol and diesel.
+/// When that PID is unavailable, MAF and petrol stoichiometric constants
+/// (AFR 14.7, 745 g/L) are used as a fallback. The fallback is deliberately an
+/// estimate; the dashboard presents it as a trend, not a measurement.
 class ObdEconomy {
   static const windowKm = 5.0;
   static const minimumKm = 0.5;
   static const _maxGap = Duration(seconds: 30);
   static const _afr = 14.7;
   static const _fuelDensityGramsPerLitre = 745.0;
+  static const _maxPlausibleFuelRateLph = 200.0;
 
   final List<_Segment> _segments = [];
   DateTime? _lastAt;
-  double? _lastSpeedKmh;
-  double? _lastMafGps;
+  bool _hasPrevious = false;
 
   double? get litresPer100Km {
     if (_segments.isEmpty) return null;
@@ -33,8 +36,7 @@ class ObdEconomy {
   void reset() {
     _segments.clear();
     _lastAt = null;
-    _lastSpeedKmh = null;
-    _lastMafGps = null;
+    _hasPrevious = false;
   }
 
   void add({
@@ -42,35 +44,48 @@ class ObdEconomy {
     required double? speedKmh,
     required double? mafGps,
     required double? throttlePercent,
+    double? fuelRateLph,
   }) {
     final previousAt = _lastAt;
     _lastAt = at;
-    if (speedKmh == null || mafGps == null) {
-      _lastSpeedKmh = null;
-      _lastMafGps = null;
+
+    // A supported PID can briefly return a placeholder or a corrupt frame.
+    // Ignore implausible values and fall back to MAF for this sample.
+    final directFuelRate =
+        fuelRateLph != null &&
+            fuelRateLph >= 0 &&
+            fuelRateLph <= _maxPlausibleFuelRateLph
+        ? fuelRateLph
+        : null;
+
+    if (speedKmh == null || (directFuelRate == null && mafGps == null)) {
+      _hasPrevious = false;
       return;
     }
     if (previousAt == null ||
-        _lastSpeedKmh == null ||
-        _lastMafGps == null ||
+        !_hasPrevious ||
         at.difference(previousAt) > _maxGap ||
         at.isBefore(previousAt)) {
       if (previousAt != null && at.difference(previousAt) > _maxGap) {
         reset();
       }
       _lastAt = at;
-      _lastSpeedKmh = speedKmh;
-      _lastMafGps = mafGps;
+      _hasPrevious = true;
       return;
     }
 
     final deltaSeconds = at.difference(previousAt).inMilliseconds / 1000.0;
     if (deltaSeconds <= 0) return;
-    final fuelCut =
-        throttlePercent != null && throttlePercent < 1 && speedKmh > 10;
-    final litresPerHour = fuelCut
-        ? 0.0
-        : (mafGps / _afr) * 3600 / _fuelDensityGramsPerLitre;
+    final double litresPerHour;
+    if (directFuelRate != null) {
+      litresPerHour = directFuelRate;
+    } else {
+      final fuelCut =
+          throttlePercent != null && throttlePercent < 1 && speedKmh > 10;
+      litresPerHour = fuelCut
+          ? 0.0
+          : (mafGps! / _afr) * 3600 / _fuelDensityGramsPerLitre;
+    }
     final km = speedKmh * deltaSeconds / 3600;
     if (km > 0) {
       _segments.add(
@@ -79,8 +94,7 @@ class ObdEconomy {
       _trim();
     }
     _lastAt = at;
-    _lastSpeedKmh = speedKmh;
-    _lastMafGps = mafGps;
+    _hasPrevious = true;
   }
 
   void _trim() {

@@ -1,7 +1,7 @@
 # CarDash — OBD-II and temperature design note
 
-_Status: updated in CarDash 1.0.6; OBD hardware still needs a real-car test.
-Last updated: 2026-10-31_
+_Status: updated in CarDash 1.2.7; OBD hardware still needs a real-car test.
+Last updated: 2026-11-02_
 
 ## 1. Scope
 
@@ -17,12 +17,18 @@ or GPS + the Open-Meteo weather provider.
 |---|---|---|
 | Vehicle speed, km/h | `0D` | Digital home readout |
 | Throttle, % | `49`, fallback `11` | Horizontal bar |
-| MAF, g/s | `10` | Rolling fuel-economy input |
+| Engine fuel rate, L/h | `5E` | Preferred fuel-economy input |
+| MAF, g/s | `10` | Fuel-economy fallback input |
 | Ambient temperature, °C | `46` | OBD temperature row |
 
-The economy figure is a **5 km rolling average** in L/100 km. It uses petrol
-constants (stoichiometric AFR 14.7, 745 g/L), ignores MAF on a closed-throttle
-coast above 10 km/h, and shows `—` until at least 0.5 km has accumulated.
+The economy figure is a **5 km rolling average** in L/100 km. It prefers the
+ECU's engine-fuel-rate PID (`5E`), which follows the same injection data as the
+car's trip computer and works for petrol and diesel. If the vehicle does not
+report `5E`, it falls back to MAF with petrol constants (stoichiometric AFR
+14.7, 745 g/L), ignores MAF on a closed-throttle coast above 10 km/h, and shows
+`—` until at least 0.5 km has accumulated. The MAF fallback is an estimate and
+is not suitable for a diesel engine; such a vehicle needs PID `5E` for an
+accurate figure.
 
 ### Out of scope
 
@@ -83,7 +89,7 @@ Kotlin
 Dart
   NativeTelemetryBridge  platform boundary
   ObdController          connection lifecycle, 1 s snapshot polling, status
-  ObdEconomy             MAF/speed integrator with 5 km window
+  ObdEconomy             fuel-rate or MAF/speed integrator with 5 km window
   TelemetrySettingsController
                          persisted speed/temperature visibility and source
   WeatherController      permission, one-shot location, 15 min weather cache
@@ -92,7 +98,8 @@ Dart
   SettingsRepository     adapter address, speed/temperature flags, weather
 ```
 
-The native `ObdService` polls speed, throttle and MAF roughly once per second;
+The native `ObdService` checks the supported-PID bitmap for `5E` after the
+handshake and polls speed, fuel rate, MAF and throttle roughly once per second;
 ambient temperature is refreshed every 30 poll cycles. A snapshot carries
 `updatedAt`; the Dart side treats data older than five seconds as stale and
 hides the live card. Connection failures surface as a short Settings status and
@@ -192,7 +199,8 @@ coordinates are stored.
 
 ## 9. Testing
 
-- Dart unit tests cover the rolling economy math, the OBD card, adapter
+- Dart unit tests cover the rolling economy math (ECU fuel rate, zero fuel
+  rate, implausible fuel rate and the MAF fallback), the OBD card, adapter
   classification/filtering, bounded-retry state, resume caching and the
   speed/temperature preference controller.
 - Settings persistence covers the adapter address, visibility switches, source
@@ -219,3 +227,6 @@ coordinates are stored.
   all Bluetooth binder calls to a serialized worker, filtered the adapter picker,
   bounded connection attempts to three, added a 12 s connect watchdog and made
   resume reuse the cached bonded list.
+- 2026-11-02 — Fuel economy now prefers standard PID `5E` (engine fuel rate):
+  it matches the car's trip computer and is the only reliable MAF-free source
+  for a diesel engine. MAF/AFR remains the petrol-only fallback.

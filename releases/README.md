@@ -1,5 +1,18 @@
 # CarDash releases
 
+## 1.2.7 — fuel economy follows the car
+
+- **File:** `cardash-android-1.2.7.apk`
+- **Version:** 1.2.7 (versionCode 27)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `2bd589f7fb503c46e56ddcc872454d76ac1f3a64f7e5d5c8841b23efaa8e50c7`
+- **Signing:** project debug key matching all releases.
+- **Changes:** the rolling 5 km economy prefers the ECU's engine-fuel-rate PID
+  (`5E`), which follows the car's trip computer and works for diesel. Vehicles
+  without `5E` keep the petrol MAF/AFR fallback. Also samples speed, fuel rate
+  and MAF next to each other and checks the supported-PID bitmap first.
+- **Verified:** analyze, formatting, 154 tests and universal release build.
+
 ## 1.2.6 — stacked Jellyfin album layout at every resolution
 
 - **File:** `cardash-android-1.2.6.apk`

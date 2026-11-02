@@ -51,6 +51,8 @@ class ObdService(
     @Volatile private var speedKmh: Double? = null
     @Volatile private var throttlePercent: Double? = null
     @Volatile private var mafGramsPerSecond: Double? = null
+    @Volatile private var fuelRateLph: Double? = null
+    @Volatile private var fuelRateSupported: Boolean? = null
     @Volatile private var ambientCelsius: Double? = null
     @Volatile private var error: String? = null
     @Volatile private var lastPollAt: Long = 0L
@@ -92,6 +94,7 @@ class ObdService(
             "speedKmh" to speedKmh,
             "throttle" to throttlePercent,
             "maf" to mafGramsPerSecond,
+            "fuelRateLph" to fuelRateLph,
             "ambient" to ambientCelsius,
             "error" to error,
             "updatedAt" to lastPollAt,
@@ -151,7 +154,10 @@ class ObdService(
                     return
                 }
 
+                fuelRateLph = null
+                fuelRateSupported = null
                 handshake()
+                detectFuelRateSupport()
                 if (!running) {
                     closeSocket()
                     return
@@ -220,7 +226,7 @@ class ObdService(
 
     private fun handshake() {
         var responded = false
-        for (command in listOf("ATZ", "ATE0", "ATL0", "ATS0", "ATSP0")) {
+        for (command in listOf("ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0")) {
             send(command)
             val response = readResponse(if (command == "ATZ") 3_000L else 2_000L)
             if (response.isNotBlank()) responded = true
@@ -234,14 +240,26 @@ class ObdService(
         var tick = 0
         while (running && connected) {
             val speed = readPid("010D", 1)?.firstOrNull()?.toInt()?.and(0xFF)?.toDouble()
-            val throttle = readThrottle()
+            // PID 5E is the ECU's own fuel rate. It matches the car's trip
+            // computer and is the only reliable source for a diesel engine.
+            val fuelRate = if (fuelRateSupported != false) {
+                readPid("015E", 2)?.let { bytes ->
+                    (((bytes[0].toInt() and 0xFF) shl 8) or (bytes[1].toInt() and 0xFF)) / 20.0
+                }
+            } else {
+                null
+            }
+            // Keep MAF next to speed and fuel rate so a transient sample pairs
+            // the economy inputs as closely as possible.
             val maf = readPid("0110", 2)?.let { bytes ->
                 (((bytes[0].toInt() and 0xFF) shl 8) or (bytes[1].toInt() and 0xFF)) / 100.0
             }
+            val throttle = readThrottle()
             if (tick % AMBIENT_EVERY == 0) {
                 ambientCelsius = readAmbient()
             }
             speedKmh = speed
+            fuelRateLph = fuelRate
             throttlePercent = throttle
             mafGramsPerSecond = maf
             lastPollAt = System.currentTimeMillis()
@@ -253,6 +271,16 @@ class ObdService(
                 return
             }
         }
+    }
+
+    /**
+     * Reads the supported-PID bitmap for 0x41-0x60. PID 0x5E is bit 2 of the
+     * fourth byte; skipping unsupported PID reads keeps the poll fast.
+     */
+    private fun detectFuelRateSupport() {
+        val bitmap = readPid("0140", 4) ?: return
+        val fourth = bitmap[3].toInt() and 0xFF
+        fuelRateSupported = (fourth and 0x04) != 0
     }
 
     private fun readThrottle(): Double? {

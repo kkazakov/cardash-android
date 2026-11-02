@@ -449,6 +449,7 @@ class ObdController extends ChangeNotifier {
             speedKmh: next.speedKmh,
             mafGps: next.mafGramsPerSecond,
             throttlePercent: next.throttlePercent,
+            fuelRateLph: next.fuelRateLph,
           );
         }
       }

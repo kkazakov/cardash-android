@@ -39,7 +39,8 @@ compatibility:
 - Long-pressing a pinned app opens Rename, Change icon and Remove. Rename/icon
   changes persist; Remove needs no confirmation.
 - Optional OBD-II over a paired Bluetooth Classic ELM327: digital speed, throttle
-  bar, rolling 5 km MAF economy and ambient temperature.
+  bar, rolling 5 km economy (ECU fuel rate, MAF fallback) and ambient
+  temperature.
 - Speed card with a show/hide switch and, while OBD is selected, an
   OBD-II/GPS source switch. GPS is the fallback; stationary shows 0 km/h.
 - Temperature row with a show/hide switch and, while OBD is selected, an
@@ -79,8 +80,8 @@ compatibility:
 | Pinned editing | Long-press menu: Rename / Change icon / Remove | Keeps the home page clean; removal remains immediate. |
 | Custom icon source | Default app icon plus 29 bundled monochrome line icons | Matches the stylized dashboard and follows light/dark theme colors. |
 | OBD transport | Bluetooth Classic SPP, bonded ELM327 only, read-only | No scanning, BLE, USB or Wi-Fi; one native worker serializes requests. |
-| OBD values | Speed, throttle (`49`/`11`), MAF economy, ambient (`46`) | The requested dashboard subset; unsupported PIDs stay hidden. |
-| Economy | 5 km MAF rolling window, petrol constants, fuel-cut guard | Matches the design note; show `—` until 0.5 km. |
+| OBD values | Speed, throttle (`49`/`11`), fuel rate (`5E`), MAF (`10`), ambient (`46`) | The requested dashboard subset; unsupported PIDs stay hidden. |
+| Economy | 5 km rolling window; ECU fuel rate first, petrol MAF fallback with fuel-cut guard | Matches the car's trip computer on vehicles that report `5E`; show `—` until 0.5 km. |
 | Weather fallback | Open-Meteo + one-shot device location via the Temperature card | No API key/account; hide the row on any failure. |
 | GPS speed fallback | Poll GPS when speed source is GPS, OBD is unavailable, or the Speed card is off | Asks for location when speed is enabled with GPS as the source; 0 below 2 km/h to suppress stationary drift. |
 | Speed source | OBD-II preferred while connected; GPS fallback, switch in Settings | The user can force GPS even with an adapter connected. |
@@ -227,7 +228,8 @@ Android (Kotlin)
 - [x] Change icon offers Default plus 29 monochrome icons and applies the chosen icon.
 - [x] Accent-tinted dark background changes from green to blue when Blue is chosen.
 - [x] OBD Settings device dropdown and Bluetooth permission action are present.
-- [x] OBD economy/card tests pass; native ELM327 path compiles.
+- [x] OBD economy/card tests pass (ECU fuel rate and MAF fallback); native
+  ELM327 path compiles.
 - [x] Location permission, reverse geocoding and Open-Meteo fallback verified live (Ukiah, 17°C).
 - [x] Temperature row renders below the date and follows the selected OBD/weather source.
 - [x] Circled ring shows song progress; 44 tests include media keys, metadata,
@@ -490,3 +492,7 @@ Android (Kotlin)
 - 2026-11-01: Verified the FYT/Syu MCU volume bridge on the real car (Android 13
   Chinese firmware): the on-screen slider changes the amplifier, follows the
   car's own volume control, and no longer snaps back to 100%. No code change.
+- 2026-11-02: Fuel economy now prefers the ECU's engine-fuel-rate PID (`5E`)
+  instead of always deriving fuel from MAF/AFR. The MAF path remains a
+  petrol-only fallback. This fixes the high reading on diesel cars, whose lean
+  combustion makes a stoichiometric MAF calculation overestimate fuel.

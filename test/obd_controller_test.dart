@@ -245,4 +245,14 @@ void main() {
     });
     expect(state.retryExhausted, isTrue);
   });
+
+  test('parses the ECU fuel rate from the native snapshot', () {
+    final state = ObdState.fromMap({
+      'connected': true,
+      'speedKmh': 60,
+      'maf': 12.0,
+      'fuelRateLph': 4.25,
+    });
+    expect(state.fuelRateLph, 4.25);
+  });
 }
