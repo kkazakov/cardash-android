@@ -484,3 +484,6 @@ Android (Kotlin)
   volume card now prefers the FYT/Syu MCU master level, keeps an unconfirmed
   write instead of snapping back, and exposes the control source in diagnostics.
   149 tests pass; release `releases/cardash-android-1.2.2.apk`.
+- 2026-11-01: Verified the FYT/Syu MCU volume bridge on the real car (Android 13
+  Chinese firmware): the on-screen slider changes the amplifier, follows the
+  car's own volume control, and no longer snaps back to 100%. No code change.

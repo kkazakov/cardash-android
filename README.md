@@ -465,7 +465,8 @@ volume buttons, and includes the 1.2.4 album redesign, the 1.2.3
 recents/normal-app work, the FYT/Syu MCU volume bridge, the no-snap-back volume
 handling, the streaming-quality setting, Favorites, the playing-album Home
 shortcut and the Jellyfin progress-duration fallback. The emulator has verified
-the in-app update path; the MCU volume path still needs the real-car test.
+the in-app update path, and the MCU volume path is verified on the car: the
+on-screen slider and the car's own volume control now agree.
 
 ## Troubleshooting the emulator
 
