@@ -1,5 +1,19 @@
 # CarDash releases
 
+## 1.2.9 — fuel economy serial-stream fix
+
+- **File:** `cardash-android-1.2.9.apk`
+- **Version:** 1.2.9 (versionCode 29)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `3cf73d295ebe077a94c83d1aee6a7c1b4332e9eefa3048aa76c729aa7c3c9ad5`
+- **Signing:** project debug key matching all releases.
+- **Changes:** fixes the 1.2.7 economy regression that left the OBD card at
+  `—`. Adds a `0100` warm-up after `ATSP0`, a stale-input drain before every
+  command, removes the one-shot `0140` supported-PID query and probes `5E` in
+  the poll loop every 30 cycles while unsupported. Includes the 1.2.8 Jellyfin
+  album navigation card and header strip.
+- **Verified:** analyze, formatting, 154 tests and universal release build.
+
 ## 1.2.8 — cleaner Jellyfin album controls
 
 - **File:** `cardash-android-1.2.8.apk`

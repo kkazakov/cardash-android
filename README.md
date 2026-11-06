@@ -466,22 +466,23 @@ real 12.2 server (Quick Connect, grouped genres, 6/5-card dashboard, album page,
 background playback, notification, media keys, exclusive equalizers, audio-focus
 handover, Random re-shuffle) and against a local 12.2 container. The OBD hardware
 path compiles and is covered by the parser/economy design, but no ELM327 adapter
-is available on this machine; socket behavior still needs a car test. The 1.2.8
-universal APK is the current published release. It streamlines the Jellyfin
-album navigation card — the favorite heart moves to the left corner at 69 px,
-three separate 60 px volume buttons sit on the right, the cover is 30% smaller
-with taller track rows, and every page has a larger back button. Both Jellyfin
-pages get a transparent top-right time / speed / temperature / Home strip. It
-includes the 1.2.7 ECU fuel-rate economy (which fixes the high diesel reading,
-with the MAF fallback for vehicles without PID `5E`), the 1.2.6 stacked album
-layout at every resolution (cover and controls above the track list), the 1.2.5
-bottom alignment and larger controls, the 1.2.4 album redesign,
-the 1.2.3 recents/normal-app work, the FYT/Syu MCU volume bridge, the
-no-snap-back volume handling, the streaming-quality setting,
-Favorites, the playing-album Home shortcut and the Jellyfin progress-duration
-fallback. The emulator has verified the in-app update path, and the MCU volume
-path is verified on the car: the on-screen slider and the car's own volume
-control now agree.
+is available on this machine; socket behavior still needs a car test. The 1.2.9
+universal APK is the current published release. It fixes the 1.2.7 economy
+regression that left the card at `—`: the ELM327 stream is warmed up after the
+`ATSP0` protocol search, stale input is drained before every command, and PID
+`5E` is probed in the poll loop. The ECU fuel-rate economy still fixes the high
+diesel reading, with the MAF fallback for vehicles without `5E`. The release
+also includes the 1.2.8 Jellyfin album navigation card — favorite heart in the
+left corner at 69 px, three separate 60 px volume buttons on the right, a 30%
+smaller cover with taller track rows, a larger back button on every page, and a
+transparent top-right time / speed / temperature / Home strip — plus the 1.2.6
+stacked album layout at every resolution, the 1.2.5 bottom alignment and larger
+controls, the 1.2.4 album redesign, the 1.2.3 recents/normal-app work, the
+FYT/Syu MCU volume bridge, the no-snap-back volume handling, the
+streaming-quality setting, Favorites, the playing-album Home shortcut and the
+Jellyfin progress-duration fallback. The emulator has verified the in-app update
+path, and the MCU volume path is verified on the car: the on-screen slider and
+the car's own volume control now agree.
 
 ## Troubleshooting the emulator
 

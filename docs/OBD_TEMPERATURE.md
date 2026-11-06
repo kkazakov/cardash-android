@@ -1,6 +1,6 @@
 # CarDash — OBD-II and temperature design note
 
-_Status: updated in CarDash 1.2.7; OBD hardware still needs a real-car test.
+_Status: updated in CarDash 1.2.9; OBD hardware still needs a real-car test.
 Last updated: 2026-11-02_
 
 ## 1. Scope
@@ -98,9 +98,11 @@ Dart
   SettingsRepository     adapter address, speed/temperature flags, weather
 ```
 
-The native `ObdService` checks the supported-PID bitmap for `5E` after the
-handshake and polls speed, fuel rate, MAF and throttle roughly once per second;
-ambient temperature is refreshed every 30 poll cycles. A snapshot carries
+The native `ObdService` warms the adapter with a `0100` request after `ATSP0`,
+drops any stale input before each command and probes `5E` in the poll loop,
+retrying every 30 cycles while it is unsupported. It polls speed, fuel rate,
+MAF and throttle roughly once per second; ambient temperature is refreshed
+every 30 poll cycles. A snapshot carries
 `updatedAt`; the Dart side treats data older than five seconds as stale and
 hides the live card. Connection failures surface as a short Settings status and
 keep the dashboard quiet. A failure after three attempts sets `retryExhausted`;
@@ -230,3 +232,8 @@ coordinates are stored.
 - 2026-11-02 — Fuel economy now prefers standard PID `5E` (engine fuel rate):
   it matches the car's trip computer and is the only reliable MAF-free source
   for a diesel engine. MAF/AFR remains the petrol-only fallback.
+- 2026-11-02 — Fixed the 1.2.7 economy regression where the card stayed at
+  `—`: the one-shot supported-PID query before the poll could race the `ATSP0`
+  protocol search and shift every later response by one command. The warm-up
+  request, stale-input drain and in-loop `5E` probe keep the ELM327 stream
+  aligned and make an unsupported `5E` cost at most one probe per 30 cycles.

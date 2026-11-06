@@ -500,3 +500,9 @@ Android (Kotlin)
   instead of always deriving fuel from MAF/AFR. The MAF path remains a
   petrol-only fallback. This fixes the high reading on diesel cars, whose lean
   combustion makes a stoichiometric MAF calculation overestimate fuel.
+- 2026-11-02: Fixed the 1.2.7 economy regression that left the card at `—`.
+  The one-shot `0140` supported-PID query could race the `ATSP0` protocol
+  search and shift every later ELM327 response by one command. 1.2.9 warms up
+  with `0100`, drains stale input before each command, removes the `0140`
+  query, and probes `5E` in the poll loop every 30 cycles while unsupported.
+  Bumped to 1.2.9+29.
