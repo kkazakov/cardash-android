@@ -15,8 +15,8 @@ class JellyfinBackButton extends StatelessWidget {
       semanticLabel: 'Back',
       pressedScale: 0.92,
       child: Container(
-        width: 46,
-        height: 46,
+        width: 83,
+        height: 83,
         decoration: BoxDecoration(
           color: colors.surface,
           shape: BoxShape.circle,
@@ -25,7 +25,7 @@ class JellyfinBackButton extends StatelessWidget {
         alignment: Alignment.center,
         child: AppIcon(
           'assets/icons/arrow-left.svg',
-          size: 20,
+          size: 36,
           color: colors.ink,
         ),
       ),

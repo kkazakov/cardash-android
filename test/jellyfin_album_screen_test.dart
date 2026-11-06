@@ -1,12 +1,18 @@
 import 'package:cardash_launcher/core/theme/app_theme.dart';
+import 'package:cardash_launcher/data/repositories/settings_repository.dart';
 import 'package:cardash_launcher/data/services/jellyfin_library_service.dart';
+import 'package:cardash_launcher/features/home/gps_speed_controller.dart';
+import 'package:cardash_launcher/features/home/obd_controller.dart';
 import 'package:cardash_launcher/features/home/system_controller.dart';
+import 'package:cardash_launcher/features/home/telemetry_settings_controller.dart';
+import 'package:cardash_launcher/features/home/weather_controller.dart';
 import 'package:cardash_launcher/features/jellyfin/jellyfin_album_screen.dart';
 import 'package:cardash_launcher/features/jellyfin/jellyfin_playback_controller.dart';
 import 'package:cardash_launcher/features/settings/jellyfin_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'jellyfin_fakes.dart';
 
@@ -42,6 +48,17 @@ void main() {
     await playback.playAlbum(albumOne);
 
     final system = SystemController(FakeSystemPlatform());
+    final prefs = await SharedPreferences.getInstance();
+    final settings = SettingsRepository(prefs);
+    final telemetry = FakeTelemetryPlatform();
+    final obd = ObdController(telemetry, settings)..initialize();
+    final gps = GpsSpeedController(telemetry);
+    final weather = WeatherController(telemetry);
+    final telemetrySettings = TelemetrySettingsController(
+      settings,
+      weather,
+      gps,
+    )..initialize();
 
     await tester.pumpWidget(
       MultiProvider(
@@ -52,6 +69,12 @@ void main() {
             value: playback,
           ),
           ChangeNotifierProvider<SystemController>.value(value: system),
+          ChangeNotifierProvider<ObdController>.value(value: obd),
+          ChangeNotifierProvider<GpsSpeedController>.value(value: gps),
+          ChangeNotifierProvider<WeatherController>.value(value: weather),
+          ChangeNotifierProvider<TelemetrySettingsController>.value(
+            value: telemetrySettings,
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
@@ -74,6 +97,8 @@ void main() {
     expect(find.bySemanticsLabel('Volume down'), findsOneWidget);
     expect(find.bySemanticsLabel('Volume up'), findsOneWidget);
     expect(find.bySemanticsLabel('Remove from favorites'), findsOneWidget);
+    expect(find.byKey(const ValueKey('jellyfin-status-strip')), findsOneWidget);
+    expect(find.bySemanticsLabel('Go to home'), findsOneWidget);
     final coverRect = tester.getRect(
       find.byKey(const ValueKey('jellyfin-album-cover')),
     );
@@ -124,15 +149,16 @@ void main() {
     final narrowCard = tester.getRect(
       find.byKey(const ValueKey('jellyfin-album-progress-card')),
     );
-    expect(
-      narrowCard.bottom,
-      moreOrLessEquals(narrowCover.bottom, epsilon: 0.5),
-    );
+    expect(narrowCard.bottom, greaterThanOrEqualTo(narrowCover.bottom));
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
     playback.dispose();
     jellyfin.dispose();
     system.dispose();
+    obd.dispose();
+    gps.dispose();
+    weather.dispose();
+    telemetrySettings.dispose();
   });
 }

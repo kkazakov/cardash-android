@@ -103,8 +103,10 @@ live vehicle data.
   dashboard with **Recently played**, **Recently added** and **Random** album
   rows (six cards when they fit, five otherwise), grouped genre selection and a
   full album page with the cover and controls above a track list, a seekable
-  song-progress slider, large previous / play-pause / next transport, and a
-  compact volume card. The navigation card is bottom-aligned with the album art.
+  song-progress slider, large previous / play-pause / next transport, and three
+  separate volume buttons. The navigation card is bottom-aligned with the album
+  art when the control column fits. Both Jellyfin pages show a top-right strip
+  with the time, current speed, current temperature and a Home button.
   Playback runs in CarDash through Media3, keeps playing in the background, shows
   a media notification when allowed, pauses on audio-focus loss and reports to
   Jellyfin. Selecting a Random album re-rolls the row. The home equalizer is
@@ -332,14 +334,17 @@ the app resumes.
   and five otherwise; an empty list shows **No favorites**. Artists is shown but
   disabled for a later release.
 - **Album page**: the stacked layout is used at every screen size — cover and
-  controls on top, track list below. The cover grows on larger screens. The
-  control card has one seekable song-progress slider, elapsed / total time, and
-  large previous / play-pause / next buttons; its bottom is aligned with the
-  album cover. A compact volume card (−, Mute / Unmute, +) sits to the right of
-  the now-playing block. The heart adds or removes the album through the Jellyfin
-  API; the Favorites tab refreshes when you return. The album heading includes
-  the release year in parentheses, for example `Ascension (2025)`, when Jellyfin
-  provides it.
+  controls on top, track list below. The cover is 21% of the body width, clamped
+  to 140–252 px. The navigation card has one seekable song-progress slider,
+  elapsed / total time, and a row with the favorite heart in the left corner,
+  large previous / play-pause / next buttons in the centre and three separate
+  volume buttons (−, Mute / Unmute, +) in the right corner. Its bottom is aligned
+  with the album cover when the control column fits; otherwise it grows below
+  the cover. The heart adds or removes the album through the Jellyfin API; the
+  Favorites tab refreshes when you return. The album heading includes the release
+  year in parentheses, for example `Ascension (2025)`, when Jellyfin provides it.
+  The dashboard and album headers use a large back button and a top-right strip
+  with the time, current speed, current temperature and a Home button.
 - **Home tile**: if a Jellyfin album is active, the Home tile opens that album's
   page with the dashboard underneath, so Back returns to the Albums tab.
 - **Playback**: in-app Media3 with background playback, a media notification on

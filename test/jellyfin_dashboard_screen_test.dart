@@ -1,14 +1,20 @@
 import 'package:cardash_launcher/core/theme/app_theme.dart';
 import 'package:cardash_launcher/data/models/jellyfin_library.dart';
 import 'package:cardash_launcher/data/models/jellyfin_models.dart';
+import 'package:cardash_launcher/data/repositories/settings_repository.dart';
 import 'package:cardash_launcher/data/services/jellyfin_library_service.dart';
+import 'package:cardash_launcher/features/home/gps_speed_controller.dart';
+import 'package:cardash_launcher/features/home/obd_controller.dart';
 import 'package:cardash_launcher/features/home/system_controller.dart';
+import 'package:cardash_launcher/features/home/telemetry_settings_controller.dart';
+import 'package:cardash_launcher/features/home/weather_controller.dart';
 import 'package:cardash_launcher/features/jellyfin/jellyfin_dashboard_screen.dart';
 import 'package:cardash_launcher/features/jellyfin/jellyfin_playback_controller.dart';
 import 'package:cardash_launcher/features/settings/jellyfin_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'jellyfin_fakes.dart';
 
@@ -84,6 +90,18 @@ Future<void> _pump(
   addTearDown(fixture.jellyfin.dispose);
   final system = SystemController(FakeSystemPlatform());
   addTearDown(system.dispose);
+  final prefs = await SharedPreferences.getInstance();
+  final settings = SettingsRepository(prefs);
+  final telemetry = FakeTelemetryPlatform();
+  final obd = ObdController(telemetry, settings)..initialize();
+  final gps = GpsSpeedController(telemetry);
+  final weather = WeatherController(telemetry);
+  final telemetrySettings = TelemetrySettingsController(settings, weather, gps)
+    ..initialize();
+  addTearDown(obd.dispose);
+  addTearDown(gps.dispose);
+  addTearDown(weather.dispose);
+  addTearDown(telemetrySettings.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -96,6 +114,12 @@ Future<void> _pump(
           value: fixture.playback,
         ),
         ChangeNotifierProvider<SystemController>.value(value: system),
+        ChangeNotifierProvider<ObdController>.value(value: obd),
+        ChangeNotifierProvider<GpsSpeedController>.value(value: gps),
+        ChangeNotifierProvider<WeatherController>.value(value: weather),
+        ChangeNotifierProvider<TelemetrySettingsController>.value(
+          value: telemetrySettings,
+        ),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
@@ -122,6 +146,8 @@ void main() {
     expect(find.text('Album r1'), findsOneWidget);
     expect(find.text('Album r6'), findsOneWidget);
     expect(find.bySemanticsLabel('Shuffle random albums'), findsOneWidget);
+    expect(find.byKey(const ValueKey('jellyfin-status-strip')), findsOneWidget);
+    expect(find.bySemanticsLabel('Go to home'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

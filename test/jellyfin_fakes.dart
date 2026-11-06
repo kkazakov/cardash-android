@@ -1,10 +1,15 @@
 import 'dart:typed_data';
 
 import 'package:cardash_launcher/data/models/app_entry.dart';
+import 'package:cardash_launcher/data/models/bluetooth_device_info.dart';
+import 'package:cardash_launcher/data/models/bluetooth_power_state.dart';
+import 'package:cardash_launcher/data/models/gps_speed.dart';
 import 'package:cardash_launcher/data/models/jellyfin_library.dart';
 import 'package:cardash_launcher/data/models/jellyfin_models.dart';
 import 'package:cardash_launcher/data/models/jellyfin_playback.dart';
+import 'package:cardash_launcher/data/models/location_reading.dart';
 import 'package:cardash_launcher/data/models/media_playback.dart';
+import 'package:cardash_launcher/data/models/obd_state.dart';
 import 'package:cardash_launcher/data/models/system_status.dart';
 import 'package:cardash_launcher/data/models/update_info.dart';
 import 'package:cardash_launcher/data/repositories/settings_repository.dart';
@@ -13,6 +18,7 @@ import 'package:cardash_launcher/data/services/jellyfin_playback_platform.dart';
 import 'package:cardash_launcher/data/services/jellyfin_service.dart';
 import 'package:cardash_launcher/data/services/native_bridge.dart';
 import 'package:cardash_launcher/data/services/secure_store.dart';
+import 'package:cardash_launcher/data/services/telemetry_bridge.dart';
 import 'package:cardash_launcher/features/settings/jellyfin_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -166,6 +172,45 @@ class FakeSystemPlatform implements LauncherPlatform {
   Future<UpdateInstallResult> downloadAndInstallUpdate(String url) async {
     return const UpdateInstallResult(started: false, permissionRequired: false);
   }
+}
+
+class FakeTelemetryPlatform implements TelemetryPlatform {
+  @override
+  Future<List<BluetoothDeviceInfo>> listBondedDevices() async => const [];
+
+  @override
+  Future<BluetoothPowerState> bluetoothState() async => BluetoothPowerState.off;
+
+  @override
+  Future<bool> openBluetoothSettings() async => true;
+
+  @override
+  Future<bool> ensureBluetoothPermission() async => true;
+
+  @override
+  Future<bool> ensureLocationPermission() async => true;
+
+  @override
+  Future<LocationReading> getLocation() async =>
+      const LocationReading(latitude: 0, longitude: 0, place: '');
+
+  @override
+  Future<void> connectObd(String address) async {}
+
+  @override
+  Future<void> disconnectObd() async {}
+
+  @override
+  Future<ObdState> getObdState() async => const ObdState();
+
+  @override
+  Future<bool> startGpsSpeed() async => false;
+
+  @override
+  Future<void> stopGpsSpeed() async {}
+
+  @override
+  Future<GpsSpeed> getGpsSpeed() async => const GpsSpeed();
 }
 
 class FakeJellyfinLibraryGateway implements JellyfinLibraryGateway {

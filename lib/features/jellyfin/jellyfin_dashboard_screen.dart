@@ -14,6 +14,7 @@ import 'jellyfin_album_screen.dart';
 import 'jellyfin_dashboard_controller.dart';
 import 'jellyfin_playback_controller.dart';
 import 'widgets/jellyfin_back_button.dart';
+import 'widgets/jellyfin_status_strip.dart';
 
 class JellyfinDashboardScreen extends StatelessWidget {
   const JellyfinDashboardScreen({super.key, this.openAlbum});
@@ -321,6 +322,8 @@ class _DashboardHeader extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(width: 12),
+        const JellyfinStatusStrip(),
       ],
     );
   }

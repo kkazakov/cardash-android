@@ -149,8 +149,12 @@ Android (Kotlin)
   network actions.
 - The Jellyfin dashboard asks for 6 albums per row and shows 6 columns when each
   card is at least 160 px wide, otherwise 5. Album labels share the cover's left
-  edge; the album page cover is top-aligned; a Random selection re-rolls that
-  row after playback starts.
+  edge; the album page cover is top-aligned at 21% of the body width (140–252 px);
+  a Random selection re-rolls that row after playback starts. The album
+  navigation card holds the 69 px favorite heart on the left, the transport in
+  the centre and three 60 px volume buttons on the right. Both Jellyfin headers
+  use an 83 px back button and a top-right time / speed / temperature / Home
+  strip.
 - Jellyfin playback is Media3 1.11.1 in a foreground `mediaPlayback` service.
   The Dart controller owns the queue and polls state; the service owns audio
   focus, the notification and playback reporting. It pauses on permanent focus
