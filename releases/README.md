@@ -1,5 +1,19 @@
 # CarDash releases
 
+## 1.2.8 — cleaner Jellyfin album controls
+
+- **File:** `cardash-android-1.2.8.apk`
+- **Version:** 1.2.8 (versionCode 28)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `6cd5f4385edfceddc04790a0ad200fc99a19bb78eac7b995ef50fbcbf18cb5bc`
+- **Signing:** project debug key matching all releases.
+- **Changes:** moves the favorite heart into the left corner of the album
+  navigation card (69 px), replaces the volume card with three separate 60 px
+  buttons on the right, shrinks the cover 30%, enlarges track rows and back
+  buttons, and adds a transparent time / speed / temperature / Home strip to
+  both Jellyfin pages.
+- **Verified:** analyze, formatting, 154 tests and universal release build.
+
 ## 1.2.7 — fuel economy follows the car
 
 - **File:** `cardash-android-1.2.7.apk`
