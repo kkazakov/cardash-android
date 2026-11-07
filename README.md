@@ -469,12 +469,14 @@ background playback, notification, media keys, exclusive equalizers, audio-focus
 handover, Random re-shuffle) and against a local 12.2 container. The OBD hardware
 path compiles and is covered by the parser design, but no ELM327 adapter is
 available on this machine; socket behavior still needs a car test. The current
-source is 1.2.10; the last published APK is 1.2.9. The source removes the
-rolling fuel-economy estimate because `5E` is not reported by every vehicle and
+source and the published APK are 1.2.10. This release removes the rolling
+fuel-economy estimate because `5E` is not reported by every vehicle and
 the MAF/AFR fallback was not accurate enough across petrol and diesel. The OBD
-card now shows speed and throttle, and the adapter stays connected while the
-app is backgrounded so returning from navigation does not drop to GPS. The
-published 1.2.9 APK still includes the 1.2.8 Jellyfin album navigation card —
+card now shows speed and throttle, the adapter stays connected while the app is
+backgrounded so returning from navigation does not drop to GPS, and the left
+Home card stack now ends level with the shortcut tiles above their labels. The
+1.2.10 APK also includes the 1.2.9 ELM327 serial-stream fix and the 1.2.8
+Jellyfin album navigation card —
 favorite heart in the left corner at 69 px, three separate 60 px volume buttons
 on the right, a 30% smaller cover with taller track rows, a larger back button
 on every page, and a transparent top-right time / speed / temperature / Home

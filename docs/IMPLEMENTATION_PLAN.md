@@ -516,3 +516,6 @@ Android (Kotlin)
   allowance so the volume card's bottom edge lines up with the bottom of the
   shortcut tiles, above their labels, at both regular and compact sizes. No
   version bump or APK build.
+- 2026-11-07: Released CarDash 1.2.10+30 with the fuel-economy removal, the
+  background OBD connection and the aligned Home cards. 146 tests pass; release
+  `releases/cardash-android-1.2.10.apk`.

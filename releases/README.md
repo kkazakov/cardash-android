@@ -1,5 +1,18 @@
 # CarDash releases
 
+## 1.2.10 — dashboard cleanup and home alignment
+
+- **File:** `cardash-android-1.2.10.apk`
+- **Version:** 1.2.10 (versionCode 30)
+- **ABIs:** arm64-v8a, armeabi-v7a, x86_64
+- **SHA-256:** `b889764412904fe32355ffd9bd9e3bd9cd87224132c4b1e96cdaf6d37d889720`
+- **Signing:** project debug key matching all releases.
+- **Changes:** removes the rolling fuel-economy estimate from the OBD card
+  (speed and throttle only), keeps the OBD connection alive while backgrounded,
+  and aligns the left Home card stack with the bottom of the shortcut tiles
+  above their labels. Includes the 1.2.9 serial-stream fix.
+- **Verified:** analyze, formatting, 146 tests and universal release build.
+
 ## 1.2.9 — fuel economy serial-stream fix
 
 - **File:** `cardash-android-1.2.9.apk`
