@@ -1,6 +1,6 @@
 # CarDash implementation plan
 
-_Last updated: 2026-11-01_
+_Last updated: 2026-11-07_
 
 ## 1. What we are building
 
@@ -24,7 +24,8 @@ compatibility:
   Only pinned apps show their own icon by default; the fixed buttons and
   predefined slots stay stylized.
 - The grid adapts from 2 to 6 columns, shrinks its tiles as the count grows, and
-  is anchored to the bottom edge so a short row never floats mid-page.
+  is anchored to the bottom edge so a short row never floats mid-page. The left
+  media/speed stack ends on the tile bottom edge, above the shortcut labels.
 - Every external app opens full-screen through a normal Android `Intent`.
 - Settings: light/dark/automatic theme, six accent colors, battery visibility,
   fixed night window, home-button switches, slot assignment, HOME-role setup,
@@ -511,3 +512,7 @@ Android (Kotlin)
   connection also stays alive while the app is backgrounded and is stopped only
   on detach, so returning from navigation keeps OBD speed instead of falling
   back to GPS. Bumped to 1.2.10+30; no APK build was requested.
+- 2026-11-07: Raised the left Home card stack by the shortcut grid's label
+  allowance so the volume card's bottom edge lines up with the bottom of the
+  shortcut tiles, above their labels, at both regular and compact sizes. No
+  version bump or APK build.

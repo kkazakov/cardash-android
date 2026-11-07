@@ -42,6 +42,8 @@ class ShortcutGrid extends StatelessWidget {
   final List<ShortcutSpec> shortcuts;
   final bool compact;
 
+  static double labelAllowanceFor(bool compact) => compact ? 46.0 : 50.0;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -59,7 +61,7 @@ class ShortcutGrid extends StatelessWidget {
         final rowGap = dense
             ? (compact ? 12.0 : 16.0)
             : (compact ? 18.0 : 26.0);
-        final labelAllowance = compact ? 46.0 : 50.0;
+        final labelAllowance = labelAllowanceFor(compact);
         final maxTileSize = compact ? 168.0 : 196.0;
 
         var bestSize = 0.0;

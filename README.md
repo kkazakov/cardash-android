@@ -46,6 +46,7 @@ Jellyfin: [playing on Home](docs/screenshots/home-jellyfin.png) ·
 
 Also: [Home with top-right Settings](docs/screenshots/home-16.png) ·
 [Home at 1024×600](docs/screenshots/home-16-1024.png) ·
+[Aligned home layout](docs/screenshots/home-aligned.png) ·
 [All apps](docs/screenshots/all-apps.png) ·
 [app picker](docs/screenshots/app-picker.png) ·
 [Settings · accent & buttons](docs/screenshots/settings-buttons.png) ·
