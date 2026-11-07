@@ -265,7 +265,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ObdCard(
                                     speedKmh: obd.speedKmh,
                                     throttlePercent: obd.throttlePercent,
-                                    economyL100: obd.economyL100,
                                     compact: compact,
                                   ),
                                   SizedBox(height: compact ? 12 : 14),

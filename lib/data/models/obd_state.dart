@@ -5,8 +5,6 @@ class ObdState {
     this.connecting = false,
     this.speedKmh,
     this.throttlePercent,
-    this.mafGramsPerSecond,
-    this.fuelRateLph,
     this.ambientCelsius,
     this.error,
     this.updatedAt = 0,
@@ -17,10 +15,7 @@ class ObdState {
   final bool connecting;
   final double? speedKmh;
   final double? throttlePercent;
-  final double? mafGramsPerSecond;
 
-  /// ECU-reported engine fuel rate (PID `5E`), when the vehicle supports it.
-  final double? fuelRateLph;
   final double? ambientCelsius;
   final String? error;
   final int updatedAt;
@@ -40,8 +35,6 @@ class ObdState {
       connecting: map['connecting'] == true,
       speedKmh: number('speedKmh'),
       throttlePercent: number('throttle'),
-      mafGramsPerSecond: number('maf'),
-      fuelRateLph: number('fuelRateLph'),
       ambientCelsius: number('ambient'),
       error: map['error'] as String?,
       updatedAt: (map['updatedAt'] as num?)?.toInt() ?? 0,

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('OBD card renders speed, throttle and economy', (tester) async {
+  testWidgets('OBD card renders speed and throttle', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark(),
@@ -12,11 +12,7 @@ void main() {
           body: Center(
             child: SizedBox(
               width: 380,
-              child: ObdCard(
-                speedKmh: 44,
-                throttlePercent: 22,
-                economyL100: 7.5,
-              ),
+              child: ObdCard(speedKmh: 44, throttlePercent: 22),
             ),
           ),
         ),
@@ -28,6 +24,6 @@ void main() {
     expect(find.text('44'), findsOneWidget);
     expect(find.text('km/h'), findsOneWidget);
     expect(find.text('Throttle'), findsOneWidget);
-    expect(find.text('7.5 L/100 km'), findsOneWidget);
+    expect(find.text('22%'), findsOneWidget);
   });
 }

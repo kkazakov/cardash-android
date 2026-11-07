@@ -86,6 +86,13 @@ class _CarDashAppState extends State<CarDashApp> with WidgetsBindingObserver {
         break;
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
+        // Keep the OBD adapter connected across navigation/app switches so the
+        // speed card does not fall back to GPS and the adapter does not
+        // reconnect from scratch. GPS and weather polling stop normally.
+        system.stop();
+        context.read<GpsSpeedController>().stop();
+        context.read<WeatherController>().stop();
+        context.read<JellyfinPlaybackController>().onAppPaused();
       case AppLifecycleState.detached:
         system.stop();
         context.read<ObdController>().stop();

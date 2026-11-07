@@ -10,13 +10,11 @@ class ObdCard extends StatelessWidget {
     super.key,
     required this.speedKmh,
     required this.throttlePercent,
-    required this.economyL100,
     this.compact = false,
   });
 
   final double? speedKmh;
   final double? throttlePercent;
-  final double? economyL100;
   final bool compact;
 
   @override
@@ -124,27 +122,6 @@ class ObdCard extends StatelessWidget {
                 );
               },
             ),
-          ),
-          SizedBox(height: compact ? 7 : 9),
-          Row(
-            children: [
-              Text(
-                'Rolling economy',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.inkMuted,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                economyL100 == null
-                    ? '—'
-                    : '${economyL100!.toStringAsFixed(1)} L/100 km',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colors.ink,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
           ),
         ],
       ),

@@ -39,8 +39,7 @@ compatibility:
 - Long-pressing a pinned app opens Rename, Change icon and Remove. Rename/icon
   changes persist; Remove needs no confirmation.
 - Optional OBD-II over a paired Bluetooth Classic ELM327: digital speed, throttle
-  bar, rolling 5 km economy (ECU fuel rate, MAF fallback) and ambient
-  temperature.
+  bar and ambient temperature. The rolling fuel-economy estimate was removed.
 - Speed card with a show/hide switch and, while OBD is selected, an
   OBD-II/GPS source switch. GPS is the fallback; stationary shows 0 km/h.
 - Temperature row with a show/hide switch and, while OBD is selected, an
@@ -80,8 +79,9 @@ compatibility:
 | Pinned editing | Long-press menu: Rename / Change icon / Remove | Keeps the home page clean; removal remains immediate. |
 | Custom icon source | Default app icon plus 29 bundled monochrome line icons | Matches the stylized dashboard and follows light/dark theme colors. |
 | OBD transport | Bluetooth Classic SPP, bonded ELM327 only, read-only | No scanning, BLE, USB or Wi-Fi; one native worker serializes requests. |
-| OBD values | Speed, throttle (`49`/`11`), fuel rate (`5E`), MAF (`10`), ambient (`46`) | The requested dashboard subset; unsupported PIDs stay hidden. |
-| Economy | 5 km rolling window; ECU fuel rate first, petrol MAF fallback with fuel-cut guard | Matches the car's trip computer on vehicles that report `5E`; show `—` until 0.5 km. |
+| OBD values | Speed, throttle (`49`/`11`), ambient (`46`) | The requested dashboard subset; unsupported PIDs stay hidden. |
+| Fuel economy | Not shown; the rolling MAF/`5E` estimate was removed in 1.2.10 | `5E` is not universal and MAF/AFR was not accurate across fuel types. |
+| OBD lifecycle | Connection stays alive while backgrounded; closed on detach | Returning from navigation keeps OBD speed instead of falling back to GPS. |
 | Weather fallback | Open-Meteo + one-shot device location via the Temperature card | No API key/account; hide the row on any failure. |
 | GPS speed fallback | Poll GPS when speed source is GPS, OBD is unavailable, or the Speed card is off | Asks for location when speed is enabled with GPS as the source; 0 below 2 km/h to suppress stationary drift. |
 | Speed source | OBD-II preferred while connected; GPS fallback, switch in Settings | The user can force GPS even with an adapter connected. |
@@ -232,8 +232,7 @@ Android (Kotlin)
 - [x] Change icon offers Default plus 29 monochrome icons and applies the chosen icon.
 - [x] Accent-tinted dark background changes from green to blue when Blue is chosen.
 - [x] OBD Settings device dropdown and Bluetooth permission action are present.
-- [x] OBD economy/card tests pass (ECU fuel rate and MAF fallback); native
-  ELM327 path compiles.
+- [x] OBD card tests pass; native ELM327 path compiles.
 - [x] Location permission, reverse geocoding and Open-Meteo fallback verified live (Ukiah, 17°C).
 - [x] Temperature row renders below the date and follows the selected OBD/weather source.
 - [x] Circled ring shows song progress; 44 tests include media keys, metadata,
@@ -296,7 +295,7 @@ Android (Kotlin)
    restores the app icon; a chosen stylized icon is a bundled asset and cannot
    become unavailable.
 10. **OBD hardware is untested here.** No ELM327 adapter is available on this
-    machine; the native socket/protocol path compiles and the parser/economy UI is
+    machine; the native socket/protocol path compiles and the parser/UI is
     unit-tested, but a real-car soak test is still required.
 11. **Weather depends on location, permission and network.** Any failure hides
     the row; OBD ambient is always preferred when available.
@@ -506,3 +505,9 @@ Android (Kotlin)
   with `0100`, drains stale input before each command, removes the `0140`
   query, and probes `5E` in the poll loop every 30 cycles while unsupported.
   Bumped to 1.2.9+29.
+- 2026-11-02: Removed the rolling fuel economy completely. `5E` is not reported
+  by every vehicle and the MAF/AFR fallback was not accurate enough across
+  petrol and diesel; the OBD card now shows speed and throttle only. The OBD
+  connection also stays alive while the app is backgrounded and is stopped only
+  on detach, so returning from navigation keeps OBD speed instead of falling
+  back to GPS. Bumped to 1.2.10+30; no APK build was requested.

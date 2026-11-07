@@ -138,7 +138,6 @@ class TelemetryBridge(private val activity: Activity) : MethodChannel.MethodCall
             "connecting" to false,
             "speedKmh" to null,
             "throttle" to null,
-            "maf" to null,
             "ambient" to null,
             "error" to null,
             "updatedAt" to 0L,

@@ -7,9 +7,8 @@ import '../../data/models/bluetooth_power_state.dart';
 import '../../data/models/obd_state.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../data/services/telemetry_bridge.dart';
-import 'obd_economy.dart';
 
-/// Connection lifecycle and rolling economy for the optional ELM327 adapter.
+/// Connection lifecycle for the optional ELM327 adapter.
 ///
 /// Bluetooth Classic SPP only; the adapter must already be paired in Android
 /// Settings. The native side queues the read-only PID requests.
@@ -20,7 +19,6 @@ class ObdController extends ChangeNotifier {
   final TelemetryPlatform _platform;
   final SettingsRepository _settings;
   final DateTime Function() _clock;
-  final ObdEconomy _economy = ObdEconomy();
 
   String? _selectedAddress;
   List<BluetoothDeviceInfo> _devices = const [];
@@ -41,7 +39,6 @@ class ObdController extends ChangeNotifier {
   bool _polling = false;
   bool _connectionFailed = false;
   bool _disposed = false;
-  int? _lastEconomyTimestamp;
 
   String? get selectedAddress => _selectedAddress;
 
@@ -129,14 +126,18 @@ class ObdController extends ChangeNotifier {
   double? get ambientCelsius =>
       _state.connected && isFresh ? _state.ambientCelsius : null;
 
-  double? get economyL100 => isFresh ? _economy.litresPer100Km : null;
-
   void initialize() {
     _selectedAddress = _settings.obdAdapterAddress;
   }
 
   Future<void> start() async {
-    if (_active) return;
+    if (_active) {
+      // The native worker keeps polling while the app is backgrounded. Refresh
+      // the Flutter snapshot immediately on resume so the speed card does not
+      // flash the GPS fallback for a second.
+      unawaited(_poll());
+      return;
+    }
     _active = true;
 
     var attempted = false;
@@ -189,8 +190,6 @@ class ObdController extends ChangeNotifier {
     _bluetoothRetryTimer?.cancel();
     _bluetoothRetryTimer = null;
     _bluetoothRetryAttempts = 0;
-    _lastEconomyTimestamp = null;
-    _economy.reset();
     _state = const ObdState();
     unawaited(_platform.disconnectObd());
     _notify();
@@ -201,8 +200,6 @@ class ObdController extends ChangeNotifier {
     _selectedAddress = address;
     _localError = null;
     _connectionFailed = false;
-    _lastEconomyTimestamp = null;
-    _economy.reset();
     _state = const ObdState();
     await _settings.setObdAdapterAddress(address);
     await _platform.disconnectObd();
@@ -226,8 +223,6 @@ class ObdController extends ChangeNotifier {
     if (_selectedAddress == null) return;
     _connectionFailed = false;
     _localError = null;
-    _lastEconomyTimestamp = null;
-    _economy.reset();
     _state = const ObdState();
     _notify();
     await _platform.disconnectObd();
@@ -427,11 +422,6 @@ class ObdController extends ChangeNotifier {
     _polling = true;
     try {
       final next = await _platform.getObdState();
-      final lostConnection = _state.connected && !next.connected;
-      if (lostConnection) {
-        _economy.reset();
-        _lastEconomyTimestamp = null;
-      }
       _state = next;
       if (next.connected) {
         _connectionFailed = false;
@@ -440,18 +430,6 @@ class ObdController extends ChangeNotifier {
         _connectionFailed = true;
         _pollTimer?.cancel();
         _pollTimer = null;
-      }
-      if (next.connected && next.updatedAt > 0) {
-        if (_lastEconomyTimestamp != next.updatedAt) {
-          _lastEconomyTimestamp = next.updatedAt;
-          _economy.add(
-            at: _clock(),
-            speedKmh: next.speedKmh,
-            mafGps: next.mafGramsPerSecond,
-            throttlePercent: next.throttlePercent,
-            fuelRateLph: next.fuelRateLph,
-          );
-        }
       }
     } catch (_) {
       // Keep the last known state; the next poll may recover.

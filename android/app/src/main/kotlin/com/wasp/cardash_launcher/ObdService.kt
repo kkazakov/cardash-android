@@ -16,9 +16,9 @@ import kotlin.math.min
 /**
  * Minimal read-only ELM327 client over Bluetooth Classic SPP.
  *
- * It deliberately only polls the values CarDash displays: speed, throttle, MAF
- * and ambient temperature. All writes happen through one thread; the Flutter
- * side polls [snapshot] for the latest values.
+ * It deliberately only polls the values CarDash displays: speed, throttle and
+ * ambient temperature. All writes happen through one thread; the Flutter side
+ * polls [snapshot] for the latest values.
  *
  * Connection attempts are bounded and have a watchdog. A cheap adapter that is
  * switched off or out of range must not keep the Bluetooth stack in a permanent
@@ -35,8 +35,6 @@ class ObdService(
         private const val CONNECT_TIMEOUT_MS = 12_000L
         private const val MAX_FAILURES = 3
         private const val AMBIENT_EVERY = 30
-        private const val FUEL_RATE_PROBE_EVERY = 30
-        private const val MAX_FUEL_RATE_MISSES = 5
     }
 
     private val socketLock = Any()
@@ -52,10 +50,6 @@ class ObdService(
     @Volatile private var retryExhausted = false
     @Volatile private var speedKmh: Double? = null
     @Volatile private var throttlePercent: Double? = null
-    @Volatile private var mafGramsPerSecond: Double? = null
-    @Volatile private var fuelRateLph: Double? = null
-    @Volatile private var fuelRateSupported: Boolean? = null
-    private var fuelRateMisses = 0
     @Volatile private var ambientCelsius: Double? = null
     @Volatile private var error: String? = null
     @Volatile private var lastPollAt: Long = 0L
@@ -96,8 +90,6 @@ class ObdService(
             "connecting" to connecting,
             "speedKmh" to speedKmh,
             "throttle" to throttlePercent,
-            "maf" to mafGramsPerSecond,
-            "fuelRateLph" to fuelRateLph,
             "ambient" to ambientCelsius,
             "error" to error,
             "updatedAt" to lastPollAt,
@@ -157,9 +149,6 @@ class ObdService(
                     return
                 }
 
-                fuelRateLph = null
-                fuelRateSupported = null
-                fuelRateMisses = 0
                 handshake()
                 if (!running) {
                     closeSocket()
@@ -248,43 +237,12 @@ class ObdService(
         var tick = 0
         while (running && connected) {
             val speed = readPid("010D", 1)?.firstOrNull()?.toInt()?.and(0xFF)?.toDouble()
-            // PID 5E is the ECU's own fuel rate. It matches the car's trip
-            // computer and is the only reliable source for a diesel engine.
-            // Probe it occasionally when it is unsupported or still unknown so
-            // a slow/unsupported PID cannot add a timeout to every poll.
-            val probeFuelRate =
-                fuelRateSupported == true || tick % FUEL_RATE_PROBE_EVERY == 0
-            val fuelRate = if (probeFuelRate) {
-                readPid("015E", 2)?.let { bytes ->
-                    (((bytes[0].toInt() and 0xFF) shl 8) or (bytes[1].toInt() and 0xFF)) / 20.0
-                }
-            } else {
-                null
-            }
-            if (probeFuelRate) {
-                if (fuelRate != null) {
-                    fuelRateSupported = true
-                    fuelRateMisses = 0
-                } else {
-                    fuelRateMisses++
-                    if (fuelRateMisses >= MAX_FUEL_RATE_MISSES) {
-                        fuelRateSupported = false
-                    }
-                }
-            }
-            // Keep MAF next to speed and fuel rate so a transient sample pairs
-            // the economy inputs as closely as possible.
-            val maf = readPid("0110", 2)?.let { bytes ->
-                (((bytes[0].toInt() and 0xFF) shl 8) or (bytes[1].toInt() and 0xFF)) / 100.0
-            }
             val throttle = readThrottle()
             if (tick % AMBIENT_EVERY == 0) {
                 ambientCelsius = readAmbient()
             }
             speedKmh = speed
-            fuelRateLph = fuelRate
             throttlePercent = throttle
-            mafGramsPerSecond = maf
             lastPollAt = System.currentTimeMillis()
             tick++
             try {
