@@ -91,17 +91,14 @@ PIN Lock (cold start only) / PIN Setup (standalone security route)
 
 ### 3.2 Subpage shell
 
-Every subpage uses `SubpageShell` (`lib/core/widgets/subpage_shell.dart`): fixed left `NavigationSpine`, header with `StatusRibbon`, then the body.
+Every subpage uses `SubpageShell` (`lib/core/widgets/subpage_shell.dart`): a single header row across the full width, then the body directly below with no left rail.
 
-- **Navigation Spine** (`navigation_spine.dart`): `96 / 88 / 78 dp` wide on standard / wide / compact tiers, `20 dp` flat panel radius, `6 dp` padding, hairline border.
-  - Single **Back** tile at the top: `96 dp` tall (`l.dp(96)`), `14 dp` raised radius, no shadow, `32 dp` accent icon + `18 sp` w700 label. Tile contents scale down inside `FittedBox` if needed.
-  - No Home tile and no center brand dots; the rail keeps its width so subpage layout stays stable.
-- **Header** (`subpage_header.dart`): height `84 / 74 / 66 dp`; title `46 sp` w700 (`-1.1` tracking) with optional `18 sp` w500 muted subtitle on the same baseline; optional centered slot for search.
+- **Header** (`subpage_header.dart`): height `84 / 74 / 66 dp`; starts at the left with a raised **`Back` button** (`CockpitButton` `l.dp(56)` tall, `14 dp` radius, `24 dp` arrow + `21 sp` w700 label, `16 dp` horizontal padding), then the title group (`46 sp` w700 `-1.1` tracking + optional `18 sp` w500 muted subtitle) or centered slot for search, and the `StatusRibbon` pinned right.
+- **Body:** starts below the header with `LayoutScale.gap` (`12 / 11 / 10 dp`) and extends the full content width — no left navigation column, no Home button, no center dots.
 - **Status Ribbon** (`status_ribbon.dart`): height `74 / 64 / 60 dp`, `18 dp` radius, flat `surface` fill with `borderStrong` hairline, `18 dp` horizontal padding, `1×24 dp` dividers with `13 dp` side margins.
   - Time `32 sp` w800 tabular (`-0.8`).
   - Optional speed `30 sp` w800 accent + `16 sp` `km/h` muted.
   - Optional temperature icon `21 dp` + `28 sp` w800; switches to `danger` below `3°C`.
-- **Body gap:** `12 / 11 / 10 dp` via `LayoutScale.gap`.
 
 ### 3.3 Shared controls
 
@@ -112,7 +109,7 @@ Every subpage uses `SubpageShell` (`lib/core/widgets/subpage_shell.dart`): fixed
 | `CockpitSwitch` | `104×58 dp` at standard, `44 dp` knob, `1.25 dp` hairline, `160 ms` ease-out. Off = `surfaceLayer` + `borderStrong`; on = accent fill with `accentInk` knob and accent check icon. |
 | `CockpitSegmented` | `14 dp` outer radius with `surfaceLayer` tray, `4 dp` inset, `52 dp` option height, `10 dp` inner radius, `21 sp` w700 labels, accent selected fill with soft glow, optional sublabel. |
 | `AppChip` | Real app icon bytes when available; otherwise a deterministic tonal plate (`24%` icon-size radius, `54%` fallback glyph) seeded by package name. |
-| `BrandDots` | `3×3` accent dot grid; used as the brand mark on the lock and PIN setup screens (not on the navigation spine). |
+| `BrandDots` | `3×3` accent dot grid; used as the brand mark on the lock and PIN setup screens. |
 | `Pressable` | Unified touch feedback (`~0.96–0.985` scale, short duration) and semantics label for tappable surfaces. |
 
 ---
@@ -313,11 +310,11 @@ All live numeric text uses `FontFeature.tabularFigures()`. Text theme defaults i
 
 ### 5.3 LayoutScale (`layout_scale.dart`)
 
-| Tier | Rule | Scale | Outer H/V | Gap | Spine | Header | Ribbon | Home left column |
-|---|---|---|---|---|---|---|---|---|
-| **Standard** | `w ≥ 1120 && h ≥ 740` | `1.00` | `18 / 16` | `12` | `96` | `84` | `74` | `492` |
-| **Wide** | `w ≥ 1120 && h < 740` | `0.92` | `16 / 12` | `11` | `88` | `74` | `64` | `464` |
-| **Compact** | `w < 1120 || h < 740` | `0.82` | `12 / 10` | `10` | `78` | `66` | `60` | `404` (`isCompact`) |
+| Tier | Rule | Scale | Outer H/V | Gap | Header | Ribbon | Home left column |
+|---|---|---|---|---|---|---|---|
+| **Standard** | `w ≥ 1120 && h ≥ 740` | `1.00` | `18 / 16` | `12` | `84` | `74` | `492` |
+| **Wide** | `w ≥ 1120 && h < 740` | `0.92` | `16 / 12` | `11` | `74` | `64` | `464` |
+| **Compact** | `w < 1120 || h < 740` | `0.82` | `12 / 10` | `10` | `66` | `60` | `404` (`isCompact`) |
 
 - `l.dp(value)` scales from the `1280×800` base; `l.sp(value)` scales positive font sizes and floors them at `16 sp`; negative tracking passes through with its sign preserved.
 - The compact tier is the 10-inch readability pass: slimmer chrome and left column while keeping the 16 sp caption floor, `≥46 dp` volume steps and full touch targets.
@@ -330,7 +327,7 @@ All live numeric text uses `FontFeature.tabularFigures()`. Text theme defaults i
 | Area | Files |
 |---|---|
 | Theme tokens & scaling | `lib/core/theme/app_colors.dart`, `accent_choice.dart`, `app_theme.dart`, `layout_scale.dart` |
-| Shared controls | `lib/core/widgets/cockpit_panel.dart`, `cockpit_button.dart`, `cockpit_switch.dart`, `cockpit_segmented.dart`, `navigation_spine.dart`, `status_ribbon.dart`, `subpage_header.dart`, `subpage_shell.dart`, `app_chip.dart`, `app_icon.dart`, `app_icon_image.dart`, `brand_dots.dart`, `pressable.dart`, `overlay_sheet.dart` |
+| Shared controls | `lib/core/widgets/cockpit_panel.dart`, `cockpit_button.dart`, `cockpit_switch.dart`, `cockpit_segmented.dart`, `status_ribbon.dart`, `subpage_header.dart`, `subpage_shell.dart`, `app_chip.dart`, `app_icon.dart`, `app_icon_image.dart`, `brand_dots.dart`, `pressable.dart`, `overlay_sheet.dart` |
 | Home | `lib/features/home/home_screen.dart`, `clock_bar.dart`, `status_cluster.dart`, `speed_pod.dart`, `media_deck.dart`, `launch_grid.dart`, `launch_tile.dart`, `music_equalizer.dart`, `marquee_text.dart`, `home_hint.dart`, `night_mode_overlay.dart` |
 | Settings | `lib/features/settings/settings_hub_screen.dart`, `settings_widgets.dart`, `general_settings_screen.dart`, `home_buttons_screen.dart`, `media_settings_screen.dart`, `car_data_screen.dart`, `bluetooth_picker_sheet.dart`, `security_settings_screen.dart`, `updates_settings_screen.dart` |
 | Apps & overlays | `lib/features/apps/all_apps_screen.dart`, `app_picker_sheet.dart`, `lib/features/home/pinned_app_actions.dart`, `style_icon_choices.dart` |
@@ -343,7 +340,7 @@ All live numeric text uses `FontFeature.tabularFigures()`. Text theme defaults i
 - **No radial speed ellipse/arc or GPS caption** in `SpeedPod`; the source pill and optional OBD-II throttle row carry the context.
 - **No ellipsis on launch tile labels**; scale down inside a single-text `FittedBox` (never wrap a `Row` + `Expanded` in a `FittedBox` — unbounded width crash).
 - **No thick 2.5 dp outlines, 30 dp panel radii, heavy blurs or decorative continuous animation.**
-- **No Home tile or center dots in the subpage Navigation Spine**; Back is the only spine action and subpages return home via Android back/navigation.
+- **No left rail on subpages**: Back lives beside the title in `SubpageHeader`, and `SubpageShell` gives content the full width below the header.
 - **No Jellyfin code, screens, settings, permissions, dependencies or Home tiles.**
 - **No change to widget positions or core behavior** in the Mica pass: cold-start-only PIN, night overlay, OBD/GPS/weather sources, FYT/Syu volume settle window, media session polling, and GitHub release updates remain intact.
 - Use `context.colors` and `context.layout` tokens everywhere; hard-code no palette colors in feature widgets.

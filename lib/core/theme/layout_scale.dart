@@ -8,7 +8,6 @@ class LayoutScale {
     required this.outerHorizontal,
     required this.outerVertical,
     required this.gap,
-    required this.spineWidth,
     required this.headerHeight,
     required this.ribbonHeight,
     required this.homeLeftWidth,
@@ -19,7 +18,6 @@ class LayoutScale {
   final double outerHorizontal;
   final double outerVertical;
   final double gap;
-  final double spineWidth;
   final double headerHeight;
   final double ribbonHeight;
   final double homeLeftWidth;
@@ -31,7 +29,6 @@ class LayoutScale {
     outerHorizontal: 18,
     outerVertical: 16,
     gap: 12,
-    spineWidth: 96,
     headerHeight: 84,
     ribbonHeight: 74,
     homeLeftWidth: 492,
@@ -43,7 +40,6 @@ class LayoutScale {
     outerHorizontal: 16,
     outerVertical: 12,
     gap: 11,
-    spineWidth: 88,
     headerHeight: 74,
     ribbonHeight: 64,
     homeLeftWidth: 464,
@@ -55,7 +51,6 @@ class LayoutScale {
     outerHorizontal: 12,
     outerVertical: 10,
     gap: 10,
-    spineWidth: 78,
     headerHeight: 66,
     ribbonHeight: 60,
     homeLeftWidth: 404,

@@ -7,7 +7,7 @@ _Last updated: 2026-12-15_
 CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car tablet. The **Mica** redesign keeps the Horizon cockpit geometry and restyles every screen with cool Basalt (dark) and Mist (light) palettes, hairline outlines, tighter radii, quieter typography, tonal shortcut plates and a denser compact tier:
 
 - **Home cockpit**: one page, no app bar, no dock, no pages. Full-width top bar with an `82 sp` clock, date + temperature tag, Wi-Fi/battery status pill and a standalone **Settings** button (with yellow update badge). Left instrument column: clean **Speed Pod** (`100 sp` readout with source pill and optional OBD-II throttle bar; no gauge arc or GPS caption) and **Media Deck** (tonal cover tile, now-playing title/artist, previous/play-pause/next, volume fader with `−`/`+`, mute toggle, diagnostics long-press, fixed-volume banner and unconfirmed `%?`). Right **Launch Deck**: adaptive `2×2`, `2×3` pilot, `3×3` mini, `4×3` vertical or `4×4` dense tiles for up to 16 buttons including All apps; fixed slots use tonal icon plates.
-- **Shared subpage shell**: fixed left **Navigation Spine** with a single slim `Back` tile (no Home button or center dots), `SubpageHeader` with title/subtitle and slim top-right **StatusRibbon** (time, optional speed and temperature).
+- **Shared subpage shell**: `SubpageHeader` places a raised `Back` button beside the title/subtitle with a centered optional search slot and slim top-right **StatusRibbon** (time, optional speed and temperature); the body spans the full content width below (no left rail).
 - **Settings Hub**: five raised tiles with tonal icon plates and low-opacity glyph watermarks — General, Media, Car data, Security, Updates. Each opens a dedicated panel:
   - **General**: Light/Dark/Auto theme cards + Auto schedule pills, accent color circles, keep-awake switch, battery switch, Home-buttons editor, default-home role.
   - **Media**: notification access state, grant/open action, active media-session readout.
@@ -29,7 +29,7 @@ CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car t
 | Touch & text floors | Base sizes: switches 104×58 dp, action buttons 50–66 dp, settings rows ≥84 dp; driving text ≥22 sp; hero values 82–216 sp; compact text never below 16 sp. |
 | Home layout | Fixed left instrument column `492 dp` (464 / 404 scaled); adaptive launch deck fills remaining width; partial rows remain bottom-anchored; labels live inside tiles. |
 | Home buttons | `SlotType` has exactly Navigation, Music and Radio app slots + pinned apps + always-last All apps; cap 16 total. |
-| Navigation | Every subpage uses `SubpageShell` (spine + header + ribbon); standalone PIN setup uses a `Back` pill header. |
+| Navigation | Every subpage uses `SubpageShell` (header with Back/title/ribbon + full-width body); standalone PIN setup uses a `Back` pill header. |
 | Media source | System `MediaSession` only (`SystemController` + `MediaBridge` read-only metadata). CarDash never publishes its own session or foreground playback service. |
 | Volume | FYT/Syu vendor module when present, then Android stream absolute/relative writes and fixed-volume detection; UI settle window 1.6 s; diagnostics long-press. |
 | OBD | Bluetooth Classic SPP, bonded-only, read-only, serialized `cardash-bluetooth` worker, background connection retention, bounded retries (3 attempts / 12 s watchdog), picker hides unlikely devices until Show all. |
