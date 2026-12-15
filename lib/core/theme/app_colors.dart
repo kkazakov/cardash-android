@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'accent_choice.dart';
 
-/// CarDash Horizon design tokens: Deep Petrol dark and warm porcelain light.
+/// CarDash Horizon design tokens: graphite dark and ice light.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -46,17 +46,17 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color shadow;
 
   static const dark = AppColors(
-    canvas: Color(0xFF0A0E11),
-    canvasDeep: Color(0xFF06090B),
-    surface: Color(0xFF12191F),
-    surfaceStrong: Color(0xFF18232B),
-    surfaceLayer: Color(0xFF1F2C36),
-    border: Color(0xFF24323C),
-    borderStrong: Color(0xFF3F5563),
-    borderBright: Color(0xFF557082),
-    ink: Color(0xFFF4F8F7),
-    inkMuted: Color(0xFFAEBDC6),
-    inkDim: Color(0xFF728591),
+    canvas: Color(0xFF0A1020),
+    canvasDeep: Color(0xFF060A12),
+    surface: Color(0xFF141D2B),
+    surfaceStrong: Color(0xFF202D40),
+    surfaceLayer: Color(0xFF2A3A50),
+    border: Color(0xFF233044),
+    borderStrong: Color(0xFF34465E),
+    borderBright: Color(0xFF647D98),
+    ink: Color(0xFFF6F9FF),
+    inkMuted: Color(0xFFBDCDDF),
+    inkDim: Color(0xFF9DAFC6),
     accent: Color(0xFF6BE8BE),
     accentInk: Color(0xFF042119),
     accentSoft: Color(0xFF103329),
@@ -67,17 +67,17 @@ class AppColors extends ThemeExtension<AppColors> {
   );
 
   static const light = AppColors(
-    canvas: Color(0xFFEDECE5),
-    canvasDeep: Color(0xFFE4E2D8),
-    surface: Color(0xFFF8F7F1),
+    canvas: Color(0xFFEAF0F7),
+    canvasDeep: Color(0xFFD8E2EE),
+    surface: Color(0xFFF5F8FD),
     surfaceStrong: Color(0xFFFFFFFF),
-    surfaceLayer: Color(0xFFEFEEE7),
-    border: Color(0xFFD3D1C5),
-    borderStrong: Color(0xFFA3A79E),
-    borderBright: Color(0xFF6D7975),
-    ink: Color(0xFF0F1719),
-    inkMuted: Color(0xFF435357),
-    inkDim: Color(0xFF67777B),
+    surfaceLayer: Color(0xFFE3EBF5),
+    border: Color(0xFFD4DEEA),
+    borderStrong: Color(0xFFBDCCDE),
+    borderBright: Color(0xFF7186A0),
+    ink: Color(0xFF101D30),
+    inkMuted: Color(0xFF3B4E66),
+    inkDim: Color(0xFF52657D),
     accent: Color(0xFF11795B),
     accentInk: Color(0xFFFFFFFF),
     accentSoft: Color(0xFFD6ECE5),
@@ -98,25 +98,43 @@ class AppColors extends ThemeExtension<AppColors> {
   static AppColors darkFor(AccentChoice accent) {
     final tint = accent.darkAccent;
     return dark.copyWith(
-      // Subtle accent tint keeps the chosen accent visible in the dark chrome.
-      canvas: Color.alphaBlend(tint.withValues(alpha: 0.055), dark.canvas),
-      canvasDeep: Color.alphaBlend(
-        tint.withValues(alpha: 0.035),
-        dark.canvasDeep,
-      ),
-      surface: Color.alphaBlend(tint.withValues(alpha: 0.035), dark.surface),
-      surfaceStrong: Color.alphaBlend(
-        tint.withValues(alpha: 0.03),
-        dark.surfaceStrong,
-      ),
-      surfaceLayer: Color.alphaBlend(
-        tint.withValues(alpha: 0.035),
-        dark.surfaceLayer,
-      ),
-      border: Color.alphaBlend(tint.withValues(alpha: 0.08), dark.border),
+      // Tint the backdrop, not the instruments or the text on them.
+      canvas: Color.alphaBlend(tint.withValues(alpha: 0.035), dark.canvas),
       accent: accent.darkAccent,
       accentInk: accent.darkInk,
       accentSoft: accent.darkSoft,
+    );
+  }
+
+  /// One directional finish for touch surfaces. Passive instruments stay flat.
+  BoxDecoration raisedSurface({
+    required double radius,
+    required double borderWidth,
+    Color? fill,
+    Color? stroke,
+    bool shadowed = true,
+  }) {
+    final base = fill ?? surfaceStrong;
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          base,
+          Color.alphaBlend(canvasDeep.withValues(alpha: 0.22), base),
+        ],
+      ),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: stroke ?? borderStrong, width: borderWidth),
+      boxShadow: shadowed
+          ? [
+              BoxShadow(
+                color: shadow.withValues(alpha: 0.09),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ]
+          : null,
     );
   }
 
@@ -198,11 +216,9 @@ BoxDecoration homeBackground(AppColors colors, Brightness brightness) {
   final isDark = brightness == Brightness.dark;
   return BoxDecoration(
     gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: isDark
-          ? [colors.canvas, colors.canvasDeep]
-          : [colors.canvas, colors.canvasDeep],
+      begin: isDark ? Alignment.topLeft : Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [colors.canvas, colors.canvasDeep],
     ),
   );
 }

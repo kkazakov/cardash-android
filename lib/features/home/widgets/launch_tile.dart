@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/accent_choice.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/layout_scale.dart';
 import '../../../core/widgets/app_icon.dart';
@@ -49,7 +50,7 @@ class LaunchTile extends StatelessWidget {
     final l = context.layout;
     final active = spec.showEqualizer;
     final placeholder = !spec.assigned;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final brightness = Theme.of(context).brightness;
 
     final double chipSize;
     final double iconSize;
@@ -63,7 +64,7 @@ class LaunchTile extends StatelessWidget {
       case LaunchTileStyle.hero:
         chipSize = 120 * l.scale;
         iconSize = 62 * l.scale;
-        radius = 30;
+        radius = 20;
         titleSize = l.sp(36);
         subtitleSize = l.sp(24);
         gap = l.dp(18);
@@ -71,7 +72,7 @@ class LaunchTile extends StatelessWidget {
       case LaunchTileStyle.pilot:
         chipSize = 112 * l.scale;
         iconSize = 56 * l.scale;
-        radius = 28;
+        radius = 18;
         titleSize = l.sp(34);
         subtitleSize = l.sp(22);
         gap = l.dp(16);
@@ -79,7 +80,7 @@ class LaunchTile extends StatelessWidget {
       case LaunchTileStyle.mini:
         chipSize = 68 * l.scale;
         iconSize = 34 * l.scale;
-        radius = 24;
+        radius = 16;
         titleSize = l.sp(28);
         subtitleSize = l.sp(20);
         gap = l.dp(12);
@@ -87,7 +88,7 @@ class LaunchTile extends StatelessWidget {
       case LaunchTileStyle.vertical:
         chipSize = 72 * l.scale;
         iconSize = 38 * l.scale;
-        radius = 24;
+        radius = 16;
         titleSize = l.sp(26);
         subtitleSize = null;
         gap = l.dp(12);
@@ -95,22 +96,26 @@ class LaunchTile extends StatelessWidget {
       case LaunchTileStyle.dense:
         chipSize = 66 * l.scale;
         iconSize = 36 * l.scale;
-        radius = 24;
+        radius = 16;
         titleSize = l.sp(24);
         subtitleSize = null;
         gap = l.dp(10);
         horizontal = false;
     }
 
-    final surfaceFill = active
-        ? colors.accentSoft
-        : (placeholder ? colors.surface : colors.surfaceStrong);
-    final strokeColor = active
-        ? colors.accent
-        : (placeholder
-              ? colors.accent.withValues(alpha: 0.42)
-              : colors.borderStrong);
-    final strokeWidth = l.dp(active ? 3 : 2.5);
+    // Color anchors distinguish the main shortcuts at a glance. A playing
+    // session takes precedence and uses the driver's chosen accent.
+    final tint = switch (spec.iconAsset) {
+      'assets/icons/navigation.svg' => AccentChoice.blue,
+      'assets/icons/radio.svg' => AccentChoice.amber,
+      'assets/icons/layout-grid.svg' => AccentChoice.violet,
+      _ => null,
+    };
+    final glyph = tint?.accentFor(brightness) ?? colors.accent;
+    final chipFill = Color.alphaBlend(
+      glyph.withValues(alpha: 0.13),
+      colors.surfaceStrong,
+    );
 
     final semantics = StringBuffer(spec.title);
     if (spec.subtitle != null && spec.subtitle!.isNotEmpty) {
@@ -128,22 +133,22 @@ class LaunchTile extends StatelessWidget {
         ? AppIconImage(bytes: spec.iconBytes, size: iconSize * 0.95)
         : AppIcon(
             spec.iconAsset,
-            size: iconSize,
+            size: iconSize * 1.12,
             color: active
                 ? colors.accentInk
-                : (placeholder ? colors.inkMuted : colors.ink),
+                : (placeholder ? colors.inkMuted : glyph),
           );
 
     final chip = Container(
       width: chipSize,
       height: chipSize,
       decoration: BoxDecoration(
-        color: active ? colors.accent : colors.surfaceLayer,
-        borderRadius: BorderRadius.circular(chipSize * 0.27),
-        border: Border.all(
-          color: active ? colors.accent : colors.border,
-          width: l.dp(1.5),
-        ),
+        color: active
+            ? colors.accent
+            : (placeholder || spec.iconBytes != null
+                  ? colors.surfaceLayer
+                  : chipFill),
+        borderRadius: BorderRadius.circular(chipSize * 0.23),
       ),
       alignment: Alignment.center,
       child: iconWidget,
@@ -157,8 +162,8 @@ class LaunchTile extends StatelessWidget {
       style: TextStyle(
         fontFamily: 'Manrope',
         fontSize: titleSize,
-        fontWeight: FontWeight.w800,
-        fontVariations: const [FontVariation('wght', 800)],
+        fontWeight: FontWeight.w700,
+        fontVariations: const [FontVariation('wght', 700)],
         height: 1.12,
         letterSpacing: l.sp(-0.3),
         color: active ? colors.accent : colors.ink,
@@ -178,7 +183,7 @@ class LaunchTile extends StatelessWidget {
               fontWeight: FontWeight.w600,
               fontVariations: const [FontVariation('wght', 600)],
               height: 1.2,
-              color: placeholder || active ? colors.accent : colors.inkMuted,
+              color: placeholder ? colors.accent : colors.inkMuted,
             ),
           );
 
@@ -227,40 +232,23 @@ class LaunchTile extends StatelessWidget {
         ? EdgeInsets.symmetric(horizontal: l.dp(16), vertical: l.dp(12))
         : EdgeInsets.symmetric(horizontal: l.dp(10), vertical: l.dp(14));
 
+    final r = l.dp(radius);
     final inner = Container(
       padding: padding,
-      decoration: BoxDecoration(
-        color: placeholder ? null : surfaceFill,
-        gradient: (placeholder || !active)
-            ? (placeholder
-                  ? null
-                  : LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color.alphaBlend(
-                          Colors.white.withValues(alpha: isDark ? 0.05 : 0.0),
-                          surfaceFill,
-                        ),
-                        surfaceFill,
-                      ],
-                    ))
-            : null,
-        borderRadius: BorderRadius.circular(l.dp(radius)),
-        border: placeholder
-            ? null
-            : Border.all(color: strokeColor, width: strokeWidth),
-        boxShadow: placeholder
-            ? null
-            : [
-                BoxShadow(
-                  color: colors.shadow.withValues(alpha: isDark ? 0.30 : 0.08),
-                  blurRadius: l.dp(16),
-                  offset: Offset(0, l.dp(5)),
-                ),
-              ],
-      ),
-      alignment: horizontal ? Alignment.centerLeft : Alignment.center,
+      decoration: placeholder
+          ? BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(r),
+            )
+          : colors.raisedSurface(
+              radius: r,
+              borderWidth: l.dp(active ? 3 : 2.5),
+              fill: active ? colors.accentSoft : null,
+              stroke: active ? colors.accent : null,
+            ),
+      alignment: horizontal && !placeholder
+          ? Alignment.centerLeft
+          : Alignment.center,
       child: body,
     );
 
@@ -269,20 +257,12 @@ class LaunchTile extends StatelessWidget {
         Positioned.fill(
           child: placeholder
               ? CustomPaint(
-                  painter: _DashedBorderPainter(
-                    color: strokeColor,
-                    strokeWidth: strokeWidth,
-                    radius: l.dp(radius),
+                  foregroundPainter: _DashedBorderPainter(
+                    color: colors.accent.withValues(alpha: 0.52),
+                    strokeWidth: l.dp(2),
+                    radius: r,
                   ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(l.dp(radius)),
-                    ),
-                    alignment: Alignment.center,
-                    padding: padding,
-                    child: body,
-                  ),
+                  child: inner,
                 )
               : inner,
         ),

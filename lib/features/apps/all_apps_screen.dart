@@ -74,7 +74,7 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
                 fontFamily: 'Manrope',
                 fontSize: l.sp(24),
                 fontWeight: FontWeight.w600,
-                color: colors.inkDim,
+                color: colors.inkMuted,
               ),
               filled: true,
               fillColor: colors.surfaceStrong,
@@ -108,14 +108,14 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
                 vertical: l.dp(20),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(l.dp(23)),
+                borderRadius: BorderRadius.circular(l.dp(16)),
                 borderSide: BorderSide(
                   color: colors.borderStrong,
                   width: l.dp(2),
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(l.dp(23)),
+                borderRadius: BorderRadius.circular(l.dp(16)),
                 borderSide: BorderSide(color: colors.accent, width: l.dp(2.5)),
               ),
             ),
@@ -272,7 +272,7 @@ class _AppDeckCard extends StatelessWidget {
     final l = context.layout;
     return CockpitPanel(
       raised: true,
-      radius: 24,
+      radius: 16,
       borderColor: colors.borderBright,
       borderWidth: 2.5,
       padding: EdgeInsets.symmetric(horizontal: l.dp(18), vertical: l.dp(12)),
@@ -295,8 +295,8 @@ class _AppDeckCard extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: l.sp(28),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.12,
                     letterSpacing: l.sp(-0.3),
                     color: colors.ink,
@@ -323,8 +323,8 @@ class _AppDeckCard extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: l.sp(17),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
                         height: 1.1,
                         color: colors.accent,
                       ),

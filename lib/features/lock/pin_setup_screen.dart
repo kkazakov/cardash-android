@@ -236,8 +236,8 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                           vertical: l.dp(8),
                         ),
                         decoration: BoxDecoration(
-                          color: colors.surface,
-                          borderRadius: BorderRadius.circular(999),
+                          color: colors.accentSoft,
+                          borderRadius: BorderRadius.circular(l.dp(14)),
                           border: Border.all(
                             color: colors.borderStrong,
                             width: l.dp(2),
@@ -319,7 +319,7 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                       SizedBox(
                         width: l.dp(548),
                         child: CockpitPanel(
-                          radius: 36,
+                          radius: 24,
                           padding: EdgeInsets.symmetric(
                             horizontal: l.dp(34),
                             vertical: l.dp(26),

@@ -49,7 +49,7 @@ class LayoutScale {
     homeLeftWidth: 472,
   );
 
-  /// Compact 7–8 inch 1024×600 tier.
+  /// Compact 1024×600 tier, including low-resolution 10-inch head units.
   static const compact = LayoutScale(
     scale: 0.80,
     outerHorizontal: 12,
@@ -75,8 +75,11 @@ class LayoutScale {
   /// Scales a logical dp dimension from the 1280×800 base design.
   double dp(double value) => value * scale;
 
-  /// Scales a font size from the 1280×800 base design.
-  double sp(double value) => value * scale;
+  /// Keep captions legible at dashboard distance. Tracking uses signed values.
+  double sp(double value) {
+    final scaled = value * scale;
+    return value > 0 && scaled < 16 ? 16 : scaled;
+  }
 }
 
 extension LayoutScaleContext on BuildContext {

@@ -16,7 +16,7 @@ class CockpitSegmentOption {
   final String? sublabel;
 }
 
-/// Large segmented pill control (replaces dropdowns and small toggles).
+/// Large segmented control for mutually exclusive choices.
 class CockpitSegmented extends StatelessWidget {
   const CockpitSegmented({
     super.key,
@@ -63,7 +63,7 @@ class CockpitSegmented extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected ? colors.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(l.dp(12)),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -76,8 +76,8 @@ class CockpitSegmented extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: labelFont,
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.1,
                     color: isSelected
                         ? colors.accentInk
@@ -119,9 +119,9 @@ class CockpitSegmented extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(l.dp(5)),
         decoration: BoxDecoration(
-          color: colors.surfaceLayer,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+          color: colors.canvasDeep,
+          borderRadius: BorderRadius.circular(l.dp(18)),
+          border: Border.all(color: colors.border, width: l.dp(2)),
         ),
         child: Row(
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,

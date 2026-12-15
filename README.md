@@ -18,6 +18,8 @@ Each release attaches `cardash-android-<version>.apk`. The in-app updater checks
 
 ## Screenshots
 
+Flutter renders with sample apps, media and vehicle data. The 16-button view shows the compact 1024×600 layout; the others are 1280×800.
+
 | Home · dark | Home · light |
 |---|---|
 | ![CarDash dark home](docs/screenshots/home-dark.png) | ![CarDash light home](docs/screenshots/home-light.png) |
@@ -50,6 +52,10 @@ Each release attaches `cardash-android-<version>.apk`. The in-app updater checks
 |---|---|
 | ![Bluetooth picker](docs/screenshots/bluetooth-picker.png) | ![Pinned app menu](docs/screenshots/pinned-app-menu.png) |
 
+| Home buttons | Change icon |
+|---|---|
+| ![Home button editor](docs/screenshots/settings-home-buttons.png) | ![Pinned app icon picker](docs/screenshots/pinned-app-style.png) |
+
 | Cold-start PIN lock | PIN setup |
 |---|---|
 | ![PIN lock](docs/screenshots/pin-lock.png) | ![PIN setup](docs/screenshots/pin-setup.png) |
@@ -74,7 +80,7 @@ Each release attaches `cardash-android-<version>.apk`. The in-app updater checks
 - **Music equalizer** — the Music tile shows an animated three-bar equalizer only while another app reports active playback; CarDash ignores any stale session owned by its own package.
 - **PIN protection** — optional four-digit PIN stored as a salted PBKDF2 hash in Keystore-backed storage. Requested only when the launcher process cold-starts; never re-locks on resume, screen-off, or app switches.
 - **Night mode** — long-press empty Home background for a pure-black screen with a very dim `216 sp` clock, date, temperature and dismiss hint; tap anywhere to return.
-- **Themes and accents** — Deep Petrol dark and warm porcelain light themes; accent choices **Mint** (default), **Sky**, **Amber**, **Rose**, **Violet**, **Teal**.
+- **Themes and accents** — graphite dark and ice light themes. A graduated speed dial, color-coded shortcuts and higher-contrast captions make readings easier to distinguish on a 10-inch display. Choose **Mint** (default), **Sky**, **Amber**, **Rose**, **Violet** or **Teal** for active controls.
 - **Keep screen awake** — on by default through the Settings switch; no wake-lock permission.
 - **Updates** — public GitHub release check with a yellow badge on the Settings button and an Updates panel; never installs silently.
 - **Standard Android home role** — no overlay, kiosk or root. CarDash also runs as a normal app without the HOME role.

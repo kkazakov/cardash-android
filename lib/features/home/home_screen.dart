@@ -159,29 +159,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             const _FirstRunLauncherTip(),
-            Positioned(
-              top: -190,
-              right: -120,
-              child: IgnorePointer(
-                child: Container(
-                  width: 560,
-                  height: 560,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        colors.accent.withValues(
-                          alpha: theme.brightness == Brightness.dark
-                              ? 0.13
-                              : 0.07,
-                        ),
-                        colors.accent.withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(

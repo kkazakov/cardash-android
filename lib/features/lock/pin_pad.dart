@@ -38,11 +38,11 @@ class PinDots extends StatelessWidget {
               shape: BoxShape.circle,
               color: index < filled
                   ? (error ? colors.danger : colors.accent)
-                  : Colors.transparent,
+                  : colors.canvasDeep,
               border: Border.all(
                 color: index < filled
                     ? (error ? colors.danger : colors.accent)
-                    : colors.borderStrong,
+                    : colors.borderBright,
                 width: l.dp(3),
               ),
             ),
@@ -153,35 +153,16 @@ class _DigitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fill = colors.surfaceStrong;
     return Pressable(
       onTap: onTap,
       semanticLabel: 'Digit $label',
       pressedScale: 0.95,
       child: Container(
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
-                fill,
-              ),
-              fill,
-            ],
-          ),
-          borderRadius: BorderRadius.circular(l.dp(26)),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2.5)),
-          boxShadow: [
-            BoxShadow(
-              color: colors.shadow.withValues(alpha: isDark ? 0.32 : 0.09),
-              blurRadius: l.dp(14),
-              offset: Offset(0, l.dp(5)),
-            ),
-          ],
+        decoration: colors.raisedSurface(
+          radius: l.dp(16),
+          borderWidth: l.dp(2.5),
+          shadowed: false,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -192,8 +173,8 @@ class _DigitButton extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: l.sp(54),
-                fontWeight: FontWeight.w800,
-                fontVariations: const [FontVariation('wght', 800)],
+                fontWeight: FontWeight.w700,
+                fontVariations: const [FontVariation('wght', 700)],
                 height: 1,
                 color: colors.ink,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -222,14 +203,14 @@ class _BackspaceButton extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(l.dp(26)),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+          color: colors.accentSoft,
+          borderRadius: BorderRadius.circular(l.dp(16)),
+          border: Border.all(color: colors.accentSoft, width: l.dp(2)),
         ),
         child: Icon(
           Icons.backspace_outlined,
           size: l.dp(46),
-          color: colors.inkMuted,
+          color: colors.accent,
         ),
       ),
     );

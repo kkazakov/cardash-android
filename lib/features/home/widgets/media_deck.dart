@@ -110,19 +110,34 @@ class _MediaDeckState extends State<MediaDeck> {
                               width: 150 * s,
                               height: 150 * s,
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
+                                // Fine record grooves around the static music glyph.
+                                gradient: RadialGradient(
                                   colors: [
                                     colors.accentSoft,
+                                    colors.canvasDeep,
+                                    colors.canvasDeep,
+                                    colors.borderStrong,
+                                    colors.canvasDeep,
+                                    colors.canvasDeep,
+                                    colors.borderStrong,
+                                    colors.canvasDeep,
+                                    colors.canvasDeep,
                                     colors.surfaceLayer,
                                   ],
+                                  stops: const [
+                                    0.56,
+                                    0.57,
+                                    0.67,
+                                    0.69,
+                                    0.70,
+                                    0.79,
+                                    0.81,
+                                    0.82,
+                                    0.94,
+                                    0.95,
+                                  ],
                                 ),
-                                borderRadius: BorderRadius.circular(24 * s),
-                                border: Border.all(
-                                  color: colors.borderStrong,
-                                  width: 2 * s,
-                                ),
+                                borderRadius: BorderRadius.circular(18 * s),
                               ),
                               alignment: Alignment.center,
                               child: AppIcon(
@@ -143,10 +158,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontFamily: 'Manrope',
-                                      fontSize: 20 * s,
-                                      fontWeight: FontWeight.w800,
+                                      fontSize: math.max(16, 20 * s),
+                                      fontWeight: FontWeight.w700,
                                       fontVariations: const [
-                                        FontVariation('wght', 800),
+                                        FontVariation('wght', 700),
                                       ],
                                       height: 1.1,
                                       color: hasTitle
@@ -164,9 +179,9 @@ class _MediaDeckState extends State<MediaDeck> {
                                       style: TextStyle(
                                         fontFamily: 'Manrope',
                                         fontSize: 36 * s,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w700,
                                         fontVariations: const [
-                                          FontVariation('wght', 800),
+                                          FontVariation('wght', 700),
                                         ],
                                         height: 1.1,
                                         letterSpacing: -0.8 * s,
@@ -208,7 +223,7 @@ class _MediaDeckState extends State<MediaDeck> {
                               asset: 'assets/icons/skip-back.svg',
                               semanticLabel: 'Previous track',
                               size: 72 * s,
-                              iconSize: 32 * s,
+                              iconSize: 36 * s,
                               onTap: widget.onPrevious,
                               scale: s,
                             ),
@@ -225,26 +240,13 @@ class _MediaDeckState extends State<MediaDeck> {
                                 decoration: BoxDecoration(
                                   color: colors.accent,
                                   shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: colors.shadow.withValues(
-                                        alpha:
-                                            Theme.of(context).brightness ==
-                                                Brightness.dark
-                                            ? 0.38
-                                            : 0.16,
-                                      ),
-                                      blurRadius: 24 * s,
-                                      offset: Offset(0, 8 * s),
-                                    ),
-                                  ],
                                 ),
                                 alignment: Alignment.center,
                                 child: Icon(
                                   widget.isMusicPlaying
                                       ? Icons.pause_rounded
                                       : Icons.play_arrow_rounded,
-                                  size: 44 * s,
+                                  size: 50 * s,
                                   color: colors.accentInk,
                                 ),
                               ),
@@ -254,7 +256,7 @@ class _MediaDeckState extends State<MediaDeck> {
                               asset: 'assets/icons/skip-forward.svg',
                               semanticLabel: 'Next track',
                               size: 72 * s,
-                              iconSize: 32 * s,
+                              iconSize: 36 * s,
                               onTap: widget.onNext,
                               scale: s,
                             ),
@@ -333,7 +335,7 @@ class _MediaDeckState extends State<MediaDeck> {
                                           maxLines: 1,
                                           style: TextStyle(
                                             fontFamily: 'Manrope',
-                                            fontSize: 20 * s,
+                                            fontSize: math.max(16, 20 * s),
                                             fontWeight: FontWeight.w600,
                                             fontVariations: const [
                                               FontVariation('wght', 600),
@@ -380,7 +382,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                                             .ellipsis,
                                                         style: TextStyle(
                                                           fontFamily: 'Manrope',
-                                                          fontSize: 21 * s,
+                                                          fontSize: math.max(
+                                                            16,
+                                                            21 * s,
+                                                          ),
                                                           fontWeight:
                                                               FontWeight.w700,
                                                           fontVariations:
@@ -407,7 +412,7 @@ class _MediaDeckState extends State<MediaDeck> {
                                                         _muted
                                                             ? 'assets/icons/volume-x.svg'
                                                             : 'assets/icons/volume-2.svg',
-                                                        size: 26 * s,
+                                                        size: 30 * s,
                                                         color: _muted
                                                             ? colors.accent
                                                             : colors.inkMuted,
@@ -461,7 +466,7 @@ class _MediaDeckState extends State<MediaDeck> {
                                                     activeTrackColor:
                                                         colors.accent,
                                                     inactiveTrackColor:
-                                                        colors.surfaceLayer,
+                                                        colors.borderStrong,
                                                   ),
                                               child: Slider(
                                                 value: displayValue,
@@ -601,8 +606,6 @@ class _StepControlButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fill = colors.surfaceStrong;
     return Pressable(
       onTap: onTap,
       semanticLabel: semanticLabel,
@@ -610,30 +613,12 @@ class _StepControlButton extends StatelessWidget {
       child: Container(
         width: width,
         height: height,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
-                fill,
-              ),
-              fill,
-            ],
-          ),
-          borderRadius: BorderRadius.circular(22 * scale),
-          border: Border.all(color: colors.borderBright, width: 2.5 * scale),
-          boxShadow: [
-            BoxShadow(
-              color: colors.shadow.withValues(alpha: isDark ? 0.32 : 0.09),
-              blurRadius: 12 * scale,
-              offset: Offset(0, 4 * scale),
-            ),
-          ],
+        decoration: colors.raisedSurface(
+          radius: 16 * scale,
+          borderWidth: 2.5 * scale,
         ),
         alignment: Alignment.center,
-        child: Icon(icon, size: 30 * scale, color: colors.ink),
+        child: Icon(icon, size: 36 * scale, color: colors.ink),
       ),
     );
   }

@@ -46,7 +46,7 @@ class _PinnedAppMenu extends StatelessWidget {
     }
 
     return CockpitPanel(
-      radius: 34,
+      radius: 24,
       borderColor: colors.borderBright,
       borderWidth: 2.5,
       padding: EdgeInsets.all(l.dp(24)),
@@ -60,15 +60,15 @@ class _PinnedAppMenu extends StatelessWidget {
                   width: l.dp(76),
                   height: l.dp(76),
                   decoration: BoxDecoration(
-                    color: colors.surfaceLayer,
-                    borderRadius: BorderRadius.circular(l.dp(22)),
+                    color: colors.accentSoft,
+                    borderRadius: BorderRadius.circular(l.dp(16)),
                     border: Border.all(color: colors.border),
                   ),
                   alignment: Alignment.center,
                   child: AppIcon(
                     assignment.iconAsset!,
                     size: l.dp(40),
-                    color: colors.ink,
+                    color: colors.accent,
                   ),
                 )
               else
@@ -89,8 +89,8 @@ class _PinnedAppMenu extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: l.sp(42),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
                         height: 1.06,
                         letterSpacing: l.sp(-1),
                         color: colors.ink,
@@ -213,7 +213,7 @@ class _RenameDialogState extends State<_RenameDialog> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: l.dp(620)),
         child: CockpitPanel(
-          radius: 32,
+          radius: 22,
           borderColor: colors.borderBright,
           borderWidth: 2.5,
           padding: EdgeInsets.all(l.dp(26)),
@@ -226,8 +226,8 @@ class _RenameDialogState extends State<_RenameDialog> {
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: l.sp(36),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   color: colors.ink,
                 ),
               ),
@@ -316,7 +316,7 @@ class _PinnedIconPicker extends StatelessWidget {
     final l = context.layout;
     final selectedAsset = assignment.iconAsset;
     return CockpitPanel(
-      radius: 34,
+      radius: 24,
       borderColor: colors.borderBright,
       borderWidth: 2.5,
       padding: EdgeInsets.all(l.dp(24)),
@@ -334,8 +334,8 @@ class _PinnedIconPicker extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: l.sp(42),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
                         height: 1.06,
                         letterSpacing: l.sp(-1),
                         color: colors.ink,
@@ -396,7 +396,7 @@ class _PinnedIconPicker extends StatelessWidget {
                         : selectedAsset == asset;
                     return CockpitPanel(
                       raised: true,
-                      radius: 24,
+                      radius: 16,
                       borderColor: selected
                           ? colors.accent
                           : colors.borderStrong,
@@ -428,9 +428,9 @@ class _PinnedIconPicker extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: l.sp(24),
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               fontVariations: const [
-                                FontVariation('wght', 800),
+                                FontVariation('wght', 700),
                               ],
                               color: selected ? colors.accent : colors.ink,
                             ),
@@ -479,11 +479,11 @@ class _MenuAction extends StatelessWidget {
               width: l.dp(64),
               height: l.dp(64),
               decoration: BoxDecoration(
-                color: danger ? colors.dangerSoft : colors.surfaceLayer,
-                borderRadius: BorderRadius.circular(l.dp(18)),
+                color: danger ? colors.dangerSoft : colors.accentSoft,
+                borderRadius: BorderRadius.circular(l.dp(12)),
                 border: Border.all(
                   color: danger
-                      ? colors.danger.withValues(alpha: 0.35)
+                      ? colors.danger.withValues(alpha: 0.24)
                       : colors.border,
                 ),
               ),
@@ -491,7 +491,7 @@ class _MenuAction extends StatelessWidget {
               child: AppIcon(
                 iconAsset,
                 size: l.dp(36),
-                color: danger ? colors.danger : colors.inkMuted,
+                color: danger ? colors.danger : colors.accent,
               ),
             ),
             SizedBox(width: l.dp(18)),
@@ -501,8 +501,8 @@ class _MenuAction extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: l.sp(28),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   color: color,
                 ),
               ),

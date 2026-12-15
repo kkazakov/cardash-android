@@ -46,7 +46,7 @@ class CockpitSwitch extends StatelessWidget {
               color: value ? colors.accent : colors.surfaceLayer,
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: value ? colors.accent : colors.borderStrong,
+                color: value ? colors.accent : colors.borderBright,
                 width: l.dp(2.5),
               ),
             ),
@@ -62,14 +62,14 @@ class CockpitSwitch extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: value ? colors.accentInk : colors.inkMuted,
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.shadow.withValues(alpha: 0.3),
-                        blurRadius: l.dp(6),
-                        offset: Offset(0, l.dp(2)),
-                      ),
-                    ],
                   ),
+                  child: value
+                      ? Icon(
+                          Icons.check_rounded,
+                          color: colors.accent,
+                          size: l.dp(32),
+                        )
+                      : null,
                 ),
               ),
             ),

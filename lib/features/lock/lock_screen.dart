@@ -185,7 +185,7 @@ class _LockScreenState extends State<LockScreen>
                               ),
                               decoration: BoxDecoration(
                                 color: colors.surface,
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: BorderRadius.circular(l.dp(14)),
                                 border: Border.all(
                                   color: colors.borderStrong,
                                   width: l.dp(2),
@@ -239,7 +239,7 @@ class _LockScreenState extends State<LockScreen>
                   SizedBox(
                     width: l.dp(548),
                     child: CockpitPanel(
-                      radius: 36,
+                      radius: 24,
                       padding: EdgeInsets.symmetric(
                         horizontal: l.dp(34),
                         vertical: l.dp(26),
@@ -268,7 +268,7 @@ class _LockScreenState extends State<LockScreen>
                                 height: l.dp(58),
                                 decoration: BoxDecoration(
                                   color: colors.accentSoft,
-                                  borderRadius: BorderRadius.circular(l.dp(18)),
+                                  borderRadius: BorderRadius.circular(l.dp(12)),
                                   border: Border.all(
                                     color: colors.accent.withValues(alpha: 0.4),
                                     width: l.dp(2),

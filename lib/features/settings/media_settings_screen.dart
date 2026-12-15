@@ -48,9 +48,9 @@ class MediaSettingsScreen extends StatelessWidget {
                     height: l.dp(92),
                     decoration: BoxDecoration(
                       color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(l.dp(26)),
+                      borderRadius: BorderRadius.circular(l.dp(18)),
                       border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.35),
+                        color: colors.accent.withValues(alpha: 0.24),
                       ),
                     ),
                     alignment: Alignment.center,
@@ -70,8 +70,8 @@ class MediaSettingsScreen extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: l.sp(36),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             color: colors.ink,
                           ),
                         ),
@@ -121,8 +121,8 @@ class MediaSettingsScreen extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: l.sp(22),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             color: granted ? colors.accent : colors.inkMuted,
                           ),
                         ),
@@ -152,8 +152,8 @@ class MediaSettingsScreen extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: l.sp(28),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   color: colors.ink,
                 ),
               ),

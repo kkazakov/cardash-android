@@ -32,9 +32,9 @@ class SettingsIconChip extends StatelessWidget {
       height: chip,
       decoration: BoxDecoration(
         color: accent ? colors.accentSoft : colors.surfaceLayer,
-        borderRadius: BorderRadius.circular(chip * 0.28),
+        borderRadius: BorderRadius.circular(chip * 0.2),
         border: Border.all(
-          color: accent ? colors.accent.withValues(alpha: 0.35) : colors.border,
+          color: accent ? colors.accent.withValues(alpha: 0.24) : colors.border,
           width: l.dp(1.5),
         ),
       ),
@@ -101,8 +101,8 @@ class SettingsRow extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: l.sp(29),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
                       height: 1.12,
                       color: colors.ink,
                     ),
@@ -163,7 +163,7 @@ class SettingsHubTile extends StatelessWidget {
       onTap: onTap,
       semanticLabel: '$title. $subtitle',
       padding: EdgeInsets.all(l.dp(24)),
-      radius: 30,
+      radius: 20,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -173,8 +173,8 @@ class SettingsHubTile extends StatelessWidget {
                 width: l.dp(92),
                 height: l.dp(92),
                 decoration: BoxDecoration(
-                  color: colors.surfaceLayer,
-                  borderRadius: BorderRadius.circular(l.dp(26)),
+                  color: colors.accentSoft,
+                  borderRadius: BorderRadius.circular(l.dp(18)),
                   border: Border.all(color: colors.border),
                 ),
                 alignment: Alignment.center,
@@ -209,8 +209,8 @@ class SettingsHubTile extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: l.sp(36),
-              fontWeight: FontWeight.w800,
-              fontVariations: const [FontVariation('wght', 800)],
+              fontWeight: FontWeight.w700,
+              fontVariations: const [FontVariation('wght', 700)],
               height: 1.08,
               letterSpacing: l.sp(-0.6),
               color: colors.ink,
@@ -237,10 +237,10 @@ class SettingsHubTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(22),
+                    fontSize: l.sp(20),
                     fontWeight: FontWeight.w600,
                     fontVariations: const [FontVariation('wght', 600)],
-                    height: 1.2,
+                    height: 1.32,
                     color: colors.inkMuted,
                   ),
                 ),
@@ -263,8 +263,8 @@ class SettingsHubTile extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: l.sp(17),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
                       height: 1.1,
                       color: colors.warning,
                     ),

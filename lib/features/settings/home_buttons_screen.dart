@@ -64,8 +64,8 @@ class HomeButtonsScreen extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: l.sp(29),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             color: colors.ink,
                           ),
                         ),
@@ -145,8 +145,8 @@ class _FixedSlotRow extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: l.sp(28),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     color: enabled ? colors.ink : colors.inkDim,
                   ),
                 ),
@@ -222,12 +222,12 @@ class _PinnedRow extends StatelessWidget {
             height: l.dp(56),
             decoration: BoxDecoration(
               color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
+              borderRadius: BorderRadius.circular(l.dp(12)),
               border: Border.all(color: colors.border),
             ),
             alignment: Alignment.center,
             child: customIcon != null
-                ? AppIcon(customIcon, size: l.dp(30), color: colors.ink)
+                ? AppIcon(customIcon, size: l.dp(30), color: colors.accent)
                 : AppIconImage(bytes: app?.icon, size: l.dp(38)),
           ),
           SizedBox(width: l.dp(16)),
@@ -244,8 +244,8 @@ class _PinnedRow extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: l.sp(28),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     color: colors.ink,
                   ),
                 ),

@@ -106,7 +106,7 @@ class _NightModeOverlayState extends State<NightModeOverlay> {
                             fontWeight: FontWeight.w600,
                             fontVariations: const [FontVariation('wght', 600)],
                             height: 1.1,
-                            color: Colors.white.withValues(alpha: 0.13),
+                            color: Colors.white.withValues(alpha: 0.16),
                           ),
                         ),
                         if (widget.temperatureText != null) ...[
@@ -117,7 +117,7 @@ class _NightModeOverlayState extends State<NightModeOverlay> {
                               AppIcon(
                                 'assets/icons/thermometer.svg',
                                 size: 34,
-                                color: Colors.white.withValues(alpha: 0.11),
+                                color: Colors.white.withValues(alpha: 0.15),
                               ),
                               const SizedBox(width: 10),
                               Text(
@@ -129,7 +129,7 @@ class _NightModeOverlayState extends State<NightModeOverlay> {
                                   fontVariations: const [
                                     FontVariation('wght', 600),
                                   ],
-                                  color: Colors.white.withValues(alpha: 0.11),
+                                  color: Colors.white.withValues(alpha: 0.15),
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
@@ -155,7 +155,7 @@ class _NightModeOverlayState extends State<NightModeOverlay> {
                       fontSize: l.sp(24),
                       fontWeight: FontWeight.w600,
                       fontVariations: const [FontVariation('wght', 600)],
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: Colors.white.withValues(alpha: 0.13),
                     ),
                   ),
                 ),

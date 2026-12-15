@@ -36,8 +36,8 @@ class SubpageHeader extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Manrope',
             fontSize: l.sp(titleSize),
-            fontWeight: FontWeight.w800,
-            fontVariations: const [FontVariation('wght', 800)],
+            fontWeight: FontWeight.w700,
+            fontVariations: const [FontVariation('wght', 700)],
             height: 1.04,
             letterSpacing: l.sp(-1.2),
             color: colors.ink,

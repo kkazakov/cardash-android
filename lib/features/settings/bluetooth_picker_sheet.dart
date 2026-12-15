@@ -65,7 +65,7 @@ class _BluetoothPickerDialogState extends State<_BluetoothPickerDialog> {
 
     return SizedBox.expand(
       child: CockpitPanel(
-        radius: 34,
+        radius: 24,
         borderColor: colors.borderBright,
         borderWidth: 2.5,
         padding: EdgeInsets.all(l.dp(24)),
@@ -85,8 +85,8 @@ class _BluetoothPickerDialogState extends State<_BluetoothPickerDialog> {
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: l.sp(42),
-                          fontWeight: FontWeight.w800,
-                          fontVariations: const [FontVariation('wght', 800)],
+                          fontWeight: FontWeight.w700,
+                          fontVariations: const [FontVariation('wght', 700)],
                           height: 1.06,
                           letterSpacing: l.sp(-1),
                           color: colors.ink,
@@ -320,9 +320,10 @@ class _BluetoothPickerDialogState extends State<_BluetoothPickerDialog> {
             final isSelected = obd.selectedAddress == entry.address;
             return CockpitPanel(
               raised: true,
-              radius: 26,
+              radius: 18,
               borderColor: isSelected ? colors.accent : colors.borderStrong,
               borderWidth: isSelected ? 3 : 2,
+              color: isSelected ? colors.accentSoft : null,
               padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
               onTap: () => _select(context, obd, entry.address),
               child: Row(
@@ -334,7 +335,7 @@ class _BluetoothPickerDialogState extends State<_BluetoothPickerDialog> {
                       color: isSelected
                           ? colors.accentSoft
                           : colors.surfaceLayer,
-                      borderRadius: BorderRadius.circular(l.dp(18)),
+                      borderRadius: BorderRadius.circular(l.dp(12)),
                       border: Border.all(color: colors.border),
                     ),
                     alignment: Alignment.center,
@@ -361,8 +362,8 @@ class _BluetoothPickerDialogState extends State<_BluetoothPickerDialog> {
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: l.sp(26),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             height: 1.15,
                             color: colors.ink,
                           ),

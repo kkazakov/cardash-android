@@ -52,8 +52,8 @@ class SpeedPod extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: l.sp(22),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
                       height: 1,
                       color: colors.inkMuted,
                     ),
@@ -66,8 +66,11 @@ class SpeedPod extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: colors.accent, width: l.dp(2)),
+                      borderRadius: BorderRadius.circular(l.dp(10)),
+                      border: Border.all(
+                        color: colors.accentSoft,
+                        width: l.dp(2),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -113,7 +116,8 @@ class SpeedPod extends StatelessWidget {
                           size: const Size(380, 178),
                           painter: _SpeedArcPainter(
                             progress: progress,
-                            trackColor: colors.surfaceLayer,
+                            trackColor: colors.borderStrong,
+                            tickColor: colors.inkDim,
                             activeColor: colors.accent,
                           ),
                         ),
@@ -258,42 +262,71 @@ class _SpeedArcPainter extends CustomPainter {
   _SpeedArcPainter({
     required this.progress,
     required this.trackColor,
+    required this.tickColor,
     required this.activeColor,
   });
 
   final double progress;
   final Color trackColor;
+  final Color tickColor;
   final Color activeColor;
+
+  // The dial is painted in a fixed viewBox, then scaled by the pod's FittedBox.
+  // Leave the center clear for three digits, including the inner graduations.
+  static const _center = Offset(190, 112);
+  static const _start = 150 * math.pi / 180;
+  static const _sweep = 240 * math.pi / 180;
+  static final _dial = Rect.fromCenter(
+    center: _center,
+    width: 264,
+    height: 202,
+  );
+  static final _ticks = _graduations();
+
+  static Offset _point(double angle, [double inset = 0]) =>
+      _center +
+      Offset(
+        (_dial.width / 2 - inset) * math.cos(angle),
+        (_dial.height / 2 - inset) * math.sin(angle),
+      );
+
+  static Path _graduations() {
+    final path = Path();
+    for (var i = 0; i <= 30; i++) {
+      final angle = _start + _sweep * i / 30;
+      final outer = _point(angle, 13);
+      final inner = _point(angle, i % 5 == 0 ? 24 : 18);
+      path.moveTo(outer.dx, outer.dy);
+      path.lineTo(inner.dx, inner.dy);
+    }
+    return path;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    const center = Offset(190, 112);
-    const radius = 102.0;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    final start = 150 * math.pi / 180;
-    final sweep = 240 * math.pi / 180;
-
-    final track = Paint()
-      ..color = trackColor
+    final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 14
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, start, sweep, false, track);
-
-    if (progress > 0) {
-      final active = Paint()
-        ..color = activeColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 14
-        ..strokeCap = StrokeCap.round;
-      canvas.drawArc(rect, start, sweep * progress, false, active);
-    }
+      ..strokeCap = StrokeCap.round
+      ..color = tickColor
+      ..strokeWidth = 2;
+    canvas.drawPath(_ticks, paint);
+    paint
+      ..color = trackColor
+      ..strokeWidth = 10;
+    canvas.drawArc(_dial, _start, _sweep, false, paint);
+    if (progress == 0) return;
+    final sweep = _sweep * progress;
+    paint.color = activeColor;
+    canvas.drawArc(_dial, _start, sweep, false, paint);
+    paint.style = PaintingStyle.fill;
+    canvas.drawCircle(_point(_start + sweep), 9, paint);
   }
 
   @override
   bool shouldRepaint(covariant _SpeedArcPainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.trackColor != trackColor ||
+        oldDelegate.tickColor != tickColor ||
         oldDelegate.activeColor != activeColor;
   }
 }

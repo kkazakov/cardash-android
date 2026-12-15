@@ -78,8 +78,8 @@ class _ClockBarState extends State<ClockBar> {
           style: TextStyle(
             fontFamily: 'Manrope',
             fontSize: l.sp(84),
-            fontWeight: FontWeight.w800,
-            fontVariations: const [FontVariation('wght', 800)],
+            fontWeight: FontWeight.w700,
+            fontVariations: const [FontVariation('wght', 700)],
             height: 0.88,
             letterSpacing: l.sp(-3.2),
             color: colors.ink,
@@ -117,7 +117,7 @@ class _ClockBarState extends State<ClockBar> {
                   ),
                   decoration: BoxDecoration(
                     color: alert ? colors.dangerSoft : colors.surface,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(l.dp(12)),
                     border: Border.all(
                       color: alert ? colors.danger : colors.borderStrong,
                       width: l.dp(2),

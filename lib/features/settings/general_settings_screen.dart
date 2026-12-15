@@ -231,8 +231,8 @@ class GeneralSettingsScreen extends StatelessWidget {
     return TextStyle(
       fontFamily: 'Manrope',
       fontSize: l.sp(size),
-      fontWeight: FontWeight.w800,
-      fontVariations: const [FontVariation('wght', 800)],
+      fontWeight: FontWeight.w700,
+      fontVariations: const [FontVariation('wght', 700)],
       height: 1.1,
       color: context.colors.ink,
     );
@@ -264,7 +264,7 @@ class GeneralSettingsScreen extends StatelessWidget {
               backgroundColor: theme.colorScheme.surface,
               dialBackgroundColor: theme.colorScheme.surfaceContainerHighest,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(20),
               ),
             ),
           ),
@@ -310,7 +310,7 @@ class _ThemeChoiceCard extends StatelessWidget {
         height: l.dp(128),
         decoration: BoxDecoration(
           color: selected ? colors.accentSoft : colors.surfaceStrong,
-          borderRadius: BorderRadius.circular(l.dp(24)),
+          borderRadius: BorderRadius.circular(l.dp(16)),
           border: Border.all(
             color: selected ? colors.accent : colors.border,
             width: l.dp(selected ? 2.5 : 2),
@@ -333,8 +333,8 @@ class _ThemeChoiceCard extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: l.sp(25),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   color: colors.ink,
                 ),
               ),
@@ -372,7 +372,7 @@ class _SchedulePill extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
         decoration: BoxDecoration(
           color: colors.surfaceStrong,
-          borderRadius: BorderRadius.circular(l.dp(22)),
+          borderRadius: BorderRadius.circular(l.dp(16)),
           border: Border.all(color: colors.borderStrong, width: l.dp(2)),
         ),
         child: FittedBox(
@@ -458,18 +458,29 @@ class _AccentSelector extends StatelessWidget {
                         : null,
                   ),
                   SizedBox(height: l.dp(6)),
-                  Text(
-                    choice.label,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: l.sp(19),
-                      fontWeight: choice == selected
-                          ? FontWeight.w800
-                          : FontWeight.w600,
-                      fontVariations: [
-                        FontVariation('wght', choice == selected ? 800 : 600),
-                      ],
-                      color: choice == selected ? colors.ink : colors.inkMuted,
+                  SizedBox(
+                    width: l.dp(66),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        choice.label,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: l.sp(19),
+                          fontWeight: choice == selected
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                          fontVariations: [
+                            FontVariation(
+                              'wght',
+                              choice == selected ? 700 : 600,
+                            ),
+                          ],
+                          color: choice == selected
+                              ? colors.ink
+                              : colors.inkMuted,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -506,12 +517,12 @@ class _GeneralToggleRow extends StatelessWidget {
             width: l.dp(56),
             height: l.dp(56),
             decoration: BoxDecoration(
-              color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
+              color: colors.accentSoft,
+              borderRadius: BorderRadius.circular(l.dp(12)),
               border: Border.all(color: colors.border),
             ),
             alignment: Alignment.center,
-            child: AppIcon(iconAsset, size: l.dp(28), color: colors.inkMuted),
+            child: AppIcon(iconAsset, size: l.dp(28), color: colors.accent),
           ),
           SizedBox(width: l.dp(16)),
           Expanded(
@@ -522,9 +533,9 @@ class _GeneralToggleRow extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(29),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontSize: l.sp(26),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.12,
                     color: colors.ink,
                   ),
@@ -532,11 +543,12 @@ class _GeneralToggleRow extends StatelessWidget {
                 SizedBox(height: l.dp(3)),
                 Text(
                   subtitle,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(21),
+                    fontSize: l.sp(19),
+                    height: 1.15,
                     fontWeight: FontWeight.w600,
                     fontVariations: const [FontVariation('wght', 600)],
                     color: colors.inkMuted,
@@ -578,12 +590,12 @@ class _GeneralActionRow extends StatelessWidget {
             width: l.dp(56),
             height: l.dp(56),
             decoration: BoxDecoration(
-              color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
+              color: colors.accentSoft,
+              borderRadius: BorderRadius.circular(l.dp(12)),
               border: Border.all(color: colors.border),
             ),
             alignment: Alignment.center,
-            child: AppIcon(iconAsset, size: l.dp(28), color: colors.inkMuted),
+            child: AppIcon(iconAsset, size: l.dp(28), color: colors.accent),
           ),
           SizedBox(width: l.dp(16)),
           Expanded(
@@ -594,9 +606,9 @@ class _GeneralActionRow extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(29),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontSize: l.sp(26),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.12,
                     color: colors.ink,
                   ),
@@ -604,11 +616,12 @@ class _GeneralActionRow extends StatelessWidget {
                 SizedBox(height: l.dp(3)),
                 Text(
                   subtitle,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(21),
+                    fontSize: l.sp(19),
+                    height: 1.15,
                     fontWeight: FontWeight.w600,
                     fontVariations: const [FontVariation('wght', 600)],
                     color: colors.inkMuted,
@@ -646,15 +659,15 @@ class _HomeRoleRow extends StatelessWidget {
             width: l.dp(56),
             height: l.dp(56),
             decoration: BoxDecoration(
-              color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
+              color: colors.accentSoft,
+              borderRadius: BorderRadius.circular(l.dp(12)),
               border: Border.all(color: colors.border),
             ),
             alignment: Alignment.center,
             child: AppIcon(
               'assets/icons/smartphone.svg',
               size: l.dp(28),
-              color: colors.inkMuted,
+              color: colors.accent,
             ),
           ),
           SizedBox(width: l.dp(16)),
@@ -666,9 +679,9 @@ class _HomeRoleRow extends StatelessWidget {
                   'Home app',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(29),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontSize: l.sp(26),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.12,
                     color: colors.ink,
                   ),
@@ -676,11 +689,12 @@ class _HomeRoleRow extends StatelessWidget {
                 SizedBox(height: l.dp(3)),
                 Text(
                   subtitle,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(21),
+                    fontSize: l.sp(19),
+                    height: 1.15,
                     fontWeight: FontWeight.w600,
                     fontVariations: const [FontVariation('wght', 600)],
                     color: isDefault ? colors.accent : colors.inkMuted,
@@ -730,8 +744,8 @@ class _HomeRoleRow extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: l.sp(22),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
                       color: colors.accent,
                     ),
                   ),

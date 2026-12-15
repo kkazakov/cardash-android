@@ -49,10 +49,10 @@ class UpdatesSettingsScreen extends StatelessWidget {
                       color: available
                           ? colors.accentSoft
                           : colors.surfaceLayer,
-                      borderRadius: BorderRadius.circular(l.dp(26)),
+                      borderRadius: BorderRadius.circular(l.dp(18)),
                       border: Border.all(
                         color: available
-                            ? colors.accent.withValues(alpha: 0.35)
+                            ? colors.accent.withValues(alpha: 0.24)
                             : colors.border,
                       ),
                     ),
@@ -75,8 +75,8 @@ class UpdatesSettingsScreen extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: l.sp(36),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             color: colors.ink,
                           ),
                         ),

@@ -94,8 +94,8 @@ class _StatusRibbonState extends State<StatusRibbon> {
         padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
         decoration: BoxDecoration(
           color: colors.surface,
-          borderRadius: BorderRadius.circular(l.dp(26)),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+          borderRadius: BorderRadius.circular(l.dp(18)),
+          border: Border.all(color: colors.border, width: l.dp(2)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

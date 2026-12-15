@@ -24,8 +24,8 @@ CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car t
 
 | Area | Choice |
 |---|---|
-| Design system | Deep Petrol dark / warm porcelain light; Manrope ExtraBold; Mint default accent plus Sky/Amber/Rose/Violet/Teal; `LayoutScale` tiers 1.0 / 0.92 / 0.80 for 1280×800, 1280×720, 1024×600. |
-| Touch & text floors | Primary controls 68–112 dp; driving text ≥22 sp; hero values 84–216 sp; raised interactive surfaces use brighter strokes, subtle top rim and shadow. |
+| Design system | Graphite dark / ice light; flat instruments, satin touch surfaces, graduated speed dial; Manrope Bold labels and ExtraBold readings; Mint default accent plus Sky/Amber/Rose/Violet/Teal. `LayoutScale` tiers 1.0 / 0.92 / 0.80 for 1280×800, 1280×720, 1024×600 with a 16 sp caption floor before fitting. |
+| Touch & text floors | Base sizes: primary controls 68–112 dp; driving text ≥22 sp; hero values 84–216 sp. Raised controls use a brighter edge and a subtle directional finish. |
 | Home layout | Fixed left instrument column `500 dp` (472 / 416 scaled); adaptive launch deck fills remaining width; partial rows remain bottom-anchored; labels live inside tiles. |
 | Home buttons | `SlotType` has exactly Navigation, Music and Radio app slots + pinned apps + always-last All apps; cap 16 total. |
 | Navigation | Every subpage uses `SubpageShell` (spine + header + ribbon); standalone PIN setup uses a `Back` pill header. |
@@ -97,7 +97,7 @@ android/app/src/main/kotlin/com/wasp/cardash_launcher/
 - [x] `flutter test` all passing (including 6/16-button Home overflow matrix at 1280×800, 1280×720, 1024×600, Settings compact matrix, overlay pickers, SpeedPod, MediaDeck, LaunchGrid, night screen, Bluetooth picker, PIN/theme/update/controller tests).
 - [x] `dart format --output=none --set-exit-if-changed lib test` clean.
 - [x] `flutter build apk --debug` succeeds with JDK 21 after removing Jellyfin Kotlin service/bridge/reporter and Media3 dependencies.
-- [x] Actual Flutter-rendered 1280×800 screenshots captured for Home dark/light/16, Settings Hub/General/Car data/Media/Security/Updates, All Apps, App Picker, Bluetooth picker, pinned menu, PIN lock/setup, night screen (`docs/screenshots/`).
+- [x] Flutter-rendered screenshots in `docs/screenshots/`: compact 1024×600 Home with 16 buttons; 1280×800 Home dark/light, Settings Hub/General/Home buttons/Car data/Media/Security/Updates, All apps, app and Bluetooth pickers, pinned menu and icon picker, PIN lock/setup and night screen.
 - [x] Jellyfin Dart code/tests, Kotlin playback service/bridge/reporter, manifest service/permissions, Gradle Media3 dependencies, strings/drawable and docs references removed.
 - [ ] Release APK build and emulator/physical-device soak (release checklist).
 

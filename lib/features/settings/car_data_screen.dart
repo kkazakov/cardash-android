@@ -111,9 +111,9 @@ class _CarDataScreenState extends State<CarDataScreen>
                     height: l.dp(92),
                     decoration: BoxDecoration(
                       color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(l.dp(26)),
+                      borderRadius: BorderRadius.circular(l.dp(18)),
                       border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.35),
+                        color: colors.accent.withValues(alpha: 0.24),
                       ),
                     ),
                     alignment: Alignment.center,
@@ -136,8 +136,8 @@ class _CarDataScreenState extends State<CarDataScreen>
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: l.sp(34),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             height: 1.1,
                             color: colors.ink,
                           ),
@@ -517,8 +517,8 @@ class _CarDataScreenState extends State<CarDataScreen>
     return TextStyle(
       fontFamily: 'Manrope',
       fontSize: l.sp(29),
-      fontWeight: FontWeight.w800,
-      fontVariations: const [FontVariation('wght', 800)],
+      fontWeight: FontWeight.w700,
+      fontVariations: const [FontVariation('wght', 700)],
       height: 1.12,
       color: context.colors.ink,
     );
@@ -545,8 +545,8 @@ class _HeaderChip extends StatelessWidget {
       height: l.dp(54),
       decoration: BoxDecoration(
         color: colors.accentSoft,
-        borderRadius: BorderRadius.circular(l.dp(16)),
-        border: Border.all(color: colors.accent.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(l.dp(12)),
+        border: Border.all(color: colors.accent.withValues(alpha: 0.24)),
       ),
       alignment: Alignment.center,
       child: AppIcon(iconAsset, size: l.dp(28), color: colors.accent),

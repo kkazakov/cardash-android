@@ -71,7 +71,7 @@ class _AppPickerSheetState extends State<AppPickerSheet>
         .toList(growable: false);
 
     return CockpitPanel(
-      radius: 34,
+      radius: 24,
       borderColor: colors.borderBright,
       borderWidth: 2.5,
       padding: EdgeInsets.all(l.dp(24)),
@@ -91,8 +91,8 @@ class _AppPickerSheetState extends State<AppPickerSheet>
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: l.sp(42),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
                         height: 1.06,
                         letterSpacing: l.sp(-1),
                         color: colors.ink,
@@ -160,7 +160,7 @@ class _AppPickerSheetState extends State<AppPickerSheet>
                   fontFamily: 'Manrope',
                   fontSize: l.sp(25),
                   fontWeight: FontWeight.w600,
-                  color: colors.inkDim,
+                  color: colors.inkMuted,
                 ),
                 filled: true,
                 fillColor: colors.surfaceStrong,
@@ -194,14 +194,14 @@ class _AppPickerSheetState extends State<AppPickerSheet>
                   vertical: l.dp(20),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(l.dp(24)),
+                  borderRadius: BorderRadius.circular(l.dp(16)),
                   borderSide: BorderSide(
                     color: colors.borderStrong,
                     width: l.dp(2),
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(l.dp(24)),
+                  borderRadius: BorderRadius.circular(l.dp(16)),
                   borderSide: BorderSide(
                     color: colors.accent,
                     width: l.dp(2.5),
@@ -297,9 +297,10 @@ class _AppPickerSheetState extends State<AppPickerSheet>
                 current.activityName == app.activityName;
             return CockpitPanel(
               raised: true,
-              radius: 26,
+              radius: 18,
               borderColor: selected ? colors.accent : colors.borderStrong,
               borderWidth: selected ? 3 : 2,
+              color: selected ? colors.accentSoft : null,
               padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
               onTap: () async {
                 await launcher.assign(widget.slot, app);
@@ -325,8 +326,8 @@ class _AppPickerSheetState extends State<AppPickerSheet>
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: l.sp(27),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             height: 1.12,
                             color: colors.ink,
                           ),
@@ -348,9 +349,9 @@ class _AppPickerSheetState extends State<AppPickerSheet>
                               style: TextStyle(
                                 fontFamily: 'Manrope',
                                 fontSize: l.sp(17),
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 fontVariations: const [
-                                  FontVariation('wght', 800),
+                                  FontVariation('wght', 700),
                                 ],
                                 height: 1.1,
                                 color: colors.accentInk,

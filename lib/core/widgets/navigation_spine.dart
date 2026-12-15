@@ -29,7 +29,7 @@ class NavigationSpine extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: colors.surface,
-          borderRadius: BorderRadius.circular(l.dp(30)),
+          borderRadius: BorderRadius.circular(l.dp(20)),
           border: Border.all(color: colors.border, width: l.dp(2)),
         ),
         padding: EdgeInsets.all(l.dp(8)),
@@ -78,8 +78,6 @@ class _SpineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fill = colors.surfaceStrong;
     return SizedBox(
       height: height,
       width: double.infinity,
@@ -88,27 +86,9 @@ class _SpineTile extends StatelessWidget {
         semanticLabel: semanticLabel,
         pressedScale: 0.96,
         child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.alphaBlend(
-                  Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
-                  fill,
-                ),
-                fill,
-              ],
-            ),
-            borderRadius: BorderRadius.circular(l.dp(22)),
-            border: Border.all(color: colors.borderBright, width: l.dp(2.5)),
-            boxShadow: [
-              BoxShadow(
-                color: colors.shadow.withValues(alpha: isDark ? 0.32 : 0.09),
-                blurRadius: l.dp(12),
-                offset: Offset(0, l.dp(4)),
-              ),
-            ],
+          decoration: colors.raisedSurface(
+            radius: l.dp(14),
+            borderWidth: l.dp(2.5),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -120,7 +100,7 @@ class _SpineTile extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppIcon(iconAsset, size: l.dp(38), color: colors.ink),
+                  AppIcon(iconAsset, size: l.dp(38), color: colors.accent),
                   SizedBox(height: l.dp(8)),
                   Text(
                     label,
@@ -128,8 +108,8 @@ class _SpineTile extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: l.sp(20),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
                       height: 1.1,
                       color: colors.ink,
                     ),

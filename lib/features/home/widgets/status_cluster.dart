@@ -25,7 +25,6 @@ class StatusCluster extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final batteryColor = status.batteryLevel <= 15 && !status.charging
         ? colors.danger
         : (status.charging ? colors.accent : colors.ink);
@@ -39,8 +38,8 @@ class StatusCluster extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: l.dp(26)),
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(l.dp(26)),
-            border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+            borderRadius: BorderRadius.circular(l.dp(18)),
+            border: Border.all(color: colors.border, width: l.dp(2)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -106,32 +105,9 @@ class StatusCluster extends StatelessWidget {
                 Container(
                   height: buttonHeight,
                   padding: EdgeInsets.fromLTRB(l.dp(24), 0, l.dp(28), 0),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color.alphaBlend(
-                          Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
-                          colors.surfaceStrong,
-                        ),
-                        colors.surfaceStrong,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(l.dp(26)),
-                    border: Border.all(
-                      color: colors.borderBright,
-                      width: l.dp(2.5),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.shadow.withValues(
-                          alpha: isDark ? 0.32 : 0.09,
-                        ),
-                        blurRadius: l.dp(16),
-                        offset: Offset(0, l.dp(5)),
-                      ),
-                    ],
+                  decoration: colors.raisedSurface(
+                    radius: l.dp(18),
+                    borderWidth: l.dp(2.5),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -139,7 +115,7 @@ class StatusCluster extends StatelessWidget {
                       AppIcon(
                         'assets/icons/settings.svg',
                         size: l.dp(36),
-                        color: colors.ink,
+                        color: colors.accent,
                       ),
                       SizedBox(width: l.dp(12)),
                       Text(
@@ -147,8 +123,8 @@ class StatusCluster extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: l.sp(30),
-                          fontWeight: FontWeight.w800,
-                          fontVariations: const [FontVariation('wght', 800)],
+                          fontWeight: FontWeight.w700,
+                          fontVariations: const [FontVariation('wght', 700)],
                           height: 1,
                           color: colors.ink,
                         ),
