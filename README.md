@@ -150,8 +150,8 @@ lib/
   app.dart / main.dart          providers, lifecycle, theme wiring
   core/theme/                   Mica AppColors tokens + surface helpers, AccentChoice, AppTheme, LayoutScale
   core/widgets/                 CockpitPanel, CockpitButton, CockpitSwitch,
-                                CockpitSegmented, NavigationSpine, StatusRibbon,
-                                SubpageShell/SubpageHeader, AppChip, overlay helper
+                                CockpitSegmented, StatusRibbon, SubpageShell,
+                                SubpageHeader, AppChip, overlay helper
   data/models, services, repos  models, native bridges, SettingsRepository
   features/home/                HomeScreen, controllers, cockpit widgets
   features/settings/            SettingsHubScreen + General/HomeButtons/Media/

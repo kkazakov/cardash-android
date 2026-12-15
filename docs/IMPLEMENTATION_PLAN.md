@@ -54,9 +54,9 @@ lib/
     theme/      app_colors.dart, accent_choice.dart, app_theme.dart, layout_scale.dart,
                 theme_controller.dart, theme_preference.dart
     widgets/    cockpit_panel.dart, cockpit_button.dart, cockpit_switch.dart,
-                cockpit_segmented.dart, navigation_spine.dart, status_ribbon.dart,
-                subpage_header.dart, subpage_shell.dart, brand_dots.dart, app_chip.dart,
-                overlay_sheet.dart, pressable.dart, app_icon.dart, app_icon_image.dart
+                cockpit_segmented.dart, status_ribbon.dart, subpage_header.dart,
+                subpage_shell.dart, brand_dots.dart, app_chip.dart, overlay_sheet.dart,
+                pressable.dart, app_icon.dart, app_icon_image.dart
   data/
     models/     AppEntry, SlotType, SlotAssignment, SystemStatus/VolumeInfo, MediaPlayback,
                 ObdState, GpsSpeed, LocationReading, BluetoothDeviceInfo/PowerState,
@@ -93,6 +93,8 @@ android/app/src/main/kotlin/com/wasp/cardash_launcher/
 | M25 | Horizon redesign + complete Jellyfin removal: tokens, shell, Home cockpit, Settings Hub/detail screens, App Deck/overlays, split PIN/night, responsive matrix, tests, screenshots | Done |
 | M26 | Mica visual redesign (style only, positions unchanged): Basalt/Mist tokens, hairline surfaces, tonal shortcut plates, sleeker settings/apps/PIN surfaces, compact 1024×600 pass, refreshed screenshot set | Done |
 | M27 | Home polish: remove speed gauge ellipse and GPS caption; auto-fit launch tile labels without ellipsis; refresh Home screenshots | Done |
+| M28 | Subpage header Back button replaces the left rail; pinned-menu actions fixed and regression-tested | Done |
+| M29 | Merge the Mica redesign into `main` and prepare CarDash 1.3.0 | Done |
 
 ## 5. Verification checklist
 
@@ -103,7 +105,7 @@ android/app/src/main/kotlin/com/wasp/cardash_launcher/
 - [x] Flutter-rendered screenshots in `docs/screenshots/`: Home dark/light, compact 1024×600 Home (16 buttons) and Settings Hub, Settings Hub/General/Home buttons/Car data/Media/Security/Updates, All Apps, App Picker, Bluetooth picker, pinned menu/icon picker, PIN lock/setup and night screen.
 - [x] Fit checks during the redesign pass confirmed All Apps, Home buttons, PIN lock/setup, App Picker, Pinned menu/icon picker and Bluetooth picker render without overflow at 1024×600 and 1280×720.
 - [x] Jellyfin Dart code/tests, Kotlin playback service/bridge/reporter, manifest service/permissions, Gradle Media3 dependencies, strings/drawable and docs references removed.
-- [ ] Release APK build and emulator/physical-device soak (release checklist).
+- [x] Universal release APK `1.3.0+32` built with JDK 21 and prepared for GitHub release `v1.3.0`.
 
 ## 6. Known limitations and risks
 
