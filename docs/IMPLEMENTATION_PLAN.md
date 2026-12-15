@@ -6,7 +6,7 @@ _Last updated: 2026-12-15_
 
 CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car tablet. The **Horizon** redesign replaced the old compact card layout with an automotive-scale cockpit interface:
 
-- **Home cockpit**: one page, no app bar, no dock, no pages. Full-width top bar with an `84 sp` clock, date + framed temperature pill, Wi-Fi/battery status pill and a standalone **Settings** button (with yellow update badge). Left instrument column: open-bottom radial **Speed Pod** (`100 sp` readout, OBD-II throttle bar or GPS caption) and **Media Deck** (cover chip, now-playing title/artist, previous/play-pause/next, volume fader with `−`/`+`, mute toggle, diagnostics long-press, fixed-volume banner and unconfirmed `%?`). Right **Launch Deck**: adaptive `2×2`, `2×3` pilot, `3×3` mini, `4×3` vertical or `4×4` dense tiles for up to 16 buttons including All apps.
+- **Home cockpit**: one page, no app bar, no dock, no pages. Full-width top bar with an `84 sp` clock, date + framed temperature pill, Wi-Fi/battery status pill and a standalone **Settings** button (with yellow update badge). Left instrument column: digital **Speed Pod** (`100 sp` readout, OBD-II throttle bar or GPS caption) and **Media Deck** (cover chip, now-playing title/artist, previous/play-pause/next, volume fader with `−`/`+`, mute toggle, diagnostics long-press, fixed-volume banner and unconfirmed `%?`). Right **Launch Deck**: adaptive `2×2`, `2×3` pilot, `3×3` with labels below icons, `4×3` vertical or `4×4` dense tiles for up to 16 buttons including All apps.
 - **Shared subpage shell**: fixed left **Navigation Spine** (`Back`/`Home` large tiles + 3×3 brand dots), `SubpageHeader` with title/subtitle and framed top-right **StatusRibbon** (time, optional speed and temperature).
 - **Settings Hub**: five giant tiles — General, Media, Car data, Security, Updates. Each opens a dedicated high-contrast panel:
   - **General**: Light/Dark/Auto theme cards + Auto schedule pills, accent color circles, keep-awake switch, battery switch, Home-buttons editor, default-home role.
@@ -24,7 +24,7 @@ CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car t
 
 | Area | Choice |
 |---|---|
-| Design system | Graphite dark / ice light; flat instruments, satin touch surfaces, graduated speed dial; Manrope Bold labels and ExtraBold readings; Mint default accent plus Sky/Amber/Rose/Violet/Teal. `LayoutScale` tiers 1.0 / 0.92 / 0.80 for 1280×800, 1280×720, 1024×600 with a 16 sp caption floor before fitting. |
+| Design system | Graphite dark / ice light; flat instruments, satin touch surfaces, centered digital speed; Manrope Bold labels and ExtraBold readings; Mint default accent plus Sky/Amber/Rose/Violet/Teal. `LayoutScale` tiers 1.0 / 0.92 / 0.80 for 1280×800, 1280×720, 1024×600 with a 16 sp caption floor before fitting. |
 | Touch & text floors | Base sizes: primary controls 68–112 dp; driving text ≥22 sp; hero values 84–216 sp. Raised controls use a brighter edge and a subtle directional finish. |
 | Home layout | Fixed left instrument column `500 dp` (472 / 416 scaled); adaptive launch deck fills remaining width; partial rows remain bottom-anchored; labels live inside tiles. |
 | Home buttons | `SlotType` has exactly Navigation, Music and Radio app slots + pinned apps + always-last All apps; cap 16 total. |
@@ -97,7 +97,7 @@ android/app/src/main/kotlin/com/wasp/cardash_launcher/
 - [x] `flutter test` all passing (including 6/16-button Home overflow matrix at 1280×800, 1280×720, 1024×600, Settings compact matrix, overlay pickers, SpeedPod, MediaDeck, LaunchGrid, night screen, Bluetooth picker, PIN/theme/update/controller tests).
 - [x] `dart format --output=none --set-exit-if-changed lib test` clean.
 - [x] `flutter build apk --debug` succeeds with JDK 21 after removing Jellyfin Kotlin service/bridge/reporter and Media3 dependencies.
-- [x] Flutter-rendered screenshots in `docs/screenshots/`: compact 1024×600 Home with 16 buttons; 1280×800 Home dark/light, Settings Hub/General/Home buttons/Car data/Media/Security/Updates, All apps, app and Bluetooth pickers, pinned menu and icon picker, PIN lock/setup and night screen.
+- [x] Flutter-rendered screenshots in `docs/screenshots/`: compact 1024×600 Home with 16 buttons; 1280×800 Home dark/light and seven-button grid, Settings Hub/General/Home buttons/Car data/Media/Security/Updates, All apps, app and Bluetooth pickers, pinned menu and icon picker, PIN lock/setup and night screen.
 - [x] Jellyfin Dart code/tests, Kotlin playback service/bridge/reporter, manifest service/permissions, Gradle Media3 dependencies, strings/drawable and docs references removed.
 - [ ] Release APK build and emulator/physical-device soak (release checklist).
 

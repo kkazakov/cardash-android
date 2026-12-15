@@ -1,6 +1,6 @@
 # CarDash
 
-CarDash is a landscape Android car-dashboard launcher built with Flutter. The **Horizon** interface is a full-bleed automotive cockpit: a framed status bar, a standalone **Settings** button, an instrument column with a radial speed gauge and media deck, and a large launch deck of app shortcuts. Settings is a five-tile hub that opens dedicated large-control panels, and every subpage shares a fixed left **Navigation Spine** (Back / Home) and a framed top-right status ribbon.
+CarDash is a landscape Android car-dashboard launcher built with Flutter. The **Horizon** interface is a full-bleed automotive cockpit: a framed status bar, a standalone **Settings** button, an instrument column with a digital speed readout and media deck, and a large launch deck of app shortcuts. Settings is a five-tile hub that opens dedicated large-control panels, and every subpage shares a fixed left **Navigation Spine** (Back / Home) and a framed top-right status ribbon.
 
 CarDash does not include Jellyfin or any embedded music-library client. Music control follows the active Android media session.
 
@@ -67,9 +67,9 @@ Flutter renders with sample apps, media and vehicle data. The 16-button view sho
 ## Features
 
 - **Cockpit Home** — hero clock with date and framed temperature pill, Wi-Fi/battery status pill, and a dedicated **Settings** button with the yellow update dot.
-- **Speed Pod** — open-bottom radial arc gauge with `100 sp` speed readout. OBD-II mode adds a throttle bar; GPS mode shows the live-location caption. The pod is hidden when speed is turned off.
+- **Speed Pod** — centered `100 sp` digital speed with a source badge. OBD-II mode adds a throttle bar; GPS mode shows the live-location caption. The pod is hidden when speed is turned off.
 - **Media Deck** — cover chip, now-playing title/artist with marquee scrolling only while playing, previous / play-pause / next, volume fader with `−`/`+` steps, mute toggle, and the current percentage (`64%?` while a car unit has not confirmed a write). Long-pressing the volume label or track shows the raw volume diagnostics.
-- **Launch Deck** — adaptive large tiles for Navigation, Music, Radio, pinned apps and All apps; labels live inside the tiles so the whole cell is one touch target. Layouts adapt from `2×2` hero tiles through the `2×3` horizontal pilot grid to `4×4` dense tiles for the 16-button maximum.
+- **Launch Deck** — adaptive large tiles for Navigation, Music, Radio, pinned apps and All apps. Labels fit the available width without cutting off app names. With [seven to nine buttons](docs/screenshots/home-7.png), labels sit below the icons in three columns. The whole tile remains one touch target.
 - **OBD-II car data** — optional Bluetooth Classic ELM327 adapter, read-only. The Car data panel shows adapter status, a full-screen paired-device picker (phones/headsets hidden unless **Show all paired devices** is tapped), speed and temperature switches and source selectors (`OBD-II` / `GPS`, `OBD-II` / `Weather`). The adapter connection stays alive while CarDash is backgrounded so navigation switches do not drop speed to GPS.
 - **Speed and temperature sources** — OBD-II is preferred when connected and fresh; GPS speed and Open-Meteo weather are fallbacks. Enabling GPS speed or weather asks for location at that moment, never on resume. Temperature turns red below `3°C` as an ice warning.
 - **Settings Hub** — five large tiles: **General**, **Media**, **Car data**, **Security**, **Updates** — each opening a dedicated panel with large switches and segmented controls. General covers theme (Light / Dark / Auto with editable night window), six accent colors, keep-awake, battery visibility, the Home-buttons editor and the default-home role. Security covers the optional cold-start PIN; Updates shows the non-blocking release check.
@@ -80,7 +80,7 @@ Flutter renders with sample apps, media and vehicle data. The 16-button view sho
 - **Music equalizer** — the Music tile shows an animated three-bar equalizer only while another app reports active playback; CarDash ignores any stale session owned by its own package.
 - **PIN protection** — optional four-digit PIN stored as a salted PBKDF2 hash in Keystore-backed storage. Requested only when the launcher process cold-starts; never re-locks on resume, screen-off, or app switches.
 - **Night mode** — long-press empty Home background for a pure-black screen with a very dim `216 sp` clock, date, temperature and dismiss hint; tap anywhere to return.
-- **Themes and accents** — graphite dark and ice light themes. A graduated speed dial, color-coded shortcuts and higher-contrast captions make readings easier to distinguish on a 10-inch display. Choose **Mint** (default), **Sky**, **Amber**, **Rose**, **Violet** or **Teal** for active controls.
+- **Themes and accents** — graphite dark and ice light themes. Color-coded shortcuts and higher-contrast captions make readings easier to distinguish on a 10-inch display. Choose **Mint** (default), **Sky**, **Amber**, **Rose**, **Violet** or **Teal** for active controls.
 - **Keep screen awake** — on by default through the Settings switch; no wake-lock permission.
 - **Updates** — public GitHub release check with a yellow badge on the Settings button and an Updates panel; never installs silently.
 - **Standard Android home role** — no overlay, kiosk or root. CarDash also runs as a normal app without the HOME role.

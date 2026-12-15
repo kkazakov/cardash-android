@@ -81,10 +81,10 @@ class LaunchTile extends StatelessWidget {
         chipSize = 68 * l.scale;
         iconSize = 34 * l.scale;
         radius = 16;
-        titleSize = l.sp(28);
+        titleSize = l.sp(26);
         subtitleSize = l.sp(20);
-        gap = l.dp(12);
-        horizontal = true;
+        gap = l.dp(10);
+        horizontal = false;
       case LaunchTileStyle.vertical:
         chipSize = 72 * l.scale;
         iconSize = 38 * l.scale;
@@ -154,57 +154,64 @@ class LaunchTile extends StatelessWidget {
       child: iconWidget,
     );
 
-    final titleText = Text(
-      spec.title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: horizontal ? TextAlign.start : TextAlign.center,
-      style: TextStyle(
-        fontFamily: 'Manrope',
-        fontSize: titleSize,
-        fontWeight: FontWeight.w700,
-        fontVariations: const [FontVariation('wght', 700)],
-        height: 1.12,
-        letterSpacing: l.sp(-0.3),
-        color: active ? colors.accent : colors.ink,
-      ),
-    );
-
-    final subText = spec.subtitle == null || subtitleSize == null
-        ? null
-        : Text(
-            spec.subtitle!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: horizontal ? TextAlign.start : TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: subtitleSize,
-              fontWeight: FontWeight.w600,
-              fontVariations: const [FontVariation('wght', 600)],
-              height: 1.2,
-              color: placeholder ? colors.accent : colors.inkMuted,
+    // Fit the two lines independently. The icon and the tile's hit area never
+    // shrink with a long app name, and the pilot Row keeps its bounded width.
+    final alignment = horizontal ? Alignment.centerLeft : Alignment.center;
+    final labels = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: horizontal
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: alignment,
+            child: Text(
+              spec.title,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: titleSize,
+                fontWeight: FontWeight.w700,
+                fontVariations: const [FontVariation('wght', 700)],
+                height: 1.12,
+                letterSpacing: l.sp(-0.3),
+                color: active ? colors.accent : colors.ink,
+              ),
             ),
-          );
+          ),
+        ),
+        if (spec.subtitle != null && subtitleSize != null) ...[
+          SizedBox(height: l.dp(4)),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: alignment,
+              child: Text(
+                spec.subtitle!,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: subtitleSize,
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
+                  height: 1.2,
+                  color: placeholder ? colors.accent : colors.inkMuted,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
 
     final Widget body = horizontal
         ? Row(
             children: [
               chip,
               SizedBox(width: gap),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    titleText,
-                    if (subText != null) ...[
-                      SizedBox(height: l.dp(4)),
-                      subText,
-                    ],
-                  ],
-                ),
-              ),
+              Expanded(child: labels),
             ],
           )
         : Column(
@@ -212,19 +219,7 @@ class LaunchTile extends StatelessWidget {
             children: [
               chip,
               SizedBox(height: gap),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: l.dp(8)),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    titleText,
-                    if (subText != null) ...[
-                      SizedBox(height: l.dp(4)),
-                      subText,
-                    ],
-                  ],
-                ),
-              ),
+              Flexible(child: labels),
             ],
           );
 

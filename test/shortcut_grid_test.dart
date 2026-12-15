@@ -2,6 +2,7 @@ import 'package:cardash_launcher/core/theme/app_theme.dart';
 import 'package:cardash_launcher/features/home/widgets/launch_grid.dart';
 import 'package:cardash_launcher/features/home/widgets/launch_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<LaunchSpec> _specs(int count) {
@@ -99,6 +100,60 @@ void main() {
     expect(thirdRect.left, moreOrLessEquals(firstRect.left, epsilon: 0.5));
     expect(thirdRect.top, greaterThan(firstRect.bottom));
   });
+
+  testWidgets(
+    'seven shortcuts show complete titles and app names on a tablet',
+    (tester) async {
+      const labels = [
+        'Navigation',
+        'Music',
+        'YouTube',
+        'Deezer',
+        'eBay',
+        'Weather',
+        'All apps',
+      ];
+      const captions = ['Google Maps', 'Music player', '91 installed'];
+      final specs = [
+        for (final (i, label) in labels.indexed)
+          LaunchSpec(
+            title: label,
+            subtitle: i < 2
+                ? captions[i]
+                : i == 6
+                ? captions.last
+                : null,
+            iconAsset: 'assets/icons/app-window.svg',
+            assigned: true,
+            onTap: _ignore,
+          ),
+      ];
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      for (final (surface, deck) in const [
+        (Size(1164, 777), Size(614, 623)),
+        (Size(1024, 600), Size(570, 480)),
+      ]) {
+        await tester.binding.setSurfaceSize(surface);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark(),
+            home: Scaffold(
+              body: Center(
+                child: SizedBox.fromSize(
+                  size: deck,
+                  child: LaunchGrid(specs: specs),
+                ),
+              ),
+            ),
+          ),
+        );
+        for (final label in [...labels, ...captions]) {
+          final text = tester.renderObject<RenderParagraph>(find.text(label));
+          expect(text.didExceedMaxLines, isFalse, reason: '$label at $surface');
+        }
+      }
+    },
+  );
 
   testWidgets('a partial grid stays anchored to the bottom edge', (
     tester,

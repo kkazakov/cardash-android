@@ -53,6 +53,11 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('128'), findsOneWidget);
     expect(find.text('GPS'), findsOneWidget);
+    final badge = tester.renderObject<RenderBox>(find.text('GPS'));
+    expect(
+      badge.size.height,
+      greaterThanOrEqualTo(badge.getMinIntrinsicHeight(badge.size.width)),
+    );
     expect(find.text('Live speed from device GPS'), findsOneWidget);
     expect(find.text('Throttle'), findsNothing);
   });
