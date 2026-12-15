@@ -130,7 +130,7 @@ Replaces all four duplicate back buttons (`settings_screen.dart`, `all_apps_scre
 **Left Instrument Column (`500 dp` wide, fixed):**
 1. **Speed Pod** (`speed_pod.dart`, replaces `obd_card.dart` + `gps_speed_card.dart`; `272 dp` tall):
    - Header row: `'Speed'` `22 sp` w800 muted; source pill (`20 sp` w800 accent, `6×16 dp` padding, accent border/fill-soft): `● OBD-II` or `● GPS`.
-   - **Radial arc gauge:** SVG arc radius `84 dp`, `15 dp` stroke, `270°` sweep starting at 135° (open at bottom), background track `panel3`, accent progress arc with round caps. Center: **`124 sp` w800 tabular speed** + `25 sp` `km/h`. Uses `FittedBox` shrink only for 3-digit speeds. When speed is disabled the pod is omitted and the media deck expands.
+   - **Open-bottom arc gauge:** SVG arc radius `102 dp`, `14 dp` stroke, `240°` sweep starting at 150° (120° open bottom gap; never a full circle), background track `panel3`, accent progress arc with round caps. Center readout: **`100 sp` w800 tabular speed** + `22 sp` `km/h`, positioned inside the arc with ≥`32 dp` horizontal clearance each side (zero collision with the track or fill arc). Uses `FittedBox` shrink only for 3-digit speeds. When speed is disabled the pod is omitted and the media deck expands.
    - Bottom **gain bar** (`ObdCard` only): `'Throttle'` `22 sp` w700 muted + `13 dp` rounded accent bar + `26 sp` w800 percentage. GPS mode shows `'Live speed from device GPS'` in `22 sp` instead. No fuel/MAF estimates (1.2.10 rule).
 2. **Media Deck** (`media_deck.dart`, replaces `volume_card.dart`; fills remaining ~`376 dp`):
    - Row 1: `150×150 dp` cover (radius `24`, `2 dp` borderStrong) + `'Now playing'` `20 sp` w800 accent, **track title `36 sp` w800** (`MarqueeText` when playing), **artist `26 sp` w600 muted**.
@@ -288,7 +288,7 @@ Replaces all four duplicate back buttons (`settings_screen.dart`, `all_apps_scre
 |---|---|---|
 | `displayHero` | 158 sp / w800 (`-6.5`) | PIN lock clock |
 | `displayClock` | 84 sp / w800 (`-3.2`) | Home clock |
-| `displaySpeed` | 124 sp / w800 (`-5.0`) | Radial speed gauge |
+| `displaySpeed` | 100 sp / w800 (`-4.0`) | Radial speed gauge (102 dp arc, ≥32 dp clearance) |
 | `displayMetric` | 110–112 sp / w800 (`-4`) | Car-data preview numbers |
 | `displayNight` | 216 sp / w400 (`-8`) | Night screen dim clock |
 | `headlineLarge` | 46 sp / w800 (`-1.2`) | Subpage titles |
