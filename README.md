@@ -18,13 +18,12 @@ the normal Android launcher mechanism. No overlays, no root, no kiosk setup.
 
 ## Download
 
-- [Gogs release page](https://git.krasi.net/kkazakov/car-interface-android/releases) — published releases
-- [cardash-android-1.2.2.apk](releases/cardash-android-1.2.2.apk) — universal Android release
-- [cardash-android-1.2.1.apk](releases/cardash-android-1.2.1.apk) — previous release
-- SHA-256 and build details: [releases/README.md](releases/README.md)
+- [GitHub releases](https://github.com/kkazakov/cardash-android/releases) — published releases with the universal APK attached
+- [Download CarDash 1.2.11](https://github.com/kkazakov/cardash-android/releases/download/v1.2.11/cardash-android-1.2.11.apk) — universal Android APK
+- [GitHub repository](https://github.com/kkazakov/cardash-android) — source code and issue tracker
 
-Gogs limits release attachments to 32 MB, so the 59 MB universal APK is linked
-directly from the repository.
+Each release attaches `cardash-android-<version>.apk` directly to the GitHub
+release. The in-app updater downloads that asset.
 
 ## Screenshots
 
@@ -120,12 +119,13 @@ live vehicle data.
   Jellyfin Home tile opens that album directly; Back returns to Albums. A
   **Streaming quality** setting selects Direct or 320/256/192/128 kbps MP3
   transcoding; see Settings → Jellyfin.
-- **Update check** — on startup, CarDash queries the public Gogs release list
+- **Update check** — on startup, CarDash queries the public GitHub releases list
   without blocking the dashboard. Settings → Updates shows the current version,
-  a Check button, and an Update action that downloads the APK and opens Android’s
-  installer. Android still requires confirmation and a one-time “install unknown
-  apps” allowance; silent installation is not attempted. A small yellow dot
-  appears on the Settings gear whenever an update is available.
+  a Check button, and an Update action that downloads the latest release APK
+  and opens Android’s installer. Android still requires confirmation and a
+  one-time “install unknown apps” allowance; silent installation is not
+  attempted. A small yellow dot appears on the Settings gear whenever an update
+  is available.
 - **Now-playing access** — Settings → Media grants Android notification access,
   used only to read the active media session’s title, duration and position.
   CarDash never reads or stores notification content.
@@ -390,9 +390,11 @@ the app resumes.
 - The row turns red below 3°C and hides when no fresh value exists.
 
 **Updates**
-- Non-blocking check against the public Gogs releases.
-- Shows current/latest version; Update downloads the APK and opens Android’s
-  installer.
+- Non-blocking check against the public GitHub releases.
+- Shows current/latest version; Update downloads the release APK asset and opens
+  Android’s installer.
+- Draft and prerelease tags are ignored; the newest published semantic version
+  with an attached APK wins.
 - Android confirms the install and, on first use, asks to allow CarDash as an
   unknown-app source. No silent installation.
 
@@ -441,7 +443,7 @@ flutter test
 ./tool/check.sh
 ```
 
-The 146 tests cover PIN hashing/persistence, settings persistence, theme/accent,
+The 151 tests cover PIN hashing/persistence, settings persistence, theme/accent,
 dark accent tinting, battery visibility, first-run state, the ten-minute
 onboarding hint, slot visibility, pinned apps, custom labels/icons, the
 16-button cap at 1280×800, 1280×720 and 1024×600, the dense shortcut grid, the
@@ -449,8 +451,9 @@ equalizer animation, the OBD card, media-key playback, media
 metadata/progress, the marquee, the play/pause ring, fixed-volume handling,
 volume-write diagnostics, the keep-awake preference, the night overlay, GPS
 speed fallback and its permission prompt, speed/temperature source persistence,
-weather fallback, the update version/availability logic and the Settings update
-dot. Jellyfin coverage includes genre grouping, recent-played dedupe, the
+weather fallback, the update version/availability logic, GitHub release parsing
+and the Settings update dot. Jellyfin coverage includes genre grouping,
+recent-played dedupe, the
 12.2 request contract, the dashboard controller and widget states, the genre
 picker and five-family cap, album page/track list/transport, the stacked album
 layout, the seek slider and compact album volume card, playback queue and state
@@ -469,24 +472,22 @@ background playback, notification, media keys, exclusive equalizers, audio-focus
 handover, Random re-shuffle) and against a local 12.2 container. The OBD hardware
 path compiles and is covered by the parser design, but no ELM327 adapter is
 available on this machine; socket behavior still needs a car test. The current
-source and the published APK are 1.2.10. This release removes the rolling
-fuel-economy estimate because `5E` is not reported by every vehicle and
-the MAF/AFR fallback was not accurate enough across petrol and diesel. The OBD
-card now shows speed and throttle, the adapter stays connected while the app is
-backgrounded so returning from navigation does not drop to GPS, and the left
-Home card stack now ends level with the shortcut tiles above their labels. The
-1.2.10 APK also includes the 1.2.9 ELM327 serial-stream fix and the 1.2.8
-Jellyfin album navigation card —
-favorite heart in the left corner at 69 px, three separate 60 px volume buttons
-on the right, a 30% smaller cover with taller track rows, a larger back button
-on every page, and a transparent top-right time / speed / temperature / Home
-strip — plus the 1.2.6 stacked album layout at every resolution, the 1.2.5
-bottom alignment and larger controls, the 1.2.4 album redesign, the 1.2.3
-recents/normal-app work, the FYT/Syu MCU volume bridge, the no-snap-back volume
-handling, the streaming-quality setting, Favorites, the playing-album Home
-shortcut and the Jellyfin progress-duration fallback. The emulator has verified
-the in-app update path, and the MCU volume path is verified on the car: the
-on-screen slider and the car's own volume control now agree.
+source and the published APK are 1.2.11. This is the initial GitHub release:
+the in-app updater now queries the GitHub Releases API and downloads the
+release APK asset named `cardash-android-1.2.11.apk`. It includes all changes
+through 1.2.10: the rolling fuel-economy estimate was removed because `5E` is
+not reported by every vehicle and the MAF/AFR fallback was not accurate enough
+across petrol and diesel, so the OBD card shows speed and throttle only; the
+adapter stays connected while the app is backgrounded so returning from
+navigation does not drop to GPS; and the left Home card stack ends level with
+the shortcut tiles above their labels. It also includes the 1.2.9 ELM327
+serial-stream fix, the 1.2.8 Jellyfin album navigation card, the FYT/Syu MCU
+volume bridge, the no-snap-back volume handling, the streaming-quality setting,
+Favorites, the playing-album Home shortcut and the Jellyfin progress-duration
+fallback. Release parsing and the GitHub asset URL are covered by unit tests;
+the in-app installer still requires user confirmation on the device. The MCU
+volume path is verified on the car: the on-screen slider and the car's own
+volume control now agree.
 
 ## Troubleshooting the emulator
 
@@ -599,7 +600,7 @@ Android 15 AVD is left running headlessly after development; use
   for a launcher but requires a Play policy declaration if the app is ever
   distributed; this is a local/sideload build for now.
 - **Network access** is used for the optional Open-Meteo temperature fallback,
-  the Jellyfin server you configure (library, artwork and audio) and the Gogs
+  the Jellyfin server you configure (library, artwork and audio) and the GitHub
   release check. There are no CarDash accounts, ads, telemetry or silent
   auto-updates.
 - The launcher cannot replace Android's lock screen. The PIN does not protect a
@@ -624,7 +625,8 @@ numerals and quiet line icons. It is not a copy of that UI.
 
 ## License
 
-This repository is in local development and has not been pushed or published. A
-project license has not been chosen yet.
+This repository is published on GitHub at
+<https://github.com/kkazakov/cardash-android>. A project license has not been
+chosen yet.
 Third-party asset licenses: Manrope (OFL) and Lucide (ISC). The design is
 inspired by TrailCurrent Godwit (MIT).

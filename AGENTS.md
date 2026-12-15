@@ -108,7 +108,7 @@ notifyListeners();
 - Jellyfin playback is Media3 1.11.1 in `JellyfinPlaybackService` (foreground `mediaPlayback`). `JellyfinPlaybackController` sends the queue, polls `getState` every ~700 ms, and keeps the Home card alive; the service owns the `MediaSession`, audio focus and `JellyfinPlaybackReporter`. Focus loss pauses and keeps position, a transient loss resumes on gain, a permanent loss abandons focus and does not resume. The silent `jellyfin_playback` notification needs `POST_NOTIFICATIONS` on Android 13+; the Settings card's **Allow** row requests it, and playback still works when denied. The service keeps playing while CarDash is backgrounded. Progressive/transcoded streams often report no Media3 duration; the bridge falls back to the queued MediaItem duration and `JellyfinPlaybackController.mediaPlayback` falls back to the current queue item so progress and seeking have a denominator.
 - Jellyfin streaming quality is persisted as `jellyfin.audioQuality` (`JellyfinAudioQuality`). Direct (default) omits `MaxStreamingBitrate` and advertises the source codecs; 320/256/192/128 kbps set `Container=mp3`, `AudioCodec=mp3`, `TranscodingContainer=mp3` and `MaxStreamingBitrate`, asking Jellyfin to transcode. `JellyfinLibraryService` reads `audioQualityProvider` when a queue is built, so a change applies to the next album. The dropdown ships in 1.2.2.
 - Dashboard layout: the controller asks for 6 albums per row; the screen shows 6 when each of six cards is at least 160 px wide, otherwise 5. Album names/artists share the album art's left edge, and selecting a Random album re-rolls the Random row after playback starts. The **Favorites** tab sits between Albums and Artists (Artists stays disabled), uses the same 5/6 columns in a scrollable multi-row grid, and shows `No favorites` centered when empty. The album-page heart toggles the server favorite; the Favorites tab reloads after the album page closes. These favorites/Home-shortcut changes ship in 1.2.2. The Home equalizer is exclusive: Jellyfin playing → Jellyfin tile only; another app playing while Jellyfin is paused → Music tile only. The Home `VolumeCard` prefers the Jellyfin state while it is playing, or while it has a queue and no other app is playing; otherwise it uses the system session/media keys.
-- Updates use a non-blocking public Gogs release check. The Update action downloads the APK to cache and opens Android’s package installer; never install silently. REQUEST_INSTALL_PACKAGES + one-time unknown-apps permission is required. Show the yellow dot on the Settings gear whenever `UpdateController.updateAvailable` is true.
+- Updates use a non-blocking public GitHub release check. `UpdateService` queries `https://api.github.com/repos/kkazakov/cardash-android/releases?per_page=100`, ignores drafts/prereleases, selects the highest published semantic version that has a trusted APK asset, and downloads the asset `browser_download_url` (expects `cardash-android-<version>.apk`). The native bridge accepts only HTTPS `github.com` URLs under `/kkazakov/cardash-android/releases/download/`; the Update action downloads the APK to cache and opens Android’s package installer; never install silently. REQUEST_INSTALL_PACKAGES + one-time unknown-apps permission is required. Show the yellow dot on the Settings gear whenever `UpdateController.updateAvailable` is true.
 - ADB installs: always try at most twice per connected device. If both attempts fail, stop silently rather than looping or switching install methods.
 - OBD is Bluetooth Classic SPP, bonded-only and read-only, and still needs a real-car test; weather uses Open-Meteo and one-shot location and stores no coordinates.
 - The rolling fuel economy was removed in 1.2.10 and must not be reintroduced as an estimate. PID `5E` is not reported by every vehicle, MAF/AFR is not accurate across petrol and diesel, and the dashboard now shows only speed and throttle. Do not add MAF or fuel-rate polling back without a verified direct source.
@@ -125,31 +125,37 @@ notifyListeners();
 
 ## 7. Releasing and deploying updates
 
-Remote: `origin` = `https://git.krasi.net/kkazakov/car-interface-android.git`, branch `main`. Push with `git push origin main`; never force-push. The host runs **Gogs** (not Gitea); the public Releases page is `https://git.krasi.net/kkazakov/car-interface-android/releases`.
+Remote: `origin` = `git@github.com:kkazakov/cardash-android.git`, branch `main`. Public repository: `https://github.com/kkazakov/cardash-android`; releases: `https://github.com/kkazakov/cardash-android/releases`. Push with `git push origin main`; never force-push.
 
 Release checklist:
 
-1. Keep `version:` in `pubspec.yaml` and `appVersion` in `lib/core/app_version.dart` identical. Increment versionCode.
+1. Keep `version:` in `pubspec.yaml` and `appVersion` in `lib/core/app_version.dart` identical. Increment versionCode in `pubspec.yaml` (`version: <version>+<code>`).
 2. Run `./tool/check.sh`.
 3. Build the universal APK:
    `JAVA_HOME=/usr/lib/jvm/java-21-openjdk flutter build apk --release --target-platform android-arm,android-arm64,android-x64`
-4. Copy to `releases/cardash-android-<version>.apk`, write `releases/cardash-android-<version>.apk.sha256`, update `releases/README.md`, then commit and push.
-5. Create and publish a Gogs release:
-   - Preferred: `./tool/gogs_release.sh v<version> "CarDash <version>" releases/<version>.md`. It uses the web form (the API cannot create releases), reads credentials locally, and never prints them.
-   - Or use `/releases/new` in the web UI: tag `v<version>`, target `main`, title/body, link the raw APK:
-   `https://git.krasi.net/kkazakov/car-interface-android/raw/main/releases/cardash-android-<version>.apk`.
-   Gogs attachments cap at 32 MB, so the ~59 MB universal APK is linked from the release body instead of attached.
-6. Publishing the Gogs release is the deployment for in-app updates. The app queries
-   `https://git.krasi.net/api/v1/repos/kkazakov/car-interface-android/releases`,
-   selects the highest published semver tag, and downloads
-   `/raw/main/releases/cardash-android-<version>.apk`. No app-side release configuration is needed.
-7. The current release build uses the project debug signing config. Reuse the existing debug keystore (certificate SHA-256 `C2:8E:5B:0B:E0:F8:27:EE:12:22:B0:62:9F:EE:1C:F2:7E:14:3F:78:95:86:1E:3F:34:15:A6:E5:3A:06:BE:ED`). It is stored locally at `android/keystore/debug.keystore`; that path is gitignored and must never be committed. The Gradle config uses it for debug and release when present, falling back to the default debug key otherwise. Never let Gradle generate a fresh key for a release, or in-place updates will fail. Android still requires the user to confirm installation and allow unknown-app installs once; never attempt silent installation.
-8. After the release APK is built, check whether the remote ADB server at `100.101.102.21:5037` is reachable (`adb -H 100.101.102.21 -P 5037 devices`). If `emulator-5554` is listed as `device`, install the release APK with `adb -H 100.101.102.21 -P 5037 -s emulator-5554 install -r releases/cardash-android-<version>.apk`, following the two-attempt ADB rule. If it is unreachable or offline, skip it silently; this step is optional and must never fail the release. Note that `100.101.102.21:5037` is the ADB *server* port; `adb connect` expects the device port (normally `5555`), so use `-H`/`-P` as above.
+4. Copy the APK to a versioned filename so the GitHub release asset has the exact name the updater expects:
+   `cp build/app/outputs/flutter-apk/app-release.apk build/cardash-android-<version>.apk`
+   `sha256sum build/cardash-android-<version>.apk`
+   `build/` is gitignored; never commit the APK or put it in the repository.
+5. Commit the source, docs and version bump, then push `main` (`git push origin main`). The release tag must point at that pushed commit.
+6. Create and publish a GitHub release with the APK attached (not a draft). Write release notes to a temporary file and run:
+   ```bash
+   gh release create v<version> build/cardash-android-<version>.apk \
+     --repo kkazakov/cardash-android \
+     --target main \
+     --title "CarDash <version>" \
+     --notes-file /tmp/cardash-<version>.md
+   ```
+   `gh` creates the tag from `main` and publishes the release after uploading the asset. If creating the tag separately, push `v<version>` first and pass `--verify-tag`.
+7. Publishing the GitHub release is the deployment for in-app updates. `UpdateService` queries `https://api.github.com/repos/kkazakov/cardash-android/releases?per_page=100`, ignores drafts and prereleases, selects the highest published semver tag `vX.Y.Z` that has a trusted APK asset, and downloads its `browser_download_url` (expected asset name `cardash-android-<version>.apk`; fallback: the first `.apk` asset under `/kkazakov/cardash-android/releases/download/`). `LauncherBridge` accepts only HTTPS `github.com` URLs under `/kkazakov/cardash-android/releases/download/`. Do not reintroduce a `releases/` folder or raw-APK links.
+8. Verify the published release:
+   `gh release view v<version> --repo kkazakov/cardash-android --json isDraft,tagName,url,assets`
+   Confirm `isDraft` is false and the asset name is `cardash-android-<version>.apk`. Keep the release published and non-prerelease so the app sees it.
+9. The current release build uses the project debug signing config. Reuse the existing debug keystore (certificate SHA-256 `C2:8E:5B:0B:E0:F8:27:EE:12:22:B0:62:9F:EE:1C:F2:7E:14:3F:78:95:86:1E:3F:34:15:A6:E5:3A:06:BE:ED`). It is stored locally at `android/keystore/debug.keystore`; that path is gitignored and must never be committed. The Gradle config uses it for debug and release when present, falling back to the default debug key otherwise. Never let Gradle generate a fresh key for a release, or in-place updates will fail. Android still requires the user to confirm installation and allow unknown-app installs once; never attempt silent installation.
+10. After the release APK is built, check whether the remote ADB server at `100.101.102.21:5037` is reachable (`adb -H 100.101.102.21 -P 5037 devices`). If `emulator-5554` is listed as `device`, install the release APK with `adb -H 100.101.102.21 -P 5037 -s emulator-5554 install -r build/cardash-android-<version>.apk`, following the two-attempt ADB rule. If it is unreachable or offline, skip it silently; this step is optional and must never fail the release. Note that `100.101.102.21:5037` is the ADB *server* port; `adb connect` expects the device port (normally `5555`), so use `-H`/`-P` as above.
 
-## 8. Gogs credentials
+## 8. GitHub credentials and CLI
 
-- Never commit, print, or paste the Gogs token or web password into chat, commit messages, logs, release bodies, or shell history.
-- **API token:** read from `GOGS_TOKEN`, else `$HOME/.config/cardash/gogs_token`, else `android/keystore/gogs_token` (all mode `600`; the repo-local file is gitignored). It belongs to `kkazakov`. Authenticate with `Authorization: token $GOGS_TOKEN`; it can list releases and read repository data.
-- **Web credentials:** `tool/gogs_release.sh` logs into the web form to publish releases, because this Gogs build only exposes `GET /repos/:owner/:repo/releases` and returns 404 for creating releases over the API. It reads `username=` / `password=` from `GOGS_CREDENTIALS`, else `$HOME/.config/cardash/gogs_credentials`, else `android/keystore/gogs_credentials` (mode `600`, gitignored). The repo-local file is the durable path across Paseo rebuilds.
-- Do not block a release, or claim it is published, just because the API cannot create one. Publish with `./tool/gogs_release.sh ...` or the web UI, then verify the `draft: false` release through the API/page.
-- Use the token only for API operations this Gogs version actually supports.
+- Releases are created with the GitHub CLI (`gh`), authenticated as `kkazakov` (`gh auth status`). Credentials live in the user's `~/.config/gh/hosts.yml`; never commit, print, or paste GitHub tokens or credentials into chat, commit messages, logs, release bodies, or shell history.
+- The GitHub token needs repository write access (`repo` scope) to create releases and upload assets. The legacy Gogs token/credentials files under `android/keystore/` are obsolete; never commit them.
+- Verify with `gh release list --repo kkazakov/cardash-android` and `gh release view v<version> --repo kkazakov/cardash-android --json isDraft,tagName,url,assets`. Do not claim a release is published until `isDraft` is false and the APK asset is attached.

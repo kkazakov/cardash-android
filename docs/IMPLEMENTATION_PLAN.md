@@ -86,7 +86,7 @@ compatibility:
 | Weather fallback | Open-Meteo + one-shot device location via the Temperature card | No API key/account; hide the row on any failure. |
 | GPS speed fallback | Poll GPS when speed source is GPS, OBD is unavailable, or the Speed card is off | Asks for location when speed is enabled with GPS as the source; 0 below 2 km/h to suppress stationary drift. |
 | Speed source | OBD-II preferred while connected; GPS fallback, switch in Settings | The user can force GPS even with an adapter connected. |
-| Update check | Public Gogs releases API, non-blocking startup check, Settings card | Update downloads the APK and opens Android’s installer; installation stays user-confirmed. Yellow dot on Settings gear when available. |
+| Update check | Public GitHub releases API, non-blocking startup check, Settings card | Ignores drafts/prereleases, selects the highest published semver release with an APK asset, downloads it and opens Android’s installer; installation stays user-confirmed. Yellow dot on Settings gear when available. |
 | Temperature priority | OBD ambient while its source switch is on, else location weather | OBD wins when fresh; weather is the fallback. |
 | Settings cards | Separate OBD-II, Speed and Temperature cards | Adapter settings stay isolated from display/source choices. |
 | Accent background | Dark canvas/surfaces/borders blend toward the accent | Fixes the green base showing through when Blue is selected. |
@@ -519,3 +519,10 @@ Android (Kotlin)
 - 2026-11-07: Released CarDash 1.2.10+30 with the fuel-economy removal, the
   background OBD connection and the aligned Home cards. 146 tests pass; release
   `releases/cardash-android-1.2.10.apk`.
+- 2026-12-15: Moved releases to GitHub. The `releases/` folder was removed and
+  the in-app updater now queries the public GitHub Releases API, ignores drafts
+  and prereleases, selects the highest published semver release with an APK
+  asset, and downloads its `browser_download_url`. The native installer accepts
+  only HTTPS `github.com` URLs under `/kkazakov/cardash-android/releases/download/`.
+  Bumped to 1.2.11+31 and published the initial GitHub release `v1.2.11` with
+  `cardash-android-1.2.11.apk` attached.

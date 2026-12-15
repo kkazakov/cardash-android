@@ -34,6 +34,9 @@ class LauncherBridge(private val activity: Activity) : MethodChannel.MethodCallH
     companion object {
         const val CHANNEL = "com.wasp.cardash_launcher/apps"
         private const val ICON_SIZE_PX = 96
+        private const val UPDATE_DOWNLOAD_HOST = "github.com"
+        private const val UPDATE_DOWNLOAD_PATH_PREFIX =
+            "/kkazakov/cardash-android/releases/download/"
     }
 
     private var channel: MethodChannel? = null
@@ -92,7 +95,11 @@ class LauncherBridge(private val activity: Activity) : MethodChannel.MethodCallH
         updateExecutor.execute {
             try {
                 val uri = Uri.parse(url)
-                if (uri.scheme != "https" || uri.host != "git.krasi.net") {
+                val path = uri.path.orEmpty()
+                if (uri.scheme != "https" ||
+                    uri.host != UPDATE_DOWNLOAD_HOST ||
+                    !path.startsWith(UPDATE_DOWNLOAD_PATH_PREFIX)
+                ) {
                     throw IllegalArgumentException("Untrusted update URL.")
                 }
                 val directory = File(activity.cacheDir, "updates")
