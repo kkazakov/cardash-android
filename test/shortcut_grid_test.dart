@@ -1,13 +1,13 @@
 import 'package:cardash_launcher/core/theme/app_theme.dart';
-import 'package:cardash_launcher/features/home/widgets/shortcut_grid.dart';
-import 'package:cardash_launcher/features/home/widgets/shortcut_tile.dart';
+import 'package:cardash_launcher/features/home/widgets/launch_grid.dart';
+import 'package:cardash_launcher/features/home/widgets/launch_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-List<ShortcutSpec> _specs(int count) {
+List<LaunchSpec> _specs(int count) {
   return List.generate(
     count,
-    (index) => ShortcutSpec(
+    (index) => LaunchSpec(
       title: 'App $index',
       subtitle: index < 5 ? 'Select app' : null,
       iconAsset: 'assets/icons/app-window.svg',
@@ -21,19 +21,22 @@ List<ShortcutSpec> _specs(int count) {
 
 Future<void> _pumpGrid(
   WidgetTester tester, {
-  required Size size,
-  required bool compact,
+  required Size surface,
+  required Size box,
   int count = 16,
+  ThemeData? theme,
 }) async {
+  await tester.binding.setSurfaceSize(surface);
+  addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(),
+      theme: theme ?? AppTheme.light(),
       home: Scaffold(
         body: Center(
           child: SizedBox(
-            width: size.width,
-            height: size.height,
-            child: ShortcutGrid(shortcuts: _specs(count), compact: compact),
+            width: box.width,
+            height: box.height,
+            child: LaunchGrid(specs: _specs(count)),
           ),
         ),
       ),
@@ -46,78 +49,104 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('16 buttons fit at 1280x800 without overflow', (tester) async {
-    await _pumpGrid(tester, size: const Size(700, 610), compact: false);
-
-    expect(tester.takeException(), isNull);
-    expect(find.byType(ShortcutTile), findsNWidgets(16));
-    final first = tester.widget<ShortcutTile>(find.byType(ShortcutTile).first);
-    expect(first.size, lessThanOrEqualTo(196));
-    expect(first.size, greaterThan(64));
-  });
-
-  testWidgets('16 buttons fit at the 1280x720 layout', (tester) async {
-    await _pumpGrid(tester, size: const Size(755, 500), compact: false);
-
-    expect(tester.takeException(), isNull);
-    expect(find.byType(ShortcutTile), findsNWidgets(16));
-    final first = tester.widget<ShortcutTile>(find.byType(ShortcutTile).first);
-    expect(first.size, lessThanOrEqualTo(196));
-    expect(first.size, greaterThan(64));
-  });
-
-  testWidgets('16 buttons fit at the 1024x600 compact layout', (tester) async {
-    await _pumpGrid(tester, size: const Size(559, 476), compact: true);
-
-    expect(tester.takeException(), isNull);
-    expect(find.byType(ShortcutTile), findsNWidgets(16));
-    final first = tester.widget<ShortcutTile>(find.byType(ShortcutTile).first);
-    expect(first.size, lessThanOrEqualTo(168));
-    expect(first.size, greaterThan(64));
-  });
-
-  testWidgets('a short grid is anchored to the bottom edge', (tester) async {
     await _pumpGrid(
       tester,
-      size: const Size(600, 400),
-      compact: false,
-      count: 4,
+      surface: const Size(1280, 800),
+      box: const Size(728, 650),
     );
 
     expect(tester.takeException(), isNull);
-    final grid = tester.getRect(find.byType(ShortcutGrid));
-    final wrap = tester.getRect(find.byType(Wrap));
-    final last = tester.getRect(find.byType(ShortcutTile).last);
-
-    expect(last.bottom, moreOrLessEquals(grid.bottom, epsilon: 0.5));
-    expect(wrap.center.dx, moreOrLessEquals(grid.center.dx, epsilon: 0.5));
+    expect(find.byType(LaunchTile), findsNWidgets(16));
+    final tile = tester.widget<LaunchTile>(find.byType(LaunchTile).first);
+    expect(tile.style, LaunchTileStyle.dense);
   });
 
-  testWidgets('a long Jellyfin subtitle is clipped to the tile width', (
+  testWidgets('16 buttons fit at 1280x720 and 1024x600', (tester) async {
+    await _pumpGrid(
+      tester,
+      surface: const Size(1280, 720),
+      box: const Size(755, 560),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(LaunchTile), findsNWidgets(16));
+
+    await _pumpGrid(
+      tester,
+      surface: const Size(1024, 600),
+      box: const Size(570, 480),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(LaunchTile), findsNWidgets(16));
+  });
+
+  testWidgets('six buttons use the 2x3 horizontal pilot tile layout', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(1280, 400));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _pumpGrid(
+      tester,
+      surface: const Size(1280, 800),
+      box: const Size(728, 650),
+      count: 6,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(LaunchTile), findsNWidgets(6));
+    final tile = tester.widget<LaunchTile>(find.byType(LaunchTile).first);
+    expect(tile.style, LaunchTileStyle.pilot);
+    final firstRect = tester.getRect(find.byType(LaunchTile).first);
+    final secondRect = tester.getRect(find.byType(LaunchTile).at(1));
+    final thirdRect = tester.getRect(find.byType(LaunchTile).at(2));
+    expect(secondRect.top, moreOrLessEquals(firstRect.top, epsilon: 0.5));
+    expect(thirdRect.left, moreOrLessEquals(firstRect.left, epsilon: 0.5));
+    expect(thirdRect.top, greaterThan(firstRect.bottom));
+  });
 
+  testWidgets('a partial grid stays anchored to the bottom edge', (
+    tester,
+  ) async {
+    await _pumpGrid(
+      tester,
+      surface: const Size(1280, 800),
+      box: const Size(728, 500),
+      count: 4,
+    );
+    expect(tester.takeException(), isNull);
+    final grid = tester.getRect(find.byType(LaunchGrid));
+    final last = tester.getRect(find.byType(LaunchTile).last);
+    expect(last.bottom, moreOrLessEquals(grid.bottom, epsilon: 0.5));
+  });
+
+  testWidgets('long subtitle fits inside a pilot tile without overflow', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(),
+        theme: AppTheme.dark(),
         home: Scaffold(
           body: Center(
-            child: ShortcutTile(
-              title: 'Jellyfin',
-              subtitle: 'Paradise Lost — Drown In Darkness - The Early Demos',
-              iconAsset: 'assets/icons/headphones.svg',
-              size: 196,
-              assigned: true,
-              onTap: () {},
+            child: SizedBox(
+              width: 357,
+              height: 211,
+              child: LaunchTile(
+                spec: const LaunchSpec(
+                  title: 'Navigation',
+                  subtitle: 'Paradise Lost — Drown In Darkness',
+                  iconAsset: 'assets/icons/navigation.svg',
+                  assigned: true,
+                  onTap: _ignore,
+                ),
+                style: LaunchTileStyle.pilot,
+              ),
             ),
           ),
         ),
       ),
     );
     await tester.pump();
-
-    expect(tester.getSize(find.byType(ShortcutTile)).width, 196);
     expect(tester.takeException(), isNull);
+    expect(find.text('Navigation'), findsOneWidget);
   });
 }
+
+void _ignore() {}

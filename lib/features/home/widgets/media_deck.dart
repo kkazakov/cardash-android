@@ -1,0 +1,640 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/cockpit_panel.dart';
+import '../../../core/widgets/pressable.dart';
+import '../../../data/models/media_playback.dart';
+import '../../../data/models/system_status.dart';
+import 'marquee_text.dart';
+
+/// Full-width media deck: cover + title/artist, transport controls, volume
+/// fader. Preserves the long-press diagnostics, fixed-volume banner and the
+/// unconfirmed `%?` indicator.
+class MediaDeck extends StatefulWidget {
+  const MediaDeck({
+    super.key,
+    required this.volume,
+    required this.onSetVolume,
+    required this.onToggleMute,
+    required this.isMusicPlaying,
+    required this.onPlayPause,
+    required this.media,
+    this.onPrevious,
+    this.onNext,
+    this.diagnostics,
+    this.onToggleDiagnostics,
+    this.unconfirmed = false,
+  });
+
+  final VolumeInfo volume;
+  final ValueChanged<int> onSetVolume;
+  final VoidCallback onToggleMute;
+  final bool isMusicPlaying;
+  final VoidCallback onPlayPause;
+  final MediaPlayback media;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final String? diagnostics;
+  final VoidCallback? onToggleDiagnostics;
+  final bool unconfirmed;
+
+  @override
+  State<MediaDeck> createState() => _MediaDeckState();
+}
+
+class _MediaDeckState extends State<MediaDeck> {
+  double? _dragValue;
+
+  int get _max => widget.volume.max <= 0 ? 15 : widget.volume.max;
+  int get _value => widget.volume.index.clamp(0, _max);
+  bool get _muted => _value == 0;
+  bool get _fixed => !widget.volume.isControllable;
+  int get _percent => ((_value / _max) * 100).round();
+
+  String get _title {
+    final title = widget.media.title?.trim();
+    if (title != null && title.isNotEmpty) return title;
+    return 'Nothing playing';
+  }
+
+  String get _artist {
+    final artist = widget.media.artist?.trim();
+    if (artist != null && artist.isNotEmpty) return artist;
+    if (widget.media.hasTitle) return '';
+    return 'Open Music to start';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxW = constraints.hasBoundedWidth ? constraints.maxWidth : 500.0;
+        final maxH = constraints.hasBoundedHeight
+            ? constraints.maxHeight
+            : 376.0;
+        final s = math
+            .min(1.0, math.min((maxW - 44) / 456, (maxH - 36) / 340))
+            .clamp(0.55, 1.0);
+        final displayValue = (_dragValue ?? _value.toDouble())
+            .clamp(0, _max.toDouble())
+            .toDouble();
+        final title = _title;
+        final artist = _artist;
+        final hasTitle = widget.media.hasTitle;
+        final kicker = hasTitle
+            ? (widget.isMusicPlaying ? 'Now playing' : 'Paused')
+            : 'Now playing';
+
+        return CockpitPanel(
+          padding: EdgeInsets.symmetric(horizontal: 22 * s, vertical: 18 * s),
+          child: Center(
+            child: SizedBox(
+              height: 340 * s,
+              width: double.infinity,
+              child: Stack(
+                children: [
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Row 1: cover + title / artist
+                      SizedBox(
+                        height: 150 * s,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 150 * s,
+                              height: 150 * s,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    colors.accentSoft,
+                                    colors.surfaceLayer,
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(24 * s),
+                                border: Border.all(
+                                  color: colors.borderStrong,
+                                  width: 2 * s,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: AppIcon(
+                                'assets/icons/music.svg',
+                                size: 64 * s,
+                                color: hasTitle ? colors.accent : colors.inkDim,
+                              ),
+                            ),
+                            SizedBox(width: 18 * s),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    kicker,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: 'Manrope',
+                                      fontSize: 20 * s,
+                                      fontWeight: FontWeight.w800,
+                                      fontVariations: const [
+                                        FontVariation('wght', 800),
+                                      ],
+                                      height: 1.1,
+                                      color: hasTitle
+                                          ? colors.accent
+                                          : colors.inkMuted,
+                                    ),
+                                  ),
+                                  SizedBox(height: 5 * s),
+                                  SizedBox(
+                                    height: 42 * s,
+                                    child: MarqueeText(
+                                      text: title,
+                                      animate:
+                                          widget.isMusicPlaying && hasTitle,
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: 36 * s,
+                                        fontWeight: FontWeight.w800,
+                                        fontVariations: const [
+                                          FontVariation('wght', 800),
+                                        ],
+                                        height: 1.1,
+                                        letterSpacing: -0.8 * s,
+                                        color: colors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                  if (artist.isNotEmpty) ...[
+                                    SizedBox(height: 4 * s),
+                                    Text(
+                                      artist,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: 26 * s,
+                                        fontWeight: FontWeight.w600,
+                                        fontVariations: const [
+                                          FontVariation('wght', 600),
+                                        ],
+                                        height: 1.15,
+                                        color: colors.inkMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Row 2: transport
+                      SizedBox(
+                        height: 96 * s,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _CircleControlButton(
+                              asset: 'assets/icons/skip-back.svg',
+                              semanticLabel: 'Previous track',
+                              size: 72 * s,
+                              iconSize: 32 * s,
+                              onTap: widget.onPrevious,
+                              scale: s,
+                            ),
+                            SizedBox(width: 26 * s),
+                            Pressable(
+                              onTap: widget.onPlayPause,
+                              semanticLabel: widget.isMusicPlaying
+                                  ? 'Pause music'
+                                  : 'Play music',
+                              pressedScale: 0.94,
+                              child: Container(
+                                width: 96 * s,
+                                height: 96 * s,
+                                decoration: BoxDecoration(
+                                  color: colors.accent,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: colors.shadow.withValues(
+                                        alpha:
+                                            Theme.of(context).brightness ==
+                                                Brightness.dark
+                                            ? 0.38
+                                            : 0.16,
+                                      ),
+                                      blurRadius: 24 * s,
+                                      offset: Offset(0, 8 * s),
+                                    ),
+                                  ],
+                                ),
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  widget.isMusicPlaying
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                  size: 44 * s,
+                                  color: colors.accentInk,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 26 * s),
+                            _CircleControlButton(
+                              asset: 'assets/icons/skip-forward.svg',
+                              semanticLabel: 'Next track',
+                              size: 72 * s,
+                              iconSize: 32 * s,
+                              onTap: widget.onNext,
+                              scale: s,
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Row 3: volume fader
+                      SizedBox(
+                        height: 86 * s,
+                        child: _fixed
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  SizedBox(
+                                    height: 34 * s,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            'Volume',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontFamily: 'Manrope',
+                                              fontSize: 21 * s,
+                                              fontWeight: FontWeight.w700,
+                                              fontVariations: const [
+                                                FontVariation('wght', 700),
+                                              ],
+                                              height: 1.1,
+                                              color: colors.inkMuted,
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: 8 * s),
+                                        Text(
+                                          '$_percent%${widget.unconfirmed ? '?' : ''}',
+                                          style: TextStyle(
+                                            fontFamily: 'Manrope',
+                                            fontSize: 34 * s,
+                                            fontWeight: FontWeight.w800,
+                                            fontVariations: const [
+                                              FontVariation('wght', 800),
+                                            ],
+                                            height: 1,
+                                            color: colors.ink,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(height: 4 * s),
+                                  Expanded(
+                                    child: Container(
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: colors.surfaceStrong,
+                                        borderRadius: BorderRadius.circular(
+                                          20 * s,
+                                        ),
+                                        border: Border.all(
+                                          color: colors.borderStrong,
+                                          width: 2 * s,
+                                        ),
+                                      ),
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10 * s,
+                                      ),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          'Volume is controlled by the car',
+                                          maxLines: 1,
+                                          style: TextStyle(
+                                            fontFamily: 'Manrope',
+                                            fontSize: 20 * s,
+                                            fontWeight: FontWeight.w600,
+                                            fontVariations: const [
+                                              FontVariation('wght', 600),
+                                            ],
+                                            color: colors.inkMuted,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                children: [
+                                  _StepControlButton(
+                                    icon: Icons.remove_rounded,
+                                    semanticLabel: 'Volume down',
+                                    width: 70 * s,
+                                    height: 72 * s,
+                                    scale: s,
+                                    onTap: () => widget.onSetVolume(_value - 1),
+                                  ),
+                                  SizedBox(width: 12 * s),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          excludeFromSemantics: true,
+                                          onLongPress:
+                                              widget.onToggleDiagnostics,
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    Flexible(
+                                                      child: Text(
+                                                        'Volume',
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: TextStyle(
+                                                          fontFamily: 'Manrope',
+                                                          fontSize: 21 * s,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          fontVariations:
+                                                              const [
+                                                                FontVariation(
+                                                                  'wght',
+                                                                  700,
+                                                                ),
+                                                              ],
+                                                          height: 1.1,
+                                                          color:
+                                                              colors.inkMuted,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    SizedBox(width: 8 * s),
+                                                    Pressable(
+                                                      onTap:
+                                                          widget.onToggleMute,
+                                                      semanticLabel: _muted
+                                                          ? 'Unmute'
+                                                          : 'Mute',
+                                                      child: AppIcon(
+                                                        _muted
+                                                            ? 'assets/icons/volume-x.svg'
+                                                            : 'assets/icons/volume-2.svg',
+                                                        size: 26 * s,
+                                                        color: _muted
+                                                            ? colors.accent
+                                                            : colors.inkMuted,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              SizedBox(width: 8 * s),
+                                              Text(
+                                                '$_percent%${widget.unconfirmed ? '?' : ''}',
+                                                style: TextStyle(
+                                                  fontFamily: 'Manrope',
+                                                  fontSize: 34 * s,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontVariations: const [
+                                                    FontVariation('wght', 800),
+                                                  ],
+                                                  height: 1,
+                                                  color: colors.ink,
+                                                  fontFeatures: const [
+                                                    FontFeature.tabularFigures(),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        SizedBox(height: 2 * s),
+                                        Expanded(
+                                          child: GestureDetector(
+                                            behavior:
+                                                HitTestBehavior.translucent,
+                                            excludeFromSemantics: true,
+                                            onLongPress:
+                                                widget.onToggleDiagnostics,
+                                            child: SliderTheme(
+                                              data: SliderTheme.of(context)
+                                                  .copyWith(
+                                                    trackHeight: 13 * s,
+                                                    thumbShape:
+                                                        RoundSliderThumbShape(
+                                                          enabledThumbRadius:
+                                                              16 * s,
+                                                        ),
+                                                    overlayShape:
+                                                        RoundSliderOverlayShape(
+                                                          overlayRadius: 22 * s,
+                                                        ),
+                                                    thumbColor: colors.accent,
+                                                    activeTrackColor:
+                                                        colors.accent,
+                                                    inactiveTrackColor:
+                                                        colors.surfaceLayer,
+                                                  ),
+                                              child: Slider(
+                                                value: displayValue,
+                                                min: 0,
+                                                max: _max.toDouble(),
+                                                divisions: _max <= 30
+                                                    ? _max
+                                                    : null,
+                                                onChanged: (next) {
+                                                  setState(
+                                                    () => _dragValue = next,
+                                                  );
+                                                  widget.onSetVolume(
+                                                    next.round(),
+                                                  );
+                                                },
+                                                onChangeEnd: (_) => setState(
+                                                  () => _dragValue = null,
+                                                ),
+                                                semanticFormatterCallback: (v) =>
+                                                    '${(v / _max * 100).round()} percent',
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(width: 12 * s),
+                                  _StepControlButton(
+                                    icon: Icons.add_rounded,
+                                    semanticLabel: 'Volume up',
+                                    width: 70 * s,
+                                    height: 72 * s,
+                                    scale: s,
+                                    onTap: () => widget.onSetVolume(_value + 1),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ],
+                  ),
+                  if (widget.diagnostics != null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        padding: EdgeInsets.all(8 * s),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceStrong,
+                          borderRadius: BorderRadius.circular(10 * s),
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Text(
+                          widget.diagnostics!,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 13 * s,
+                            fontWeight: FontWeight.w500,
+                            fontVariations: const [FontVariation('wght', 500)],
+                            color: colors.inkMuted,
+                            height: 1.3,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CircleControlButton extends StatelessWidget {
+  const _CircleControlButton({
+    required this.asset,
+    required this.semanticLabel,
+    required this.size,
+    required this.iconSize,
+    required this.onTap,
+    required this.scale,
+  });
+
+  final String asset;
+  final String semanticLabel;
+  final double size;
+  final double iconSize;
+  final VoidCallback? onTap;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Opacity(
+      opacity: onTap == null ? 0.4 : 1,
+      child: Pressable(
+        onTap: onTap,
+        semanticLabel: semanticLabel,
+        pressedScale: 0.93,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: colors.surfaceStrong,
+            shape: BoxShape.circle,
+            border: Border.all(color: colors.borderStrong, width: 2 * scale),
+          ),
+          alignment: Alignment.center,
+          child: AppIcon(asset, size: iconSize, color: colors.ink),
+        ),
+      ),
+    );
+  }
+}
+
+class _StepControlButton extends StatelessWidget {
+  const _StepControlButton({
+    required this.icon,
+    required this.semanticLabel,
+    required this.width,
+    required this.height,
+    required this.scale,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final double width;
+  final double height;
+  final double scale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fill = colors.surfaceStrong;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: semanticLabel,
+      pressedScale: 0.94,
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(
+                Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
+                fill,
+              ),
+              fill,
+            ],
+          ),
+          borderRadius: BorderRadius.circular(22 * scale),
+          border: Border.all(color: colors.borderBright, width: 2.5 * scale),
+          boxShadow: [
+            BoxShadow(
+              color: colors.shadow.withValues(alpha: isDark ? 0.32 : 0.09),
+              blurRadius: 12 * scale,
+              offset: Offset(0, 4 * scale),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Icon(icon, size: 30 * scale, color: colors.ink),
+      ),
+    );
+  }
+}

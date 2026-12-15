@@ -19,37 +19,31 @@ const _chromePlaying = MediaPlayback(
 
 void main() {
   group('shouldShowMusicEqualizer', () {
-    test(
-      'stays quiet while the stale session is CarDash after a Jellyfin pause',
-      () {
-        expect(
-          shouldShowMusicEqualizer(
-            systemMusicPlaying: true,
-            jellyfinPlaying: false,
-            systemMedia: _carDashPlaying,
-          ),
-          isFalse,
-        );
-      },
-    );
+    test('stays quiet for a CarDash-owned session', () {
+      expect(
+        shouldShowMusicEqualizer(
+          systemMusicPlaying: true,
+          systemMedia: _carDashPlaying,
+        ),
+        isFalse,
+      );
+    });
 
     test('animates for another app', () {
       expect(
         shouldShowMusicEqualizer(
           systemMusicPlaying: true,
-          jellyfinPlaying: false,
           systemMedia: _chromePlaying,
         ),
         isTrue,
       );
     });
 
-    test('stays quiet while Jellyfin is playing', () {
+    test('stays quiet when music is not playing', () {
       expect(
         shouldShowMusicEqualizer(
-          systemMusicPlaying: true,
-          jellyfinPlaying: true,
-          systemMedia: _carDashPlaying,
+          systemMusicPlaying: false,
+          systemMedia: _chromePlaying,
         ),
         isFalse,
       );
@@ -59,7 +53,6 @@ void main() {
       expect(
         shouldShowMusicEqualizer(
           systemMusicPlaying: true,
-          jellyfinPlaying: false,
           systemMedia: const MediaPlayback(),
         ),
         isTrue,

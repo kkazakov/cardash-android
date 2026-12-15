@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/layout_scale.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../../core/widgets/surface_card.dart';
 import '../../../data/models/system_status.dart';
 
-/// Quiet battery / Wi-Fi readout. It is information, not a toolbar.
+/// Top-right status pill (Wi-Fi + battery) and the standalone Settings button.
 class StatusCluster extends StatelessWidget {
   const StatusCluster({
     super.key,
     required this.status,
-    this.compact = false,
     this.showBattery = true,
     this.onOpenSettings,
     this.showUpdateAvailable = false,
   });
 
   final SystemStatus status;
-  final bool compact;
   final bool showBattery;
   final VoidCallback? onOpenSettings;
   final bool showUpdateAvailable;
@@ -26,101 +24,161 @@ class StatusCluster extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final batteryColor = status.batteryLevel <= 15 && !status.charging
         ? colors.danger
         : (status.charging ? colors.accent : colors.ink);
+    final buttonHeight = l.dp(84);
 
-    return SurfaceCard(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 16 : 20,
-        vertical: compact ? 10 : 12,
-      ),
-      radius: 999,
-      color: colors.surface.withValues(alpha: 0.82),
-      showShadow: false,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Semantics(
-            label: status.wifi ? 'Wi-Fi connected' : 'Wi-Fi disconnected',
-            child: AppIcon(
-              status.wifi
-                  ? 'assets/icons/wifi.svg'
-                  : 'assets/icons/wifi-off.svg',
-              size: compact ? 18 : 20,
-              color: status.wifi ? colors.ink : colors.inkFaint,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: buttonHeight,
+          padding: EdgeInsets.symmetric(horizontal: l.dp(26)),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(l.dp(26)),
+            border: Border.all(color: colors.borderStrong, width: l.dp(2)),
           ),
-          if (onOpenSettings != null) ...[
-            SizedBox(width: compact ? 10 : 12),
-            Pressable(
-              onTap: onOpenSettings!,
-              semanticLabel: 'Open settings',
-              pressedScale: 0.92,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: compact ? 28 : 30,
-                    height: compact ? 28 : 30,
-                    decoration: BoxDecoration(
-                      color: colors.surfaceStrong,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colors.border),
-                    ),
-                    alignment: Alignment.center,
-                    child: AppIcon(
-                      'assets/icons/settings.svg',
-                      size: compact ? 15 : 17,
-                      color: colors.inkMuted,
-                    ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                label: status.wifi ? 'Wi-Fi connected' : 'Wi-Fi disconnected',
+                child: AppIcon(
+                  status.wifi
+                      ? 'assets/icons/wifi.svg'
+                      : 'assets/icons/wifi-off.svg',
+                  size: l.dp(32),
+                  color: status.wifi ? colors.ink : colors.inkDim,
+                ),
+              ),
+              if (showBattery) ...[
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+                  child: Container(
+                    width: l.dp(2),
+                    height: l.dp(32),
+                    color: colors.borderStrong,
                   ),
-                  if (showUpdateAvailable)
-                    Positioned(
-                      top: -2,
-                      right: -2,
-                      child: Container(
-                        key: const Key('settings-update-dot'),
-                        width: 9,
-                        height: 9,
-                        decoration: BoxDecoration(
-                          color: colors.warning,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: colors.surface, width: 1.5),
+                ),
+                _BatteryGlyph(
+                  level: status.batteryLevel,
+                  charging: status.charging,
+                  color: batteryColor,
+                ),
+                SizedBox(width: l.dp(11)),
+                Text(
+                  '${status.batteryLevel}%',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: l.sp(30),
+                    fontWeight: FontWeight.w800,
+                    fontVariations: const [FontVariation('wght', 800)],
+                    height: 1,
+                    color: colors.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (status.charging) ...[
+                  SizedBox(width: l.dp(8)),
+                  AppIcon(
+                    'assets/icons/battery-charging.svg',
+                    size: l.dp(26),
+                    color: colors.accent,
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ),
+        if (onOpenSettings != null) ...[
+          SizedBox(width: l.dp(14)),
+          Pressable(
+            onTap: onOpenSettings,
+            semanticLabel: 'Settings',
+            pressedScale: 0.96,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  height: buttonHeight,
+                  padding: EdgeInsets.fromLTRB(l.dp(24), 0, l.dp(28), 0),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color.alphaBlend(
+                          Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
+                          colors.surfaceStrong,
+                        ),
+                        colors.surfaceStrong,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(l.dp(26)),
+                    border: Border.all(
+                      color: colors.borderBright,
+                      width: l.dp(2.5),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: colors.shadow.withValues(
+                          alpha: isDark ? 0.32 : 0.09,
+                        ),
+                        blurRadius: l.dp(16),
+                        offset: Offset(0, l.dp(5)),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppIcon(
+                        'assets/icons/settings.svg',
+                        size: l.dp(36),
+                        color: colors.ink,
+                      ),
+                      SizedBox(width: l.dp(12)),
+                      Text(
+                        'Settings',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: l.sp(30),
+                          fontWeight: FontWeight.w800,
+                          fontVariations: const [FontVariation('wght', 800)],
+                          height: 1,
+                          color: colors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (showUpdateAvailable)
+                  Positioned(
+                    top: l.dp(-3),
+                    right: l.dp(-3),
+                    child: Container(
+                      key: const Key('settings-update-dot'),
+                      width: l.dp(20),
+                      height: l.dp(20),
+                      decoration: BoxDecoration(
+                        color: colors.warning,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: colors.surfaceStrong,
+                          width: l.dp(3),
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
-          ],
-          if (showBattery) ...[
-            SizedBox(width: compact ? 12 : 16),
-            _BatteryGlyph(
-              level: status.batteryLevel,
-              charging: status.charging,
-              color: batteryColor,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '${status.batteryLevel}%',
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: colors.ink,
-                fontSize: compact ? 13 : 14,
-              ),
-            ),
-            if (status.charging) ...[
-              const SizedBox(width: 6),
-              Icon(
-                Icons.bolt_rounded,
-                size: compact ? 16 : 18,
-                color: colors.accent,
-              ),
-            ],
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -138,9 +196,10 @@ class _BatteryGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.layout;
     return SizedBox(
-      width: 28,
-      height: 15,
+      width: l.dp(44),
+      height: l.dp(24),
       child: CustomPaint(
         painter: _BatteryPainter(
           level: level,
@@ -165,36 +224,36 @@ class _BatteryPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final body = Rect.fromLTWH(0, 1, size.width - 4, size.height - 2);
-    final radius = Radius.circular(body.height / 2);
+    final body = Rect.fromLTWH(0, 1, size.width - 6, size.height - 2);
+    final radius = Radius.circular(body.height * 0.28);
     final outline = Paint()
-      ..color = color.withValues(alpha: 0.52)
+      ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.3;
-    final cap = Paint()..color = color.withValues(alpha: 0.52);
+      ..strokeWidth = 2.4;
+    final cap = Paint()..color = color;
 
     canvas.drawRRect(RRect.fromRectAndRadius(body, radius), outline);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
-          size.width - 3.5,
-          size.height * 0.34,
-          2.5,
+          size.width - 4.5,
           size.height * 0.32,
+          4,
+          size.height * 0.36,
         ),
-        const Radius.circular(1),
+        const Radius.circular(1.5),
       ),
       cap,
     );
 
-    final inset = body.deflate(2.4);
+    final inset = body.deflate(4);
     final fillWidth = inset.width * (level.clamp(0, 100) / 100);
     if (fillWidth > 0) {
       final fill = Paint()..color = color;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(inset.left, inset.top, fillWidth, inset.height),
-          const Radius.circular(2.4),
+          const Radius.circular(3),
         ),
         fill,
       );

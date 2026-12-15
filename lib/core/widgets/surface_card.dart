@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/layout_scale.dart';
 
-/// The soft paper-like card used for the volume control, shortcuts and
-/// settings sections.
+/// Passive panel surface. Kept as a thin compatibility wrapper over the new
+/// design tokens; new screens use [CockpitPanel] directly.
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(24),
-    this.radius = 28,
+    this.radius = 30,
     this.color,
     this.borderColor,
     this.showShadow = true,
@@ -27,17 +28,18 @@ class SurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.layout;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final decoration = BoxDecoration(
       color: color ?? colors.surface,
-      borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: borderColor ?? colors.border),
+      borderRadius: BorderRadius.circular(l.dp(radius)),
+      border: Border.all(color: borderColor ?? colors.border, width: l.dp(2)),
       boxShadow: showShadow
           ? [
               BoxShadow(
                 color: colors.shadow.withValues(alpha: isDark ? 0.24 : 0.045),
-                blurRadius: isDark ? 28 : 30,
-                offset: const Offset(0, 12),
+                blurRadius: l.dp(24),
+                offset: Offset(0, l.dp(10)),
               ),
             ]
           : null,
@@ -54,7 +56,7 @@ class SurfaceCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(l.dp(radius)),
         child: content,
       ),
     );

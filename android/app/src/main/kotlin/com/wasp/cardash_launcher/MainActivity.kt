@@ -11,7 +11,6 @@ class MainActivity : FlutterActivity() {
     private var systemBridge: SystemBridge? = null
     private var telemetryBridge: TelemetryBridge? = null
     private var mediaBridge: MediaBridge? = null
-    private var jellyfinPlaybackBridge: JellyfinPlaybackBridge? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -28,9 +27,6 @@ class MainActivity : FlutterActivity() {
         mediaBridge = MediaBridge(this).also {
             it.attach(flutterEngine.dartExecutor.binaryMessenger)
         }
-        jellyfinPlaybackBridge = JellyfinPlaybackBridge(this).also {
-            it.attach(flutterEngine.dartExecutor.binaryMessenger)
-        }
     }
 
     override fun onRequestPermissionsResult(
@@ -40,11 +36,6 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         telemetryBridge?.onRequestPermissionsResult(requestCode, grantResults)
-        jellyfinPlaybackBridge?.onRequestPermissionsResult(
-            requestCode,
-            permissions,
-            grantResults,
-        )
     }
 
     /**
@@ -99,12 +90,10 @@ class MainActivity : FlutterActivity() {
         systemBridge?.dispose()
         telemetryBridge?.dispose()
         mediaBridge?.dispose()
-        jellyfinPlaybackBridge?.dispose()
         launcherBridge = null
         systemBridge = null
         telemetryBridge = null
         mediaBridge = null
-        jellyfinPlaybackBridge = null
         super.onDestroy()
     }
 }

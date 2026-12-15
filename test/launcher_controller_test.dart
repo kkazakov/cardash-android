@@ -218,78 +218,11 @@ void main() {
     expect(second.homeButtonCount, 4);
   });
 
-  test('Jellyfin sits between Music and Radio and is opt-in', () async {
-    final controller = await _controller();
-    addTearDown(controller.dispose);
-
-    expect(SlotType.values.indexOf(SlotType.jellyfin), 2);
-    expect(controller.isSlotEnabled(SlotType.jellyfin), isFalse);
-    expect(controller.homeButtonCount, 4);
-    expect(
-      await controller.setSlotEnabled(SlotType.jellyfin, true),
-      contains('Pair Jellyfin'),
-    );
-  });
-
-  test(
-    'Jellyfin enables only when configured and clears on disconnect',
-    () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final settings = SettingsRepository(prefs);
-      final controller = LauncherController(
-        FakeLauncherPlatform(_apps(3)),
-        settings,
-      );
-      controller.initialize();
-      addTearDown(controller.dispose);
-
-      await controller.setJellyfinConfigured(true);
-      expect(await controller.setSlotEnabled(SlotType.jellyfin, true), isNull);
-      expect(controller.isSlotEnabled(SlotType.jellyfin), isTrue);
-      expect(controller.homeButtonCount, 5);
-      expect(settings.slotEnabled(SlotType.jellyfin), isTrue);
-
-      await controller.setJellyfinConfigured(false);
-      expect(controller.isSlotEnabled(SlotType.jellyfin), isFalse);
-      expect(controller.homeButtonCount, 4);
-      expect(settings.slotEnabled(SlotType.jellyfin), isFalse);
-
-      final second = LauncherController(
-        FakeLauncherPlatform(_apps(3)),
-        SettingsRepository(prefs),
-      );
-      await second.setJellyfinConfigured(true);
-      second.initialize();
-      addTearDown(second.dispose);
-      expect(second.isSlotEnabled(SlotType.jellyfin), isFalse);
-    },
-  );
-
-  test('Jellyfin never receives an app assignment or app launch', () async {
-    final controller = await _controller();
-    addTearDown(controller.dispose);
-    final app = _apps(1).first;
-
-    await controller.assign(SlotType.jellyfin, app);
-    expect(controller.assignmentFor(SlotType.jellyfin), isNull);
-    expect(await controller.launchSlot(SlotType.jellyfin), isNull);
-  });
-
-  test('Jellyfin counts toward the 16 button cap', () async {
-    final controller = await _controller();
-    addTearDown(controller.dispose);
-    final apps = _apps(12);
-    for (final app in apps) {
-      expect(await controller.addPinnedApp(app), isNull);
-    }
-    expect(controller.homeButtonCount, 16);
-
-    await controller.setJellyfinConfigured(true);
-    expect(
-      await controller.setSlotEnabled(SlotType.jellyfin, true),
-      contains('full'),
-    );
-    expect(controller.isSlotEnabled(SlotType.jellyfin), isFalse);
+  test('fixed slots are exactly Navigation, Music and Radio', () {
+    expect(SlotType.values, [
+      SlotType.navigation,
+      SlotType.music,
+      SlotType.radio,
+    ]);
   });
 }

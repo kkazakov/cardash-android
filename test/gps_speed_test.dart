@@ -6,7 +6,7 @@ import 'package:cardash_launcher/data/models/location_reading.dart';
 import 'package:cardash_launcher/data/models/obd_state.dart';
 import 'package:cardash_launcher/data/services/telemetry_bridge.dart';
 import 'package:cardash_launcher/features/home/gps_speed_controller.dart';
-import 'package:cardash_launcher/features/home/widgets/gps_speed_card.dart';
+import 'package:cardash_launcher/features/home/widgets/speed_pod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -120,17 +120,27 @@ void main() {
     controller.stop();
   });
 
-  testWidgets('GPS card displays 0 km/h', (tester) async {
+  testWidgets('GPS speed pod displays 0 km/h', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark(),
         home: const Scaffold(
-          body: SizedBox(width: 380, child: GpsSpeedCard(speedKmh: 0)),
+          body: Center(
+            child: SizedBox(
+              width: 500,
+              height: 272,
+              child: SpeedPod(speedKmh: 0, source: 'GPS', isGps: true),
+            ),
+          ),
         ),
       ),
     );
     expect(find.text('0'), findsOneWidget);
     expect(find.text('km/h'), findsOneWidget);
     expect(find.text('GPS'), findsOneWidget);
+    expect(find.text('Live speed from device GPS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

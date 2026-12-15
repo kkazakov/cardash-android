@@ -194,6 +194,8 @@ class SystemBridge(private val activity: Activity) : MethodChannel.MethodCallHan
             "play" -> KeyEvent.KEYCODE_MEDIA_PLAY
             "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
             "playPause" -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+            "previous" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+            "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
             else -> return false
         }
         return try {

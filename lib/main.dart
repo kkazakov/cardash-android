@@ -7,9 +7,6 @@ import 'app.dart';
 import 'core/display_controller.dart';
 import 'core/theme/theme_controller.dart';
 import 'data/repositories/settings_repository.dart';
-import 'data/services/jellyfin_library_service.dart';
-import 'data/services/jellyfin_playback_bridge.dart';
-import 'data/services/jellyfin_service.dart';
 import 'data/services/native_bridge.dart';
 import 'data/services/pin_service.dart';
 import 'data/services/secure_store.dart';
@@ -20,10 +17,8 @@ import 'features/home/obd_controller.dart';
 import 'features/home/system_controller.dart';
 import 'features/home/telemetry_settings_controller.dart';
 import 'features/home/weather_controller.dart';
-import 'features/jellyfin/jellyfin_playback_controller.dart';
-import 'features/settings/jellyfin_controller.dart';
-import 'features/settings/update_controller.dart';
 import 'features/lock/lock_controller.dart';
+import 'features/settings/update_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -66,28 +61,7 @@ Future<void> main() async {
   )..initialize();
   final lockController = LockController(PinService(FlutterSecureStore()));
   await lockController.initialize();
-  final jellyfinGateway = HttpJellyfinGateway();
-  final jellyfinController = JellyfinController(
-    settings,
-    jellyfinGateway,
-    FlutterSecureStore(),
-  );
-  await jellyfinController.initialize();
-  final jellyfinLibrary = JellyfinLibraryService(
-    connectionProvider: () => jellyfinController.connection,
-    gateway: jellyfinGateway,
-    audioQualityProvider: () => jellyfinController.audioQuality,
-  );
-  final jellyfinPlayback = JellyfinPlaybackController(
-    NativeJellyfinPlayback(),
-    jellyfinLibrary,
-    jellyfinController,
-  );
-  // The launcher needs the Jellyfin paired state before it reads the stored
-  // slot flags so an invisible slot cannot reserve one of the 16 buttons.
-  await launcherController.setJellyfinConfigured(jellyfinController.configured);
   launcherController.initialize();
-  jellyfinController.start();
 
   runApp(
     MultiProvider(
@@ -100,9 +74,6 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: gpsSpeedController),
         ChangeNotifierProvider.value(value: weatherController),
         ChangeNotifierProvider.value(value: telemetrySettingsController),
-        ChangeNotifierProvider.value(value: jellyfinController),
-        Provider<JellyfinLibraryService>.value(value: jellyfinLibrary),
-        ChangeNotifierProvider.value(value: jellyfinPlayback),
         ChangeNotifierProvider.value(value: updateController),
         ChangeNotifierProvider.value(value: lockController),
       ],

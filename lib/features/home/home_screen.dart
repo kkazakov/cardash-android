@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/layout_scale.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../data/models/slot_assignment.dart';
 import '../../data/models/slot_type.dart';
 import '../apps/all_apps_screen.dart';
 import '../apps/app_picker_sheet.dart';
-import '../jellyfin/jellyfin_dashboard_screen.dart';
-import '../jellyfin/jellyfin_playback_controller.dart';
-import '../settings/settings_screen.dart';
+import '../settings/settings_hub_screen.dart';
+import '../settings/update_controller.dart';
 import 'gps_speed_controller.dart';
 import 'home_media_state.dart';
 import 'launcher_controller.dart';
@@ -20,18 +20,17 @@ import 'pinned_app_actions.dart';
 import 'system_controller.dart';
 import 'telemetry_settings_controller.dart';
 import 'weather_controller.dart';
-import '../settings/update_controller.dart';
-import 'widgets/clock_block.dart';
-import 'widgets/gps_speed_card.dart';
+import 'widgets/clock_bar.dart';
 import 'widgets/home_hint.dart';
+import 'widgets/launch_grid.dart';
+import 'widgets/launch_tile.dart';
+import 'widgets/media_deck.dart';
 import 'widgets/night_mode_overlay.dart';
-import 'widgets/obd_card.dart';
-import 'widgets/shortcut_grid.dart';
+import 'widgets/speed_pod.dart';
 import 'widgets/status_cluster.dart';
-import 'widgets/volume_card.dart';
 
-/// The only home page. No app bar, no dock, no pages: information, the main
-/// volume control, and up to 16 configurable shortcuts.
+/// The single Home cockpit: instrument stack on the left, launch deck on the
+/// right, full-width top bar with a standalone Settings button.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -53,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.layout;
     final theme = Theme.of(context);
     final launcher = context.watch<LauncherController>();
     final system = context.watch<SystemController>();
@@ -62,16 +62,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final weather = context.watch<WeatherController>();
     final telemetrySettings = context.watch<TelemetrySettingsController>();
     final update = context.watch<UpdateController>();
-    final jellyfinPlayback = context.watch<JellyfinPlaybackController>();
-    final screen = MediaQuery.sizeOf(context);
-    final compact = screen.height < 700 || screen.width < 1100;
-    final horizontalPadding = compact ? 30.0 : 44.0;
-    final denseHome = launcher.homeButtonCount > 8;
-    final leftWidth = denseHome
-        ? (screen.width * 0.31).clamp(300.0, 400.0)
-        : (screen.width * 0.37).clamp(300.0, 440.0);
-    final gap = compact ? 26.0 : 40.0;
-    final shortcutLabelAllowance = ShortcutGrid.labelAllowanceFor(compact);
 
     final obdTemperature = obd.ambientCelsius;
     final useObdTemperature =
@@ -83,63 +73,45 @@ class _HomeScreenState extends State<HomeScreen> {
         : (weather.hasTemperature ? weather.temperatureCelsius : null);
     final temperatureText = temperature == null
         ? null
+        : '${temperature.round()}°C';
+    final temperatureSemantic = temperature == null
+        ? null
         : useObdTemperature
         ? 'Outside, ${temperature.round()}°C'
         : '${weather.locationName}, ${temperature.round()}°C';
     final temperatureAlert = temperature != null && temperature < 3;
 
-    final showObdSpeed =
-        telemetrySettings.speedEnabled &&
-        telemetrySettings.speedUseObd &&
-        obd.hasTelemetry;
-    final showGpsSpeed =
-        telemetrySettings.speedEnabled && !showObdSpeed && gps.hasSpeed;
+    final speedEnabled = telemetrySettings.speedEnabled;
+    final useObdSpeed = telemetrySettings.speedUseObd && obd.hasTelemetry;
+    final speedKmh = useObdSpeed ? obd.speedKmh : gps.speedKmh;
+    final throttle = useObdSpeed ? obd.throttlePercent : null;
+    final speedSource = useObdSpeed ? 'OBD-II' : 'GPS';
 
-    final jellyfinPlaying = jellyfinPlayback.playing;
-    final systemMediaIsExternal = isExternalSystemMedia(system.media);
     final otherMusicPlaying = shouldShowMusicEqualizer(
       systemMusicPlaying: system.isMusicPlaying,
-      jellyfinPlaying: jellyfinPlaying,
       systemMedia: system.media,
     );
 
-    ShortcutSpec slotSpec(SlotType slot) {
+    LaunchSpec slotSpec(SlotType slot) {
       final assignment = launcher.assignmentFor(slot);
       final playing =
           slot == SlotType.music && otherMusicPlaying && assignment != null;
-
-      return ShortcutSpec(
+      return LaunchSpec(
         title: slot.label,
         subtitle: assignment?.label ?? 'Select app',
         iconAsset: slot.iconAsset,
-        showEqualizer: playing,
         assigned: assignment != null,
+        showEqualizer: playing,
         onTap: () => _openSlot(context, slot),
         onLongPress: () => showAppPicker(context, slot),
         longPressHint: 'change the app',
       );
     }
 
-    ShortcutSpec jellyfinSpec() {
-      final album = jellyfinPlayback.nowPlayingAlbum;
-      final artist = jellyfinPlayback.nowPlayingArtist;
-      final subtitle = jellyfinPlayback.isActive && album != null
-          ? (artist != null && artist.isNotEmpty ? '$artist — $album' : album)
-          : 'Music library';
-      return ShortcutSpec(
-        title: 'Jellyfin',
-        subtitle: subtitle,
-        iconAsset: 'assets/icons/headphones.svg',
-        assigned: true,
-        showEqualizer: jellyfinPlaying,
-        onTap: () => _openJellyfin(context),
-      );
-    }
-
-    ShortcutSpec pinnedSpec(SlotAssignment pinned) {
+    LaunchSpec pinnedSpec(SlotAssignment pinned) {
       final app = launcher.appForAssignment(pinned);
       final customIcon = pinned.iconAsset;
-      return ShortcutSpec(
+      return LaunchSpec(
         title: pinned.label.isEmpty ? pinned.packageName : pinned.label,
         subtitle: null,
         iconAsset: customIcon ?? 'assets/icons/app-window.svg',
@@ -151,31 +123,22 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    final shortcuts = <ShortcutSpec>[
+    final specs = <LaunchSpec>[
       for (final slot in SlotType.values)
-        if (launcher.isSlotEnabled(slot))
-          slot == SlotType.jellyfin ? jellyfinSpec() : slotSpec(slot),
+        if (launcher.isSlotEnabled(slot)) slotSpec(slot),
       for (final pinned in launcher.pinnedApps) pinnedSpec(pinned),
-      ShortcutSpec(
+      LaunchSpec(
         title: 'All apps',
-        subtitle: 'Installed apps',
+        subtitle: launcher.appsLoaded
+            ? '${launcher.apps.length} installed'
+            : 'Installed apps',
         iconAsset: 'assets/icons/layout-grid.svg',
         assigned: true,
         onTap: () => _openAllApps(context),
       ),
     ];
 
-    final otherSystemMusicPlaying =
-        system.isMusicPlaying && systemMediaIsExternal;
-    final jellyfinActive =
-        jellyfinPlayback.isActive &&
-        (jellyfinPlaying || !otherSystemMusicPlaying);
-    final cardMedia = jellyfinActive
-        ? jellyfinPlayback.mediaPlayback
-        : system.media;
-    final cardPlaying = jellyfinActive
-        ? jellyfinPlaying
-        : system.isMusicPlaying;
+    final showHintSlot = !l.isCompact && launcher.firstLaunchAt != null;
 
     return PopScope(
       canPop: false,
@@ -185,10 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Positioned.fill(
               child: DecoratedBox(
-                decoration: homeBackground(
-                  colors,
-                  Theme.of(context).brightness,
-                ),
+                decoration: homeBackground(colors, theme.brightness),
               ),
             ),
             if (!_nightMode)
@@ -211,9 +171,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     gradient: RadialGradient(
                       colors: [
                         colors.accent.withValues(
-                          alpha: Theme.of(context).brightness == Brightness.dark
-                              ? 0.16
-                              : 0.10,
+                          alpha: theme.brightness == Brightness.dark
+                              ? 0.13
+                              : 0.07,
                         ),
                         colors.accent.withValues(alpha: 0),
                       ],
@@ -223,108 +183,128 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             SafeArea(
-              minimum: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                compact ? 18 : 24,
-                horizontalPadding,
-                compact ? 14 : 18,
-              ),
-              child: SizedBox.expand(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: l.outerHorizontal,
+                  vertical: l.outerVertical,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ClockBlock(
-                          compact: compact,
-                          temperatureText: temperatureText,
-                          temperatureAlert: temperatureAlert,
-                        ),
-                        const Spacer(),
-                        StatusCluster(
-                          status: system.status,
-                          compact: compact,
-                          showBattery: appearance.showBattery,
-                          onOpenSettings: () => _openSettings(context),
-                          showUpdateAvailable: update.updateAvailable,
-                        ),
-                      ],
+                    SizedBox(
+                      height: l.dp(92),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: ClockBar(
+                                      temperatureText: temperatureText,
+                                      temperatureSemanticLabel:
+                                          temperatureSemantic,
+                                      temperatureAlert: temperatureAlert,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: l.dp(12)),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: constraints.maxWidth * 0.58,
+                                ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: StatusCluster(
+                                    status: system.status,
+                                    showBattery: appearance.showBattery,
+                                    showUpdateAvailable: update.updateAvailable,
+                                    onOpenSettings: () =>
+                                        _openSettings(context),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                    SizedBox(height: compact ? 16 : 24),
+                    SizedBox(height: l.gap),
                     Expanded(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           SizedBox(
-                            width: leftWidth,
+                            width: l.homeLeftWidth,
                             child: Padding(
                               padding: EdgeInsets.only(
-                                bottom: shortcutLabelAllowance,
+                                bottom: showHintSlot ? l.dp(22) : 0,
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                                mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  if (showObdSpeed) ...[
-                                    ObdCard(
-                                      speedKmh: obd.speedKmh,
-                                      throttlePercent: obd.throttlePercent,
-                                      compact: compact,
+                                  if (speedEnabled) ...[
+                                    SizedBox(
+                                      height: l.dp(272),
+                                      child: SpeedPod(
+                                        speedKmh: speedKmh,
+                                        source: speedSource,
+                                        throttlePercent: throttle,
+                                        isGps: !useObdSpeed,
+                                      ),
                                     ),
-                                    SizedBox(height: compact ? 12 : 14),
-                                  ] else if (showGpsSpeed) ...[
-                                    GpsSpeedCard(
-                                      speedKmh: gps.speedKmh ?? 0,
-                                      compact: compact,
-                                    ),
-                                    SizedBox(height: compact ? 12 : 14),
+                                    SizedBox(height: l.dp(14)),
                                   ],
-                                  VolumeCard(
-                                    volume: system.volume,
-                                    compact: compact,
-                                    onSetVolume: system.setVolume,
-                                    onToggleMute: system.toggleMute,
-                                    isMusicPlaying: cardPlaying,
-                                    onPlayPause: jellyfinActive
-                                        ? () => unawaited(
-                                            jellyfinPlayback.toggle(),
-                                          )
-                                        : () =>
-                                              unawaited(_toggleMusic(context)),
-                                    media: cardMedia,
-                                    diagnostics: system.volumeDiagnostics,
-                                    onToggleDiagnostics:
-                                        system.toggleVolumeDiagnostics,
-                                    unconfirmed: system.volumeUnconfirmed,
+                                  Expanded(
+                                    child: MediaDeck(
+                                      volume: system.volume,
+                                      onSetVolume: system.setVolume,
+                                      onToggleMute: system.toggleMute,
+                                      isMusicPlaying: system.isMusicPlaying,
+                                      onPlayPause: () =>
+                                          unawaited(_toggleMusic(context)),
+                                      onPrevious: () =>
+                                          unawaited(system.previousMusic()),
+                                      onNext: () =>
+                                          unawaited(system.nextMusic()),
+                                      media: system.media,
+                                      diagnostics: system.volumeDiagnostics,
+                                      onToggleDiagnostics:
+                                          system.toggleVolumeDiagnostics,
+                                      unconfirmed: system.volumeUnconfirmed,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                          SizedBox(width: gap),
+                          SizedBox(width: l.dp(16)),
                           Expanded(
                             child: Column(
                               children: [
-                                Expanded(
-                                  child: ShortcutGrid(
-                                    shortcuts: shortcuts,
-                                    compact: compact,
-                                  ),
-                                ),
-                                if (!compact &&
-                                    launcher.firstLaunchAt != null) ...[
-                                  const SizedBox(height: 4),
-                                  HomeHint(
-                                    firstLaunchAt: launcher.firstLaunchAt!,
-                                    text: launcher.pinnedApps.isEmpty
-                                        ? 'Hold a shortcut to change the app'
-                                        : 'Hold a slot to change · hold an added app for options',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colors.inkFaint,
+                                Expanded(child: LaunchGrid(specs: specs)),
+                                if (showHintSlot)
+                                  SizedBox(
+                                    height: l.dp(22),
+                                    child: Center(
+                                      child: HomeHint(
+                                        firstLaunchAt: launcher.firstLaunchAt!,
+                                        text: launcher.pinnedApps.isEmpty
+                                            ? 'Hold a shortcut to change the app'
+                                            : 'Hold a slot to change · hold an added app for options',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: colors.inkMuted,
+                                              fontSize: l.sp(16),
+                                            ),
+                                      ),
                                     ),
                                   ),
-                                ],
                               ],
                             ),
                           ),
@@ -337,7 +317,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             if (_nightMode)
               Positioned.fill(
-                child: NightModeOverlay(onDismiss: _leaveNightMode),
+                child: NightModeOverlay(
+                  onDismiss: _leaveNightMode,
+                  temperatureText: temperatureText,
+                ),
               ),
           ],
         ),
@@ -366,8 +349,6 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    // A media play key resumes a paused session. If nothing responds, open the
-    // app assigned to the Music slot (or ask the user to choose one).
     final started = await system.playMusic();
     if (started || !context.mounted) return;
 
@@ -395,27 +376,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openSettings(BuildContext context) {
-    final playback = context.read<JellyfinPlaybackController>();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SettingsScreen(playback: playback),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const SettingsHubScreen()));
   }
 
   void _openAllApps(BuildContext context) {
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const AllAppsScreen()));
-  }
-
-  void _openJellyfin(BuildContext context) {
-    final playback = context.read<JellyfinPlaybackController>();
-    final album = playback.isActive ? playback.currentAlbum : null;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => JellyfinDashboardScreen(openAlbum: album),
-      ),
-    );
   }
 
   void _showMessage(BuildContext context, String message) {

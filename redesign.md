@@ -1,6 +1,8 @@
 # CarDash Horizon — Complete UI Redesign Plan
 
-> **Branch:** `ui-redesign-plan` (planning artifacts only — no Flutter source code changed).  
+> **Implementation note (ui-redesign branch):** Jellyfin was removed entirely before implementation because it is now a separate app. Jellyfin code, Kotlin services, permissions, dependencies, settings, tests and screens are gone from CarDash; the Jellyfin notes and mockups below are retained only as the approved planning archive. Implemented screens are captured in `docs/screenshots/`.
+>
+> **Planning branch:** `ui-redesign-plan`.  
 > **Target:** 10.1-inch landscape car tablet (`1280×800`, ~217×136 mm, ~5.9 dp/mm), responsive to `1280×720` and `1024×600`.  
 > **This is a complete redesign, not a resize:** new page architecture, new navigation model, new component grammar, new visual language, and new per-screen layouts. The old floating-card grid, thin top-left back circle, embedded setting icon, and single-column scrolling Settings are all removed.
 

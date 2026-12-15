@@ -20,7 +20,6 @@ class LauncherController extends ChangeNotifier {
   final Map<SlotType, SlotAssignment> _slots = {};
   final Map<SlotType, bool> _slotEnabled = {};
   final List<SlotAssignment> _pinnedApps = [];
-  bool _jellyfinConfigured = false;
   List<AppEntry> _apps = const [];
   bool _appsLoaded = false;
   bool _loadingApps = false;
@@ -40,28 +39,12 @@ class LauncherController extends ChangeNotifier {
 
   SlotAssignment? assignmentFor(SlotType slot) => _slots[slot];
 
-  bool get jellyfinConfigured => _jellyfinConfigured;
-
   bool isSlotEnabled(SlotType slot) {
-    if (slot == SlotType.jellyfin && !_jellyfinConfigured) return false;
-    return _slotEnabled[slot] ?? (slot != SlotType.jellyfin);
+    return _slotEnabled[slot] ?? true;
   }
 
-  /// Called by the Jellyfin controller sync. A missing/invalid pairing turns
-  /// the Jellyfin Home button off and clears the preference, so the 16-button
-  /// count cannot reserve an invisible slot.
-  Future<void> setJellyfinConfigured(bool configured) async {
-    if (_jellyfinConfigured == configured) return;
-    _jellyfinConfigured = configured;
-    if (!configured && (_slotEnabled[SlotType.jellyfin] ?? false)) {
-      _slotEnabled[SlotType.jellyfin] = false;
-      await _settings.setSlotEnabled(SlotType.jellyfin, false);
-    }
-    _notify();
-  }
-
-  /// All apps is always present. Settings lives in the top-right status area,
-  /// so the fixed slots (while enabled) and each pinned app fill the cap.
+  /// All apps is always present. Settings is a top-bar button, so the fixed
+  /// slots (while enabled) and each pinned app fill the cap.
   int get homeButtonCount =>
       1 + SlotType.values.where(isSlotEnabled).length + _pinnedApps.length;
 
@@ -91,7 +74,6 @@ class LauncherController extends ChangeNotifier {
   void initialize() {
     for (final slot in SlotType.values) {
       _slotEnabled[slot] = _settings.slotEnabled(slot);
-      if (!slot.isAppSlot) continue;
       final assignment = _settings.slot(slot);
       if (assignment != null) _slots[slot] = assignment;
     }
@@ -178,7 +160,6 @@ class LauncherController extends ChangeNotifier {
   }
 
   Future<void> assign(SlotType slot, AppEntry app) async {
-    if (!slot.isAppSlot) return;
     final assignment = app.toAssignment();
     _slots[slot] = assignment;
     await _settings.setSlot(slot, assignment);
@@ -186,7 +167,6 @@ class LauncherController extends ChangeNotifier {
   }
 
   Future<void> clearSlot(SlotType slot) async {
-    if (!slot.isAppSlot) return;
     _slots.remove(slot);
     await _settings.clearSlot(slot);
     _notify();
@@ -195,9 +175,6 @@ class LauncherController extends ChangeNotifier {
   /// Hides or shows a predefined home button. Disabled slots keep their app
   /// assignment, so re-enabling restores the same shortcut.
   Future<String?> setSlotEnabled(SlotType slot, bool enabled) async {
-    if (slot == SlotType.jellyfin && !_jellyfinConfigured) {
-      return 'Pair Jellyfin in Settings first.';
-    }
     if (isSlotEnabled(slot) == enabled) return null;
     if (enabled && homeButtonCount >= maxHomeButtons) {
       return 'Home screen is full ($maxHomeButtons buttons). '
@@ -270,7 +247,6 @@ class LauncherController extends ChangeNotifier {
   }
 
   Future<String?> launchSlot(SlotType slot) async {
-    if (!slot.isAppSlot) return null;
     final assignment = _slots[slot];
     if (assignment == null) return null;
     return launchAssignment(assignment);

@@ -307,6 +307,24 @@ class SystemController extends ChangeNotifier {
     return _platform.openNotificationAccessSettings();
   }
 
+  /// Skips to the previous track on the active media session.
+  Future<void> previousMusic() async {
+    try {
+      await _platform.sendMediaKey('previous');
+    } catch (_) {
+      // Media keys are best-effort; the next poll still reflects reality.
+    }
+  }
+
+  /// Skips to the next track on the active media session.
+  Future<void> nextMusic() async {
+    try {
+      await _platform.sendMediaKey('next');
+    } catch (_) {
+      // Media keys are best-effort; the next poll still reflects reality.
+    }
+  }
+
   /// Sends a pause key immediately. The next poll reconciles the real state.
   Future<void> pauseMusic() async {
     try {

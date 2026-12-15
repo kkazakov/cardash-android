@@ -4,15 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/layout_scale.dart';
 import '../../core/widgets/app_icon.dart';
-import '../../core/widgets/pressable.dart';
+import '../../core/widgets/brand_dots.dart';
+import '../../core/widgets/cockpit_button.dart';
+import '../../core/widgets/cockpit_panel.dart';
 import 'lock_controller.dart';
 import 'pin_pad.dart';
 
 enum PinSetupMode { set, change, remove }
 
-/// Set, change or remove the four-digit PIN. The PIN is only used when the
-/// launcher is cold-started; this screen never locks the current session.
+/// Set, change or remove the four-digit PIN on a standalone landscape route.
 class PinSetupScreen extends StatefulWidget {
   const PinSetupScreen({super.key, required this.mode});
 
@@ -197,7 +199,7 @@ class _PinSetupScreenState extends State<PinSetupScreen>
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
     final lock = context.watch<LockController>();
     final error = lock.isCoolingDown
         ? 'Too many attempts. Try again in ${lock.cooldownSecondsRemaining}s.'
@@ -205,151 +207,254 @@ class _PinSetupScreenState extends State<PinSetupScreen>
 
     return Scaffold(
       backgroundColor: colors.canvas,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: Theme.of(context).brightness == Brightness.dark
-                ? [colors.canvas, colors.canvasDeep]
-                : [colors.canvas, const Color(0xFFF7F5EF)],
-          ),
-        ),
+      body: DecoratedBox(
+        decoration: homeBackground(colors, Theme.of(context).brightness),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(32, 22, 32, 22),
+            padding: EdgeInsets.symmetric(
+              horizontal: l.dp(46),
+              vertical: l.dp(28),
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    Pressable(
+                    CockpitButton(
+                      label: 'Back',
+                      iconAsset: 'assets/icons/arrow-left.svg',
+                      variant: CockpitButtonVariant.raised,
+                      height: l.dp(76),
+                      fontSize: l.sp(26),
                       onTap: () => Navigator.of(context).pop(),
-                      semanticLabel: 'Back',
-                      pressedScale: 0.92,
-                      child: Container(
-                        width: 83,
-                        height: 83,
-                        decoration: BoxDecoration(
-                          color: colors.surface,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: colors.border),
-                        ),
-                        alignment: Alignment.center,
-                        child: AppIcon(
-                          'assets/icons/arrow-left.svg',
-                          size: 36,
-                          color: colors.ink,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Text(
-                      'PIN',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: colors.inkMuted,
-                      ),
                     ),
                     const Spacer(),
                     if (_stepCount > 1)
-                      Text(
-                        '${_step + 1} of $_stepCount',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.inkFaint,
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: l.dp(18),
+                          vertical: l.dp(8),
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: colors.borderStrong,
+                            width: l.dp(2),
+                          ),
+                        ),
+                        child: Text(
+                          '${_step + 1} of $_stepCount',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: l.sp(24),
+                            fontWeight: FontWeight.w800,
+                            fontVariations: const [FontVariation('wght', 800)],
+                            color: colors.inkMuted,
+                          ),
                         ),
                       ),
                   ],
                 ),
+                SizedBox(height: l.dp(18)),
                 Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const BrandMark(size: 7, gap: 6),
-                            const SizedBox(height: 26),
-                            Text(
-                              _title,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.headlineLarge,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              _description,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colors.inkMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 28),
-                            AnimatedBuilder(
-                              animation: _shake,
-                              builder: (context, child) {
-                                final progress = _shake.value;
-                                final offset =
-                                    math.sin(progress * math.pi * 6) *
-                                    9 *
-                                    (1 - progress);
-                                return Transform.translate(
-                                  offset: Offset(offset, 0),
-                                  child: child,
-                                );
-                              },
-                              child: PinDots(
-                                length: 4,
-                                filled: _pin.length,
-                                error: error != null,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            SizedBox(
-                              height: 42,
-                              child: _busy
-                                  ? Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        SizedBox(
-                                          width: 16,
-                                          height: 16,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: colors.accent,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 9),
-                                        Text(
-                                          'Checking…',
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                color: colors.inkMuted,
-                                              ),
-                                        ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(right: l.dp(40)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  BrandDots(size: l.dp(12), gap: l.dp(8)),
+                                  SizedBox(width: l.dp(18)),
+                                  Text(
+                                    'CarDash',
+                                    style: TextStyle(
+                                      fontFamily: 'Manrope',
+                                      fontSize: l.sp(34),
+                                      fontWeight: FontWeight.w800,
+                                      fontVariations: const [
+                                        FontVariation('wght', 800),
                                       ],
-                                    )
-                                  : Text(
-                                      error ?? 'Four digits',
-                                      textAlign: TextAlign.center,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: error == null
-                                                ? colors.inkFaint
-                                                : colors.danger,
-                                          ),
+                                      color: colors.inkMuted,
                                     ),
-                            ),
-                            const SizedBox(height: 6),
-                            PinKeypad(
-                              enabled: !_busy && !lock.isCoolingDown,
-                              onDigit: _onDigit,
-                              onBackspace: _onBackspace,
-                            ),
-                          ],
+                                  ),
+                                ],
+                              ),
+                              const Spacer(),
+                              Text(
+                                _description,
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: l.sp(34),
+                                  fontWeight: FontWeight.w700,
+                                  fontVariations: const [
+                                    FontVariation('wght', 700),
+                                  ],
+                                  height: 1.25,
+                                  color: colors.ink,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                'PIN is requested once on cold start.',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: l.sp(22),
+                                  fontWeight: FontWeight.w600,
+                                  fontVariations: const [
+                                    FontVariation('wght', 600),
+                                  ],
+                                  color: colors.inkDim,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                      SizedBox(
+                        width: l.dp(548),
+                        child: CockpitPanel(
+                          radius: 36,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: l.dp(34),
+                            vertical: l.dp(26),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      _title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: l.sp(36),
+                                        fontWeight: FontWeight.w800,
+                                        fontVariations: const [
+                                          FontVariation('wght', 800),
+                                        ],
+                                        height: 1.05,
+                                        color: colors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: l.dp(12)),
+                                  Container(
+                                    width: l.dp(58),
+                                    height: l.dp(58),
+                                    decoration: BoxDecoration(
+                                      color: colors.accentSoft,
+                                      borderRadius: BorderRadius.circular(
+                                        l.dp(18),
+                                      ),
+                                      border: Border.all(
+                                        color: colors.accent.withValues(
+                                          alpha: 0.4,
+                                        ),
+                                        width: l.dp(2),
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: AppIcon(
+                                      'assets/icons/lock.svg',
+                                      size: l.dp(30),
+                                      color: colors.accent,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: l.dp(22)),
+                              Center(
+                                child: AnimatedBuilder(
+                                  animation: _shake,
+                                  builder: (context, child) {
+                                    final progress = _shake.value;
+                                    final offset =
+                                        math.sin(progress * math.pi * 6) *
+                                        l.dp(9) *
+                                        (1 - progress);
+                                    return Transform.translate(
+                                      offset: Offset(offset, 0),
+                                      child: child,
+                                    );
+                                  },
+                                  child: PinDots(
+                                    length: 4,
+                                    filled: _pin.length,
+                                    error: error != null,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: l.dp(10)),
+                              SizedBox(
+                                height: l.dp(30),
+                                child: Center(
+                                  child: _busy
+                                      ? Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            SizedBox(
+                                              width: l.dp(20),
+                                              height: l.dp(20),
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.5,
+                                                color: colors.accent,
+                                              ),
+                                            ),
+                                            SizedBox(width: l.dp(10)),
+                                            Text(
+                                              'Checking…',
+                                              style: TextStyle(
+                                                fontFamily: 'Manrope',
+                                                fontSize: l.sp(20),
+                                                fontWeight: FontWeight.w600,
+                                                fontVariations: const [
+                                                  FontVariation('wght', 600),
+                                                ],
+                                                color: colors.inkMuted,
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : error != null
+                                      ? Text(
+                                          error,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: 'Manrope',
+                                            fontSize: l.sp(20),
+                                            fontWeight: FontWeight.w700,
+                                            fontVariations: const [
+                                              FontVariation('wght', 700),
+                                            ],
+                                            color: colors.danger,
+                                          ),
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+                              ),
+                              SizedBox(height: l.dp(8)),
+                              Expanded(
+                                child: PinKeypad(
+                                  enabled: !_busy && !lock.isCoolingDown,
+                                  onDigit: _onDigit,
+                                  onBackspace: _onBackspace,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

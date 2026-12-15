@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/layout_scale.dart';
 import '../../core/widgets/app_icon.dart';
-import '../../core/widgets/app_icon_image.dart';
-import '../../core/widgets/pressable.dart';
+import '../../core/widgets/app_chip.dart';
+import '../../core/widgets/cockpit_button.dart';
+import '../../core/widgets/cockpit_panel.dart';
+import '../../core/widgets/subpage_shell.dart';
 import '../../data/models/app_entry.dart';
+import '../../data/models/slot_type.dart';
 import '../home/launcher_controller.dart';
 
-/// Every launchable app, with real icons and a search field. The header is
-/// page content; there is no persistent app bar.
+/// Searchable App Deck: 3×4 large horizontal cards with On Home pills.
 class AllAppsScreen extends StatefulWidget {
   const AllAppsScreen({super.key});
 
@@ -38,7 +41,7 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
     final launcher = context.watch<LauncherController>();
     final query = _query.trim().toLowerCase();
     final apps = launcher.apps
@@ -47,80 +50,79 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
         )
         .toList(growable: false);
 
-    return Scaffold(
-      backgroundColor: colors.canvas,
-      body: Container(
-        decoration: homeBackground(colors, Theme.of(context).brightness),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(36, 24, 36, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    _BackButton(onTap: () => Navigator.of(context).pop()),
-                    const SizedBox(width: 18),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'All apps',
-                            style: theme.textTheme.headlineLarge,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${apps.length} installed ${apps.length == 1 ? 'app' : 'apps'}'
-                            ' · hold an app to add it to Home',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      width: 300,
-                      child: TextField(
-                        controller: _search,
-                        onChanged: (value) => setState(() => _query = value),
-                        style: theme.textTheme.bodyMedium,
-                        decoration: InputDecoration(
-                          hintText: 'Search apps',
-                          isDense: true,
-                          prefixIcon: Padding(
-                            padding: const EdgeInsets.only(left: 2),
-                            child: SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: Center(
-                                child: AppIcon(
-                                  'assets/icons/search.svg',
-                                  size: 15,
-                                  color: colors.inkFaint,
-                                ),
-                              ),
-                            ),
-                          ),
-                          prefixIconConstraints: const BoxConstraints(
-                            minWidth: 34,
-                            minHeight: 34,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+    return SubpageShell(
+      title: 'Apps',
+      subtitle: '${launcher.apps.length} installed',
+      center: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: l.dp(360)),
+        child: SizedBox(
+          height: l.dp(74),
+          child: TextField(
+            controller: _search,
+            onChanged: (value) => setState(() => _query = value),
+            textInputAction: TextInputAction.search,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: l.sp(24),
+              fontWeight: FontWeight.w600,
+              fontVariations: const [FontVariation('wght', 600)],
+              color: colors.ink,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Search apps…',
+              hintStyle: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: l.sp(24),
+                fontWeight: FontWeight.w600,
+                color: colors.inkDim,
+              ),
+              filled: true,
+              fillColor: colors.surfaceStrong,
+              prefixIcon: Padding(
+                padding: EdgeInsets.only(left: l.dp(14)),
+                child: AppIcon(
+                  'assets/icons/search.svg',
+                  size: l.dp(28),
+                  color: colors.inkMuted,
                 ),
-                const SizedBox(height: 24),
-                Expanded(child: _buildBody(context, launcher, apps)),
-              ],
+              ),
+              prefixIconConstraints: BoxConstraints(
+                minWidth: l.dp(54),
+                minHeight: l.dp(28),
+              ),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      onPressed: () {
+                        _search.clear();
+                        setState(() => _query = '');
+                      },
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: l.dp(28),
+                        color: colors.inkMuted,
+                      ),
+                    ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: l.dp(20),
+                vertical: l.dp(20),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(l.dp(23)),
+                borderSide: BorderSide(
+                  color: colors.borderStrong,
+                  width: l.dp(2),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(l.dp(23)),
+                borderSide: BorderSide(color: colors.accent, width: l.dp(2.5)),
+              ),
             ),
           ),
         ),
       ),
+      body: _buildBody(context, launcher, apps),
     );
   }
 
@@ -130,15 +132,15 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
     List<AppEntry> apps,
   ) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
 
     if (apps.isEmpty && launcher.isLoadingApps) {
       return Center(
         child: SizedBox(
-          width: 30,
-          height: 30,
+          width: l.dp(36),
+          height: l.dp(36),
           child: CircularProgressIndicator(
-            strokeWidth: 2.4,
+            strokeWidth: 3,
             color: colors.accent,
           ),
         ),
@@ -152,12 +154,20 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
           children: [
             Text(
               'Could not read installed apps.',
-              style: theme.textTheme.bodyLarge,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: l.sp(28),
+                fontWeight: FontWeight.w700,
+                fontVariations: const [FontVariation('wght', 700)],
+                color: colors.ink,
+              ),
             ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () => launcher.loadApps(force: true),
-              child: const Text('Try again'),
+            SizedBox(height: l.dp(16)),
+            CockpitButton(
+              label: 'Try again',
+              height: l.dp(72),
+              fontSize: l.sp(24),
+              onTap: () => launcher.loadApps(force: true),
             ),
           ],
         ),
@@ -168,55 +178,55 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
       return Center(
         child: Text(
           'No apps match “${_query.trim()}”.',
-          style: theme.textTheme.bodyMedium?.copyWith(color: colors.inkMuted),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: l.sp(26),
+            fontWeight: FontWeight.w600,
+            fontVariations: const [FontVariation('wght', 600)],
+            color: colors.inkMuted,
+          ),
         ),
       );
     }
 
-    return GridView.builder(
-      padding: const EdgeInsets.only(bottom: 20),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 162,
-        mainAxisExtent: 150,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: apps.length,
-      itemBuilder: (context, index) {
-        final app = apps[index];
-        return Pressable(
-          semanticLabel:
-              '${app.label}. Tap to open. Long press to add to Home.',
-          onTap: () => _launch(app),
-          onLongPress: () => _addToHome(app),
-          child: Container(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: colors.border),
-            ),
-            padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AppIconImage(bytes: app.icon, size: 46),
-                const SizedBox(height: 10),
-                Text(
-                  app.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.ink,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const columns = 3;
+        final gap = l.dp(14);
+        final extent = (constraints.maxHeight - gap * 3) / 4;
+        return GridView.builder(
+          padding: EdgeInsets.zero,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisExtent: extent > l.dp(140) ? extent : l.dp(140),
+            crossAxisSpacing: gap,
+            mainAxisSpacing: gap,
           ),
+          itemCount: apps.length,
+          itemBuilder: (context, index) {
+            final app = apps[index];
+            return _AppDeckCard(
+              app: app,
+              onHome: _onHome(launcher, app),
+              onTap: () => _launch(app),
+              onLongPress: () => _addToHome(app),
+            );
+          },
         );
       },
     );
+  }
+
+  bool _onHome(LauncherController launcher, AppEntry app) {
+    final assignment = app.toAssignment();
+    if (launcher.isPinned(assignment)) return true;
+    for (final slot in SlotType.values) {
+      if (launcher.isSlotEnabled(slot) &&
+          launcher.assignmentFor(slot) == assignment) {
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<void> _addToHome(AppEntry app) async {
@@ -225,7 +235,8 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
     if (!mounted) return;
     final message = error ?? '${app.label} added to Home';
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _launch(AppEntry app) async {
@@ -234,40 +245,96 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
     if (!mounted) return;
     if (error != null) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error)));
       return;
     }
-    // Pressing Home should land on the dashboard, not on All apps.
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 }
 
-class _BackButton extends StatelessWidget {
-  const _BackButton({required this.onTap});
+class _AppDeckCard extends StatelessWidget {
+  const _AppDeckCard({
+    required this.app,
+    required this.onHome,
+    required this.onTap,
+    required this.onLongPress,
+  });
 
+  final AppEntry app;
+  final bool onHome;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Pressable(
+    final l = context.layout;
+    return CockpitPanel(
+      raised: true,
+      radius: 24,
+      borderColor: colors.borderBright,
+      borderWidth: 2.5,
+      padding: EdgeInsets.symmetric(horizontal: l.dp(18), vertical: l.dp(12)),
       onTap: onTap,
-      semanticLabel: 'Back',
-      pressedScale: 0.92,
-      child: Container(
-        width: 83,
-        height: 83,
-        decoration: BoxDecoration(
-          color: colors.surface,
-          shape: BoxShape.circle,
-          border: Border.all(color: colors.border),
-        ),
-        alignment: Alignment.center,
-        child: AppIcon(
-          'assets/icons/arrow-left.svg',
-          size: 36,
-          color: colors.ink,
-        ),
+      onLongPress: onLongPress,
+      semanticLabel: '${app.label}. Tap to open. Long press to add to Home.',
+      child: Row(
+        children: [
+          AppChip(size: l.dp(80), iconBytes: app.icon, seed: app.packageName),
+          SizedBox(width: l.dp(16)),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  app.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: l.sp(28),
+                    fontWeight: FontWeight.w800,
+                    fontVariations: const [FontVariation('wght', 800)],
+                    height: 1.12,
+                    letterSpacing: l.sp(-0.3),
+                    color: colors.ink,
+                  ),
+                ),
+                if (onHome) ...[
+                  SizedBox(height: l.dp(6)),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: l.dp(12),
+                      vertical: l.dp(3),
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.accentSoft,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: colors.accent,
+                        width: l.dp(1.5),
+                      ),
+                    ),
+                    child: Text(
+                      'On Home',
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: l.sp(17),
+                        fontWeight: FontWeight.w800,
+                        fontVariations: const [FontVariation('wght', 800)],
+                        height: 1.1,
+                        color: colors.accent,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -2,206 +2,296 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/layout_scale.dart';
 import '../../core/widgets/app_icon.dart';
-import '../../core/widgets/app_icon_image.dart';
+import '../../core/widgets/app_chip.dart';
+import '../../core/widgets/cockpit_button.dart';
+import '../../core/widgets/cockpit_panel.dart';
+import '../../core/widgets/overlay_sheet.dart';
 import '../../core/widgets/pressable.dart';
-import '../../core/widgets/surface_card.dart';
 import '../../data/models/slot_assignment.dart';
 import 'launcher_controller.dart';
 import 'style_icon_choices.dart';
 
-const _sheetBarrier = Color(0x8A000000);
-
-/// The long-press menu for an app pinned to Home.
 Future<void> showPinnedAppMenu(
   BuildContext context,
   SlotAssignment assignment,
 ) async {
-  final launcher = context.read<LauncherController>();
-  final app = launcher.appForAssignment(assignment);
-
-  await showModalBottomSheet<void>(
-    context: context,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: _sheetBarrier,
-    builder: (sheetContext) {
-      final colors = sheetContext.colors;
-      final theme = Theme.of(sheetContext);
-
-      Future<void> closeThen(Future<void> Function() action) async {
-        Navigator.of(sheetContext).pop();
-        await Future<void>.delayed(const Duration(milliseconds: 190));
-        if (!context.mounted) return;
-        await action();
-      }
-
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: SurfaceCard(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
-              radius: 28,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      if (assignment.iconAsset != null)
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: colors.surfaceStrong,
-                            borderRadius: BorderRadius.circular(15),
-                            border: Border.all(color: colors.border),
-                          ),
-                          alignment: Alignment.center,
-                          child: AppIcon(
-                            assignment.iconAsset!,
-                            size: 22,
-                            color: colors.ink,
-                          ),
-                        )
-                      else
-                        AppIconImage(bytes: app?.icon, size: 44),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              assignment.label.isEmpty
-                                  ? assignment.packageName
-                                  : assignment.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Home shortcut',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.inkMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Pressable(
-                        onTap: () => Navigator.of(sheetContext).pop(),
-                        semanticLabel: 'Close',
-                        pressedScale: 0.92,
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: colors.surfaceStrong,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: colors.border),
-                          ),
-                          alignment: Alignment.center,
-                          child: AppIcon(
-                            'assets/icons/x.svg',
-                            size: 16,
-                            color: colors.inkMuted,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Divider(color: colors.border, height: 1),
-                  const SizedBox(height: 4),
-                  _MenuAction(
-                    iconAsset: 'assets/icons/pencil.svg',
-                    title: 'Rename',
-                    onTap: () => closeThen(() async {
-                      final name = await _showRenameDialog(context, assignment);
-                      if (name != null) {
-                        await launcher.renamePinnedApp(assignment, name);
-                      }
-                    }),
-                  ),
-                  _MenuAction(
-                    iconAsset: 'assets/icons/image.svg',
-                    title: 'Change icon',
-                    onTap: () => closeThen(
-                      () => showPinnedIconPicker(context, assignment),
-                    ),
-                  ),
-                  _MenuAction(
-                    iconAsset: 'assets/icons/delete.svg',
-                    title: 'Remove',
-                    danger: true,
-                    onTap: () => closeThen(() async {
-                      await launcher.removePinnedApp(assignment);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              '${assignment.label.isEmpty ? 'App' : assignment.label} '
-                              'removed from Home',
-                            ),
-                          ),
-                        );
-                      }
-                    }),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    },
+  await showHorizonOverlay<void>(
+    context,
+    (_) => _PinnedAppMenu(assignment: assignment),
   );
+}
+
+class _PinnedAppMenu extends StatelessWidget {
+  const _PinnedAppMenu({required this.assignment});
+
+  final SlotAssignment assignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l = context.layout;
+    final launcher = context.read<LauncherController>();
+    final app = launcher.appForAssignment(assignment);
+    final title = assignment.label.isEmpty
+        ? assignment.packageName
+        : assignment.label;
+
+    Future<void> closeThen(Future<void> Function() action) async {
+      Navigator.of(context).pop();
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      if (!context.mounted) return;
+      await action();
+    }
+
+    return CockpitPanel(
+      radius: 34,
+      borderColor: colors.borderBright,
+      borderWidth: 2.5,
+      padding: EdgeInsets.all(l.dp(24)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (assignment.iconAsset != null)
+                Container(
+                  width: l.dp(76),
+                  height: l.dp(76),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceLayer,
+                    borderRadius: BorderRadius.circular(l.dp(22)),
+                    border: Border.all(color: colors.border),
+                  ),
+                  alignment: Alignment.center,
+                  child: AppIcon(
+                    assignment.iconAsset!,
+                    size: l.dp(40),
+                    color: colors.ink,
+                  ),
+                )
+              else
+                AppChip(
+                  size: l.dp(76),
+                  iconBytes: app?.icon,
+                  seed: assignment.packageName,
+                ),
+              SizedBox(width: l.dp(20)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: l.sp(42),
+                        fontWeight: FontWeight.w800,
+                        fontVariations: const [FontVariation('wght', 800)],
+                        height: 1.06,
+                        letterSpacing: l.sp(-1),
+                        color: colors.ink,
+                      ),
+                    ),
+                    SizedBox(height: l.dp(4)),
+                    Text(
+                      'Home shortcut',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: l.sp(21),
+                        fontWeight: FontWeight.w600,
+                        fontVariations: const [FontVariation('wght', 600)],
+                        color: colors.inkMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: l.dp(16)),
+              CockpitButton(
+                label: 'Close',
+                iconAsset: 'assets/icons/x.svg',
+                variant: CockpitButtonVariant.raised,
+                height: l.dp(80),
+                fontSize: l.sp(26),
+                onTap: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+          SizedBox(height: l.dp(20)),
+          Divider(color: colors.border, thickness: l.dp(2)),
+          SizedBox(height: l.dp(12)),
+          _MenuAction(
+            iconAsset: 'assets/icons/pencil.svg',
+            title: 'Rename',
+            onTap: () => closeThen(() async {
+              final name = await _showRenameDialog(context, assignment);
+              if (name != null) {
+                await launcher.renamePinnedApp(assignment, name);
+              }
+            }),
+          ),
+          _MenuAction(
+            iconAsset: 'assets/icons/image.svg',
+            title: 'Change icon',
+            onTap: () =>
+                closeThen(() => showPinnedIconPicker(context, assignment)),
+          ),
+          _MenuAction(
+            iconAsset: 'assets/icons/delete.svg',
+            title: 'Remove',
+            danger: true,
+            onTap: () => closeThen(() async {
+              await launcher.removePinnedApp(assignment);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        '${assignment.label.isEmpty ? 'App' : assignment.label} moved off Home',
+                      ),
+                    ),
+                  );
+              }
+            }),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 Future<String?> _showRenameDialog(
   BuildContext context,
   SlotAssignment assignment,
-) async {
-  final controller = TextEditingController(text: assignment.label);
-  try {
-    return await showDialog<String>(
-      context: context,
-      builder: (dialogContext) {
-        void submit() {
-          final name = controller.text.trim();
-          if (name.isEmpty) return;
-          Navigator.of(dialogContext).pop(name);
-        }
+) {
+  return showDialog<String>(
+    context: context,
+    barrierColor: const Color(0xB3000000),
+    builder: (_) => _RenameDialog(assignment: assignment),
+  );
+}
 
-        return AlertDialog(
-          title: const Text('Rename shortcut'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            maxLength: 32,
-            textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(
-              labelText: 'Home label',
-              helperText: 'Only the Home label changes.',
-            ),
-            onSubmitted: (_) => submit(),
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.assignment});
+
+  final SlotAssignment assignment;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.assignment.label,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _controller.text.trim();
+    if (name.isEmpty) return;
+    Navigator.of(context).pop(name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l = context.layout;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: EdgeInsets.all(l.dp(24)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: l.dp(620)),
+        child: CockpitPanel(
+          radius: 32,
+          borderColor: colors.borderBright,
+          borderWidth: 2.5,
+          padding: EdgeInsets.all(l.dp(26)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Rename shortcut',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(36),
+                  fontWeight: FontWeight.w800,
+                  fontVariations: const [FontVariation('wght', 800)],
+                  color: colors.ink,
+                ),
+              ),
+              SizedBox(height: l.dp(6)),
+              Text(
+                'Only the Home label changes.',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(21),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
+                  color: colors.inkMuted,
+                ),
+              ),
+              SizedBox(height: l.dp(18)),
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                maxLength: 32,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(26),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  color: colors.ink,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Home label',
+                  filled: true,
+                  fillColor: colors.surfaceStrong,
+                  counterStyle: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: l.sp(17),
+                    color: colors.inkMuted,
+                  ),
+                ),
+              ),
+              SizedBox(height: l.dp(16)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  CockpitButton(
+                    label: 'Cancel',
+                    variant: CockpitButtonVariant.raised,
+                    height: l.dp(72),
+                    fontSize: l.sp(24),
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                  SizedBox(width: l.dp(12)),
+                  CockpitButton(
+                    label: 'Save',
+                    height: l.dp(72),
+                    fontSize: l.sp(24),
+                    onTap: _submit,
+                  ),
+                ],
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(onPressed: submit, child: const Text('Save')),
-          ],
-        );
-      },
+        ),
+      ),
     );
-  } finally {
-    controller.dispose();
   }
 }
 
@@ -209,156 +299,146 @@ Future<void> showPinnedIconPicker(
   BuildContext context,
   SlotAssignment assignment,
 ) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: _sheetBarrier,
-    builder: (_) => _PinnedIconSheet(assignment: assignment),
+  return showHorizonOverlay<void>(
+    context,
+    (_) => _PinnedIconPicker(assignment: assignment),
   );
 }
 
-class _PinnedIconSheet extends StatelessWidget {
-  const _PinnedIconSheet({required this.assignment});
+class _PinnedIconPicker extends StatelessWidget {
+  const _PinnedIconPicker({required this.assignment});
 
   final SlotAssignment assignment;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
     final selectedAsset = assignment.iconAsset;
-
-    return Container(
-      height: MediaQuery.sizeOf(context).height * 0.86,
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-      ),
+    return CockpitPanel(
+      radius: 34,
+      borderColor: colors.borderBright,
+      borderWidth: 2.5,
+      padding: EdgeInsets.all(l.dp(24)),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 12),
-          Container(
-            width: 44,
-            height: 4,
-            decoration: BoxDecoration(
-              color: colors.inkFaint.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(99),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 20, 18, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Change icon', style: theme.textTheme.headlineSmall),
-                      const SizedBox(height: 3),
-                      Text(
-                        'Choose a stylized icon for ${assignment.label}.',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.inkMuted,
-                        ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Change icon',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: l.sp(42),
+                        fontWeight: FontWeight.w800,
+                        fontVariations: const [FontVariation('wght', 800)],
+                        height: 1.06,
+                        letterSpacing: l.sp(-1),
+                        color: colors.ink,
                       ),
-                    ],
-                  ),
-                ),
-                Pressable(
-                  onTap: () => Navigator.of(context).pop(),
-                  semanticLabel: 'Close',
-                  pressedScale: 0.92,
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: colors.surfaceStrong,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colors.border),
                     ),
-                    alignment: Alignment.center,
-                    child: AppIcon(
-                      'assets/icons/x.svg',
-                      size: 16,
-                      color: colors.inkMuted,
+                    SizedBox(height: l.dp(4)),
+                    Text(
+                      'Choose a stylized icon for ${assignment.label}.',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: l.sp(21),
+                        fontWeight: FontWeight.w600,
+                        fontVariations: const [FontVariation('wght', 600)],
+                        color: colors.inkMuted,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 116,
-                mainAxisExtent: 108,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
               ),
-              itemCount: styleIconChoices.length + 1,
-              itemBuilder: (context, index) {
-                final isDefault = index == 0;
-                final choice = isDefault ? null : styleIconChoices[index - 1];
-                final asset = isDefault
-                    ? 'assets/icons/app-window.svg'
-                    : choice!.asset;
-                final label = isDefault ? 'Default' : choice!.label;
-                final selected = isDefault
-                    ? !assignment.hasCustomIcon
-                    : selectedAsset == asset;
-
-                return Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(24),
-                    onTap: () async {
-                      final launcher = context.read<LauncherController>();
-                      await launcher.setPinnedIcon(
-                        assignment,
-                        isDefault ? null : asset,
-                      );
-                      if (context.mounted) Navigator.of(context).pop();
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceStrong,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: selected ? colors.accent : colors.border,
-                          width: selected ? 1.8 : 1,
-                        ),
-                      ),
+              SizedBox(width: l.dp(16)),
+              CockpitButton(
+                label: 'Close',
+                iconAsset: 'assets/icons/x.svg',
+                variant: CockpitButtonVariant.raised,
+                height: l.dp(80),
+                fontSize: l.sp(26),
+                onTap: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+          SizedBox(height: l.dp(18)),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final cols = constraints.maxWidth >= 900 ? 3 : 2;
+                return GridView.builder(
+                  padding: EdgeInsets.zero,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    mainAxisExtent: l.dp(146),
+                    crossAxisSpacing: l.dp(14),
+                    mainAxisSpacing: l.dp(14),
+                  ),
+                  itemCount: styleIconChoices.length + 1,
+                  itemBuilder: (context, index) {
+                    final isDefault = index == 0;
+                    final choice = isDefault
+                        ? null
+                        : styleIconChoices[index - 1];
+                    final asset = isDefault
+                        ? 'assets/icons/app-window.svg'
+                        : choice!.asset;
+                    final label = isDefault ? 'Default' : choice!.label;
+                    final selected = isDefault
+                        ? !assignment.hasCustomIcon
+                        : selectedAsset == asset;
+                    return CockpitPanel(
+                      raised: true,
+                      radius: 24,
+                      borderColor: selected
+                          ? colors.accent
+                          : colors.borderStrong,
+                      borderWidth: selected ? 3 : 2,
+                      color: selected ? colors.accentSoft : null,
+                      padding: EdgeInsets.all(l.dp(12)),
+                      onTap: () async {
+                        final launcher = context.read<LauncherController>();
+                        await launcher.setPinnedIcon(
+                          assignment,
+                          isDefault ? null : asset,
+                        );
+                        if (context.mounted) Navigator.of(context).pop();
+                      },
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           AppIcon(
                             asset,
-                            size: 30,
+                            size: l.dp(56),
                             color: selected ? colors.accent : colors.ink,
                           ),
-                          const SizedBox(height: 7),
+                          SizedBox(height: l.dp(12)),
                           Text(
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: l.sp(24),
+                              fontWeight: FontWeight.w800,
+                              fontVariations: const [
+                                FontVariation('wght', 800),
+                              ],
                               color: selected ? colors.accent : colors.ink,
-                              fontWeight: selected
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 );
               },
             ),
@@ -385,54 +465,54 @@ class _MenuAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
+    final l = context.layout;
     final color = danger ? colors.danger : colors.ink;
-
     return Pressable(
       onTap: onTap,
       semanticLabel: title,
-      pressedScale: 0.98,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+      pressedScale: 0.985,
+      child: SizedBox(
+        height: l.dp(96),
         child: Row(
           children: [
             Container(
-              width: 38,
-              height: 38,
+              width: l.dp(64),
+              height: l.dp(64),
               decoration: BoxDecoration(
-                color: danger
-                    ? colors.danger.withValues(alpha: 0.1)
-                    : colors.surfaceStrong,
-                borderRadius: BorderRadius.circular(13),
+                color: danger ? colors.dangerSoft : colors.surfaceLayer,
+                borderRadius: BorderRadius.circular(l.dp(18)),
                 border: Border.all(
                   color: danger
-                      ? colors.danger.withValues(alpha: 0.22)
+                      ? colors.danger.withValues(alpha: 0.35)
                       : colors.border,
                 ),
               ),
               alignment: Alignment.center,
               child: AppIcon(
                 iconAsset,
-                size: 17,
+                size: l.dp(36),
                 color: danger ? colors.danger : colors.inkMuted,
               ),
             ),
-            const SizedBox(width: 14),
+            SizedBox(width: l.dp(18)),
             Expanded(
               child: Text(
                 title,
-                style: theme.textTheme.bodyLarge?.copyWith(
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: l.sp(28),
+                  fontWeight: FontWeight.w800,
+                  fontVariations: const [FontVariation('wght', 800)],
                   color: color,
-                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
             AppIcon(
               'assets/icons/chevron-right.svg',
-              size: 16,
+              size: l.dp(26),
               color: danger
                   ? colors.danger.withValues(alpha: 0.7)
-                  : colors.inkFaint,
+                  : colors.inkDim,
             ),
           ],
         ),
