@@ -140,7 +140,7 @@ void main() {
     expect(find.text('0'), findsOneWidget);
     expect(find.text('km/h'), findsOneWidget);
     expect(find.text('GPS'), findsOneWidget);
-    expect(find.text('Live speed from device GPS'), findsOneWidget);
+    expect(find.text('Live speed from device GPS'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

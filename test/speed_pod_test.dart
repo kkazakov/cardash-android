@@ -42,9 +42,7 @@ void main() {
     expect(find.text('38%'), findsOneWidget);
   });
 
-  testWidgets('GPS speed pod renders caption and supports 3-digit speed', (
-    tester,
-  ) async {
+  testWidgets('GPS speed pod renders speed without caption', (tester) async {
     await _pump(
       tester,
       child: const SpeedPod(speedKmh: 128, source: 'GPS', isGps: true),
@@ -53,7 +51,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('128'), findsOneWidget);
     expect(find.text('GPS'), findsOneWidget);
-    expect(find.text('Live speed from device GPS'), findsOneWidget);
+    expect(find.text('Live speed from device GPS'), findsNothing);
     expect(find.text('Throttle'), findsNothing);
   });
 

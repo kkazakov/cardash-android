@@ -6,7 +6,7 @@ _Last updated: 2026-12-15_
 
 CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car tablet. The **Mica** redesign keeps the Horizon cockpit geometry and restyles every screen with cool Basalt (dark) and Mist (light) palettes, hairline outlines, tighter radii, quieter typography, tonal shortcut plates and a denser compact tier:
 
-- **Home cockpit**: one page, no app bar, no dock, no pages. Full-width top bar with an `82 sp` clock, date + temperature tag, Wi-Fi/battery status pill and a standalone **Settings** button (with yellow update badge). Left instrument column: graduated open-bottom **Speed Pod** (`100 sp` readout with accent tip and throttle bar or GPS caption) and **Media Deck** (tonal cover tile, now-playing title/artist, previous/play-pause/next, volume fader with `−`/`+`, mute toggle, diagnostics long-press, fixed-volume banner and unconfirmed `%?`). Right **Launch Deck**: adaptive `2×2`, `2×3` pilot, `3×3` mini, `4×3` vertical or `4×4` dense tiles for up to 16 buttons including All apps; fixed slots use tonal icon plates.
+- **Home cockpit**: one page, no app bar, no dock, no pages. Full-width top bar with an `82 sp` clock, date + temperature tag, Wi-Fi/battery status pill and a standalone **Settings** button (with yellow update badge). Left instrument column: clean **Speed Pod** (`100 sp` readout with source pill and optional OBD-II throttle bar; no gauge arc or GPS caption) and **Media Deck** (tonal cover tile, now-playing title/artist, previous/play-pause/next, volume fader with `−`/`+`, mute toggle, diagnostics long-press, fixed-volume banner and unconfirmed `%?`). Right **Launch Deck**: adaptive `2×2`, `2×3` pilot, `3×3` mini, `4×3` vertical or `4×4` dense tiles for up to 16 buttons including All apps; fixed slots use tonal icon plates.
 - **Shared subpage shell**: fixed left **Navigation Spine** (slim `Back`/`Home` tiles + 3×3 brand dots), `SubpageHeader` with title/subtitle and slim top-right **StatusRibbon** (time, optional speed and temperature).
 - **Settings Hub**: five raised tiles with tonal icon plates and low-opacity glyph watermarks — General, Media, Car data, Security, Updates. Each opens a dedicated panel:
   - **General**: Light/Dark/Auto theme cards + Auto schedule pills, accent color circles, keep-awake switch, battery switch, Home-buttons editor, default-home role.
@@ -91,7 +91,8 @@ android/app/src/main/kotlin/com/wasp/cardash_launcher/
 | M0–M23 | Earlier launcher milestones (see git history) | Done |
 | M24 | Jellyfin 1.2.0 integration | Removed in M25 |
 | M25 | Horizon redesign + complete Jellyfin removal: tokens, shell, Home cockpit, Settings Hub/detail screens, App Deck/overlays, split PIN/night, responsive matrix, tests, screenshots | Done |
-| M26 | Mica visual redesign (style only, positions unchanged): Basalt/Mist tokens, hairline surfaces, tonal shortcut plates, graduated speed dial, sleeker settings/apps/PIN surfaces, compact 1024×600 pass, refreshed screenshot set | Done |
+| M26 | Mica visual redesign (style only, positions unchanged): Basalt/Mist tokens, hairline surfaces, tonal shortcut plates, sleeker settings/apps/PIN surfaces, compact 1024×600 pass, refreshed screenshot set | Done |
+| M27 | Home polish: remove speed gauge ellipse and GPS caption; auto-fit launch tile labels without ellipsis; refresh Home screenshots | Done |
 
 ## 5. Verification checklist
 

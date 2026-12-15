@@ -100,6 +100,47 @@ void main() {
     expect(thirdRect.top, greaterThan(firstRect.bottom));
   });
 
+  testWidgets('long labels fit dense compact tiles without ellipsis', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1024, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 136,
+              height: 118,
+              child: LaunchTile(
+                spec: const LaunchSpec(
+                  title: 'Internet Education',
+                  subtitle: null,
+                  iconAsset: 'assets/icons/app-window.svg',
+                  assigned: true,
+                  onTap: _ignore,
+                ),
+                style: LaunchTileStyle.dense,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    final title = tester.widget<Text>(find.text('Internet Education'));
+    expect(title.overflow, isNot(TextOverflow.ellipsis));
+    expect(
+      find.ancestor(
+        of: find.text('Internet Education'),
+        matching: find.byType(FittedBox),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a partial grid stays anchored to the bottom edge', (
     tester,
   ) async {
@@ -115,7 +156,7 @@ void main() {
     expect(last.bottom, moreOrLessEquals(grid.bottom, epsilon: 0.5));
   });
 
-  testWidgets('long subtitle fits inside a pilot tile without overflow', (
+  testWidgets('long title and subtitle scale inside a tile without ellipsis', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(1280, 800));
@@ -130,7 +171,7 @@ void main() {
               height: 211,
               child: LaunchTile(
                 spec: const LaunchSpec(
-                  title: 'Navigation',
+                  title: 'Internet Education',
                   subtitle: 'Paradise Lost — Drown In Darkness',
                   iconAsset: 'assets/icons/navigation.svg',
                   assigned: true,
@@ -145,7 +186,16 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.text('Navigation'), findsOneWidget);
+    final title = tester.widget<Text>(find.text('Internet Education'));
+    expect(title.overflow, isNot(TextOverflow.ellipsis));
+    expect(title.softWrap, isFalse);
+    expect(
+      find.ancestor(
+        of: find.text('Internet Education'),
+        matching: find.byType(FittedBox),
+      ),
+      findsOneWidget,
+    );
   });
 }
 

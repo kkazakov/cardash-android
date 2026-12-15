@@ -182,36 +182,46 @@ class LaunchTile extends StatelessWidget {
       child: iconWidget,
     );
 
-    final titleText = Text(
-      spec.title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: horizontal ? TextAlign.start : TextAlign.center,
-      style: TextStyle(
-        fontFamily: 'Manrope',
-        fontSize: titleSize,
-        fontWeight: FontWeight.w700,
-        fontVariations: const [FontVariation('wght', 700)],
-        height: 1.12,
-        letterSpacing: l.sp(-0.3),
-        color: active ? colors.accent : colors.ink,
+    final labelAlignment = horizontal ? Alignment.centerLeft : Alignment.center;
+    final labelTextAlign = horizontal ? TextAlign.start : TextAlign.center;
+    final titleText = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: labelAlignment,
+      child: Text(
+        spec.title,
+        maxLines: 1,
+        softWrap: false,
+        textAlign: labelTextAlign,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: titleSize,
+          fontWeight: FontWeight.w700,
+          fontVariations: const [FontVariation('wght', 700)],
+          height: 1.12,
+          letterSpacing: l.sp(-0.3),
+          color: active ? colors.accent : colors.ink,
+        ),
       ),
     );
 
     final subText = spec.subtitle == null || subtitleSize == null
         ? null
-        : Text(
-            spec.subtitle!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: horizontal ? TextAlign.start : TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: subtitleSize,
-              fontWeight: FontWeight.w500,
-              fontVariations: const [FontVariation('wght', 500)],
-              height: 1.2,
-              color: placeholder ? colors.accent : colors.inkMuted,
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: labelAlignment,
+            child: Text(
+              spec.subtitle!,
+              maxLines: 1,
+              softWrap: false,
+              textAlign: labelTextAlign,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: subtitleSize,
+                fontWeight: FontWeight.w500,
+                fontVariations: const [FontVariation('wght', 500)],
+                height: 1.2,
+                color: placeholder ? colors.accent : colors.inkMuted,
+              ),
             ),
           );
 
