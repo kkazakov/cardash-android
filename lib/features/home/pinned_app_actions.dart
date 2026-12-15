@@ -19,14 +19,18 @@ Future<void> showPinnedAppMenu(
 ) async {
   await showHorizonOverlay<void>(
     context,
-    (_) => _PinnedAppMenu(assignment: assignment),
+    (_) => _PinnedAppMenu(assignment: assignment, hostContext: context),
   );
 }
 
 class _PinnedAppMenu extends StatelessWidget {
-  const _PinnedAppMenu({required this.assignment});
+  const _PinnedAppMenu({required this.assignment, required this.hostContext});
 
   final SlotAssignment assignment;
+
+  /// Home context that stays mounted after this overlay is popped. The overlay
+  /// context itself is unmounted by the time follow-up actions run.
+  final BuildContext hostContext;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +45,7 @@ class _PinnedAppMenu extends StatelessWidget {
     Future<void> closeThen(Future<void> Function() action) async {
       Navigator.of(context).pop();
       await Future<void>.delayed(const Duration(milliseconds: 180));
-      if (!context.mounted) return;
+      if (!hostContext.mounted) return;
       await action();
     }
 
@@ -153,7 +157,7 @@ class _PinnedAppMenu extends StatelessWidget {
                 iconAsset: 'assets/icons/pencil.svg',
                 title: 'Rename',
                 onTap: () => closeThen(() async {
-                  final name = await _showRenameDialog(context, assignment);
+                  final name = await _showRenameDialog(hostContext, assignment);
                   if (name != null) {
                     await launcher.renamePinnedApp(assignment, name);
                   }
@@ -162,8 +166,9 @@ class _PinnedAppMenu extends StatelessWidget {
               _MenuAction(
                 iconAsset: 'assets/icons/image.svg',
                 title: 'Change icon',
-                onTap: () =>
-                    closeThen(() => showPinnedIconPicker(context, assignment)),
+                onTap: () => closeThen(
+                  () => showPinnedIconPicker(hostContext, assignment),
+                ),
               ),
               _MenuAction(
                 iconAsset: 'assets/icons/delete.svg',
@@ -171,8 +176,8 @@ class _PinnedAppMenu extends StatelessWidget {
                 danger: true,
                 onTap: () => closeThen(() async {
                   await launcher.removePinnedApp(assignment);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context)
+                  if (hostContext.mounted) {
+                    ScaffoldMessenger.of(hostContext)
                       ..hideCurrentSnackBar()
                       ..showSnackBar(
                         SnackBar(

@@ -186,4 +186,79 @@ void main() {
     expect(find.text('Jellyfin'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  Future<_HomeHarness> pinnedHarness(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final harness = await _HomeHarness.create();
+    addTearDown(harness.dispose);
+    expect(await harness.launcher.addPinnedApp(testApps(1).first), isNull);
+    await _pumpHome(tester, harness, AppTheme.dark());
+    return harness;
+  }
+
+  Future<void> openPinnedMenu(WidgetTester tester) async {
+    await tester.longPress(find.text('App 0'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rename'), findsOneWidget);
+    expect(find.text('Change icon'), findsOneWidget);
+    expect(find.text('Remove'), findsOneWidget);
+  }
+
+  Future<void> runMenuAction(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 220));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('long-press Rename opens the rename dialog', (tester) async {
+    final harness = await pinnedHarness(tester);
+    await openPinnedMenu(tester);
+
+    await runMenuAction(tester, 'Rename');
+    expect(find.text('Rename shortcut'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Cockpit');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(harness.launcher.pinnedApps.single.label, 'Cockpit');
+    expect(find.text('Cockpit'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('long-press Change icon opens the icon picker', (tester) async {
+    final harness = await pinnedHarness(tester);
+    await openPinnedMenu(tester);
+
+    await runMenuAction(tester, 'Change icon');
+    expect(find.text('Choose a stylized icon for App 0.'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GridView),
+        matching: find.text('Navigation'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      harness.launcher.pinnedApps.single.iconAsset,
+      'assets/icons/navigation.svg',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('long-press Remove unpins the app', (tester) async {
+    final harness = await pinnedHarness(tester);
+    await openPinnedMenu(tester);
+
+    await runMenuAction(tester, 'Remove');
+
+    expect(harness.launcher.pinnedApps, isEmpty);
+    expect(find.text('App 0 moved off Home'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(tester.takeException(), isNull);
+  });
 }
