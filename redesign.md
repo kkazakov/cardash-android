@@ -1,362 +1,348 @@
-# CarDash Horizon — Complete UI Redesign Plan
+# CarDash Mica — Applied UI Design Reference
 
-> **Implementation note (ui-redesign branch):** Jellyfin was removed entirely before implementation because it is now a separate app. Jellyfin code, Kotlin services, permissions, dependencies, settings, tests and screens are gone from CarDash; the Jellyfin notes and mockups below are retained only as the approved planning archive. Implemented screens are captured in `docs/screenshots/`.
+> **Status:** applied on branch `ui-redesign-ds`. This document describes the implemented CarDash interface; it replaces the earlier Horizon planning draft. Jellyfin is not part of CarDash and is absent from the code, settings, permissions and navigation. Older mockups in `docs/redesign/` are planning history only; current screenshots live in `docs/screenshots/`.
 >
-> **Planning branch:** `ui-redesign-plan`.  
-> **Target:** 10.1-inch landscape car tablet (`1280×800`, ~217×136 mm, ~5.9 dp/mm), responsive to `1280×720` and `1024×600`.  
-> **This is a complete redesign, not a resize:** new page architecture, new navigation model, new component grammar, new visual language, and new per-screen layouts. The old floating-card grid, thin top-left back circle, embedded setting icon, and single-column scrolling Settings are all removed.
+> **Target:** 10-inch landscape car tablet (`1280×800`), scaling cleanly to `1280×720` and `1024×600`.
 
 ---
 
-## 1. Design Direction — "CarDash Horizon"
+## 1. Design Direction — "Mica"
 
-**Concept:** A full-bleed automotive cockpit built from three architectural ideas:
+CarDash keeps the Horizon cockpit architecture — one Home canvas, an instrument column on the left, an adaptive Launch Deck on the right, and a shared subpage shell — and restyles every surface with the **Mica** system:
 
-1. **Instrument-grade Home cockpit** — a radial speed arc pod and full-width media deck on the left, paired with 2-column horizontal **pilot tiles** on the right. No empty void, no floating labels, no boxed-in mini cards.
-2. **Fixed left Navigation Spine** — every subpage (Settings, Jellyfin, Apps, pickers) gets a permanent `108 dp` left rail with `92×116 dp` **Back** and **Home** tiles, plus an `84 dp` **status ribbon** (clock, speed, temperature) framed in the top-right. Back/Home/Settings are impossible to miss from the driver's seat.
-3. **Task-shaped surfaces instead of a list app** — Settings becomes a 6-tile **Hub** opening dedicated large-control panels; Jellyfin becomes a split **Now Playing deck + library**, with a two-pane immersive album player; All Apps becomes a 3×4 **App Deck**; pickers become full-screen 3-column touch sheets; PIN lock becomes a split clock + keypad plinth; night mode becomes a near-black clock face.
+1. **Calm cockpit chrome.** Cool low-chroma Basalt (dark) and Mist (light) surfaces let live readings, selected controls and tonal shortcut plates carry the color.
+2. **Flat instruments, raised touch surfaces.** Passive panels stay flat with a hairline edge. Only tappable or selected surfaces get a soft diagonal mica sheen, a short grounding shadow and, when selected, a restrained accent glow.
+3. **One compact grammar for a 10-inch dashboard.** 14–24 dp radii, 1.25 dp hairlines, Manrope 700 titles / 800 readings, a 16 sp caption floor and a dedicated `0.82` compact tier.
+4. **Fixed positions, simpler readings.** The cockpit layout never moves. The Speed Pod is a clean digital readout (no gauge arc/ellipse, no redundant GPS caption), and launch-tile labels shrink to fit instead of truncating with `…`.
 
-### Visual Identity
+### Visual identity
 
-- **Theme:** Deep Petrol dark theme (obsidian-petrol `#0A0E11`, slate panels `#12191F`, lifted buttons `#18232B` with top rim highlight) and warm porcelain light theme (`#EDECE5` canvas, `#F8F7F1` panels, `#FFFFFF` buttons). High-glare readability with pure-white ink in dark mode and near-black ink in light mode.
-- **Default accent:** **Mint `#6BE8BE`** on dark (`#11795B` on light) — calm EV-instrument glow that avoids glare at night. Six selectable accent families remain: **Mint, Sky, Amber, Rose, Violet, Teal**.
-- **Type:** bundled **Manrope**; ExtraBold (`w800`) for numbers, titles, and controls; SemiBold (`w600–w700`) for metadata; tabular figures on every live metric. Driving text never drops below `22 sp`; hero numbers run `84–158 sp`.
-- **Shape & depth:** large radii (`24–36 dp`), `2–2.5 dp` strokes, subtle raised-button rim + shadow to separate tappable controls from passive panels. Zero blur layers, zero decorative continuous animation (only the existing playing equalizer and 110 ms press feedback).
+- **Themes:** **Basalt dark** (`#06090F` canvas, `#0E141D` panels, `#141C28` raised surfaces) and **Mist light** (`#E9EEF5` canvas, `#F4F7FB` panels, `#FFFFFF` raised surfaces).
+- **Accent:** **Mint** by default, with six persisted choices: Mint (`green` key), Sky, Amber, Rose, Violet, Teal. Accent is reserved for active/selected controls, live readings and states.
+- **Tonal shortcut plates:** Navigation uses Sky, Music uses the active accent, Radio uses Amber, All apps uses Violet; pinned apps use their real icon on a neutral plate. Tints stay quiet (`~16%` dark / `~12%` light over `surfaceLayer`).
+- **Typography:** bundled **Manrope** with variable weights; w700 titles and w800 readings, w500–w600 metadata, tabular figures on live numbers.
+- **Shape & depth:** `14 dp` controls/inputs, `16–22 dp` tiles and cards, `20 dp` panels, `24 dp` overlays and lock plinth. Hairline strokes are `1.25 dp`; selected outlines are `1.5 dp`. No blur layers, no 2.5 dp outlines, no 30 dp panel radii.
+- **Motion:** short implicit transitions (`140–200 ms`) for fades, switches, segmented selection and press scale. No continuous decorative animation; the Music equalizer runs only while another app is actively playing.
 
 ---
 
-## 2. Mockup Gallery (native `1280×800` renders)
+## 2. Applied Screenshots
 
-### Overview & Design System Sheet
+Flutter-rendered from the applied widgets. `home-16.png` and `settings-hub-compact.png` are `1024×600`; the rest are `1280×800`.
 
-![Complete redesign overview](docs/redesign/mockups/14-redesign-overview.png)
-
-### Home — Cockpit (Dark, Light, and 16-Button Dense)
-
-| Dark — OBD-II arc + media deck + 6 pilot tiles | Light — high-glare daylight |
+| Home · dark | Home · light |
 |---|---|
-| ![Home cockpit dark](docs/redesign/mockups/01-home-cockpit-dark.png) | ![Home cockpit light](docs/redesign/mockups/02-home-cockpit-light.png) |
+| ![Home dark](docs/screenshots/home-dark.png) | ![Home light](docs/screenshots/home-light.png) |
 
-**16-button maximum density (`4×4`), GPS speed pod, sub-3°C ice warning, Sky accent:**
-
-![Home cockpit 16 buttons](docs/redesign/mockups/03-home-cockpit-16-buttons.png)
-
-### Settings — Hub and Detail Panels
-
-| Settings Hub (6 giant tiles, no scroll) | General — Theme, accent, display, home |
+| Compact 16-button Home | Compact Settings Hub |
 |---|---|
-| ![Settings Hub](docs/redesign/mockups/04-settings-hub.png) | ![Settings General](docs/redesign/mockups/05-settings-general.png) |
+| ![Home 16](docs/screenshots/home-16.png) | ![Settings hub compact](docs/screenshots/settings-hub-compact.png) |
 
-| Car data — OBD-II, Speed, Temperature | Jellyfin — Light theme detail |
+| Settings Hub | General |
 |---|---|
-| ![Settings Car Data](docs/redesign/mockups/06-settings-car-data.png) | ![Settings Jellyfin light](docs/redesign/mockups/07-settings-jellyfin-light.png) |
+| ![Settings hub](docs/screenshots/settings-hub.png) | ![General](docs/screenshots/settings-general.png) |
 
-### Jellyfin — Split Browse & Immersive Album Player
-
-| Browse — persistent Now Playing deck + 3-column library | Album — player + full-height tracklist |
+| Home buttons | Car data |
 |---|---|
-| ![Jellyfin Browse](docs/redesign/mockups/08-jellyfin-browse.png) | ![Jellyfin Album](docs/redesign/mockups/09-jellyfin-album.png) |
+| ![Home buttons](docs/screenshots/settings-home-buttons.png) | ![Car data](docs/screenshots/settings-car-data.png) |
 
-### Apps, Pickers, PIN Lock, Night Screen
-
-| All Apps — 3×4 App Deck | App Picker — full-screen 3-column overlay |
+| Media | Security |
 |---|---|
-| ![All Apps](docs/redesign/mockups/10-all-apps.png) | ![App Picker](docs/redesign/mockups/11-app-picker.png) |
+| ![Media](docs/screenshots/settings-media.png) | ![Security](docs/screenshots/settings-security.png) |
 
-| Cold-start PIN Lock | Long-press Night Screen |
+| Updates | All Apps |
 |---|---|
-| ![PIN Lock](docs/redesign/mockups/12-pin-lock.png) | ![Night Screen](docs/redesign/mockups/13-night-screen.png) |
+| ![Updates](docs/screenshots/settings-updates.png) | ![All apps](docs/screenshots/all-apps.png) |
+
+| App Picker | Bluetooth adapter picker |
+|---|---|
+| ![App picker](docs/screenshots/app-picker.png) | ![Bluetooth picker](docs/screenshots/bluetooth-picker.png) |
+
+| Pinned app menu | Pinned icon picker |
+|---|---|
+| ![Pinned menu](docs/screenshots/pinned-app-menu.png) | ![Pinned icon picker](docs/screenshots/pinned-app-style.png) |
+
+| PIN lock | PIN setup |
+|---|---|
+| ![PIN lock](docs/screenshots/pin-lock.png) | ![PIN setup](docs/screenshots/pin-setup.png) |
+
+**Night screen:**
+
+![Night screen](docs/screenshots/night-mode.png)
 
 ---
 
 ## 3. Navigation Model & Shared Shell
 
-### 3.1 Screen Graph
+### 3.1 Screen graph
 
 ```
 Home (Cockpit)
- ├── Settings Hub ─┬── General
+ ├── Settings Hub ─┬── General ── Home buttons
  │                 ├── Media
- │                 ├── Jellyfin (detail)
  │                 ├── Car data (OBD-II + Speed + Temperature)
- │                 ├── Security
+ │                 ├── Security ── PIN setup
  │                 └── Updates
- ├── Jellyfin Browse ── Jellyfin Album
  ├── All Apps
- ├── App Picker / Pinned App Actions  (full-screen overlay)
- └── Night Screen (long-press empty background)
-PIN Lock / PIN Setup (cold start / security setup only — no spine)
+ ├── App Picker / Pinned app menu / Pinned icon picker / Bluetooth picker  (full-screen overlays)
+ └── Night Screen (long-press empty Home background)
+PIN Lock (cold start only) / PIN Setup (standalone security route)
 ```
 
-### 3.2 Left Navigation Spine (`lib/core/widgets/navigation_spine.dart`)
+### 3.2 Subpage shell
 
-Replaces all four duplicate back buttons (`settings_screen.dart`, `all_apps_screen.dart`, `pin_setup_screen.dart`, `jellyfin_back_button.dart`) and the floating `Home` circle in `jellyfin_status_strip.dart`.
+Every subpage uses `SubpageShell` (`lib/core/widgets/subpage_shell.dart`): fixed left `NavigationSpine`, header with `StatusRibbon`, then the body.
 
-- **Size:** `108 dp` wide × full content height (`772 dp` at `1280×800`), panel fill, `30 dp` radius, `2 dp` border, `8 dp` padding.
-- **Back tile (top):** `92×116 dp`, raised button (`surfaceStrong`, `2.5 dp` borderStrong, top rim + shadow), `arrow-left.svg` `38 dp` + `'Back'` `20 sp` w800. On the Album page the icon/label pops back to Jellyfin Browse.
-- **Center:** `3×3` accent brand dots (`8 dp` dots, `5 dp` gaps) as a quiet anchor.
-- **Home tile (bottom):** same `92×116 dp` raised tile with `home.svg` `38 dp` + `'Home'` `20 sp` w800. Always pops to the first route.
+- **Navigation Spine** (`navigation_spine.dart`): `96 / 88 / 78 dp` wide on standard / wide / compact tiers, `20 dp` flat panel radius, `6 dp` padding, hairline border.
+  - Top **Back** tile and bottom **Home** tile: `96 dp` tall (`l.dp(96)`), `14 dp` raised radius, no shadow, `32 dp` accent icon + `18 sp` w700 label. Tile contents scale down inside `FittedBox` if needed.
+  - Center: `3×3` accent `BrandDots` (`6.5 dp` dots, `4 dp` gaps).
+- **Header** (`subpage_header.dart`): height `84 / 74 / 66 dp`; title `46 sp` w700 (`-1.1` tracking) with optional `18 sp` w500 muted subtitle on the same baseline; optional centered slot for search.
+- **Status Ribbon** (`status_ribbon.dart`): height `74 / 64 / 60 dp`, `18 dp` radius, flat `surface` fill with `borderStrong` hairline, `18 dp` horizontal padding, `1×24 dp` dividers with `13 dp` side margins.
+  - Time `32 sp` w800 tabular (`-0.8`).
+  - Optional speed `30 sp` w800 accent + `16 sp` `km/h` muted.
+  - Optional temperature icon `21 dp` + `28 sp` w800; switches to `danger` below `3°C`.
+- **Body gap:** `12 / 11 / 10 dp` via `LayoutScale.gap`.
 
-### 3.3 Subpage Header & Status Ribbon (`lib/core/widgets/subpage_header.dart`, `status_ribbon.dart`)
+### 3.3 Shared controls
 
-- **Header row:** `88 dp` tall, `14 dp` below-margin. Left: screen title `46 sp` w800 (`-1.2` tracking) + optional subtitle `22 sp` w600 muted on the same baseline; optional center slot (search bar / tabs).
-- **Status ribbon:** `84 dp` tall, `22 dp` horizontal padding, `26 dp` radius, `surface` fill, `2 dp` borderStrong, inline flex with `16 dp` gaps and `2×32 dp` dividers:
-  - Time: `36 sp` w800 tabular
-  - Speed: `34 sp` w800 accent + `18 sp` muted `km/h` (hidden when speed is off)
-  - Temperature: `thermometer.svg` `25 dp` + `32 sp` w800 (turns `danger` below `3°C`)
-- Framed and solid on every subpage — replaces the invisible unframed `JellyfinStatusStrip` (`14–16 sp` text) and makes the top-right corner unmistakable.
-
-### 3.4 Shared Automotive Controls (`lib/core/widgets/controls/`)
-
-| Component | Spec | Replaces |
-|---|---|---|
-| `CockpitSwitch` | `112×64 dp` pill, `48 dp` knob, `2.5 dp` border, accent fill when on | Default Material `Switch` in settings cards |
-| `CockpitSegmented` | `76 dp` tall option pills (`27 sp` w800), label + optional sublabel | Dropdowns for streaming quality, speed/temp source, theme |
-| `CockpitButton` | `68–84 dp` tall pill/rounded button, `24–28 sp` w800, primary / raised / danger variants | Bare `TextButton`s and small icon circles |
-| `CockpitPanel` | `30 dp` radius, `surface` fill, `2 dp` border; raised lift for tappable surfaces | `SurfaceCard` variant with thin `1 dp` borders |
+| Component | Applied Mica spec |
+|---|---|
+| `CockpitPanel` | Default `20 dp` radius, `1.25 dp` hairline, `20 dp` default padding. Passive = `flatSurface` (`surface` + `border`). Touch/selected = `raisedSurface` (`surfaceStrong`, diagonal sheen at 0/52/100% stops, short shadow, optional accent glow). Optional press scale `0.985`. |
+| `CockpitButton` | Default height `66 dp`, `14 dp` radius, w700 `22 sp` label, `24 dp` icon. Variants: **primary** (accent gradient + glow), **raised** (mica sheen, `surfaceStrong`), **danger** (`dangerSoft` fill + `38%` danger stroke), **ghost** (transparent + `borderStrong`). Disabled opacity `0.42`. |
+| `CockpitSwitch` | `104×58 dp` at standard, `44 dp` knob, `1.25 dp` hairline, `160 ms` ease-out. Off = `surfaceLayer` + `borderStrong`; on = accent fill with `accentInk` knob and accent check icon. |
+| `CockpitSegmented` | `14 dp` outer radius with `surfaceLayer` tray, `4 dp` inset, `52 dp` option height, `10 dp` inner radius, `21 sp` w700 labels, accent selected fill with soft glow, optional sublabel. |
+| `AppChip` | Real app icon bytes when available; otherwise a deterministic tonal plate (`24%` icon-size radius, `54%` fallback glyph) seeded by package name. |
+| `BrandDots` | `3×3` accent dot grid; used on the spine, lock and PIN setup. |
+| `Pressable` | Unified touch feedback (`~0.96–0.985` scale, short duration) and semantics label for tappable surfaces. |
 
 ---
 
-## 4. Screen-by-Screen Refactoring Specification
+## 4. Screen Specifications
 
 ### 4.1 Home — Cockpit (`lib/features/home/`)
 
-**Layout frame:** `padding: 16 18`, `14 dp` vertical gap. Top bar `92 dp`; body fills remaining `662 dp` with `16 dp` gap.
+**Frame:** outer padding `18/16 dp` standard (`16/12` wide, `12/10` compact). Top bar `88 dp`; body gap `12 dp`; left column `492 / 464 / 404 dp`; launch deck fills the remaining width.
 
-**Top Bar (`clock_bar.dart`, replacing `clock_block.dart`):**
-- Clock: **`84 sp` w800** tabular, `-3.2` tracking, `0.88` line-height (`14:32`).
-- Stacked beside clock (`22 dp` gap): date **`26 sp` w700** muted (`Tuesday, 15 Dec`); temperature pill (`25 sp` w800 + `23 dp` thermometer, `2 dp` border) that switches to `danger` fill/border/text below `3°C`.
-- Right side: **status pill** (`84 dp` tall, `26 dp` radius, `surface` + `2 dp` border): `wifi.svg` `32 dp`, divider, `44×24 dp` battery glyph, **`30 sp` w800 percentage**, `24 dp` charging bolt.
-- **Settings button** (`84 dp` tall, padding `0 28 0 24`, `26 dp` radius, `surfaceStrong` + `2.5 dp` borderBright, rim + shadow): `settings.svg` `36 dp` + `'Settings'` **`30 sp` w800**, `18 dp` warning dot anchored top-right (`Key('settings-update-dot')`). Extracted from the passive status pill — **~22× larger hit area** than the old `30×30 dp` embedded gear.
+**Top bar (`clock_bar.dart`, `status_cluster.dart`):**
+- **Clock:** `82 sp` w800 tabular, `-3.4` tracking, `0.86` height. Beside it: date `23 sp` w600 muted and optional temperature tag (`20 sp` w700 + `18 dp` thermometer, `10 dp` radius, `1.25 dp` border; danger fill/stroke/text below `3°C`).
+- **Status pill:** `76 dp` tall, `16 dp` radius, flat `surface` + `borderStrong`; `28 dp` WiFi icon, divider, battery glyph (`38×20 dp`), `26 sp` w700 percentage, optional `22 dp` charging bolt. Battery turns accent while charging and danger at `≤15%` while discharging.
+- **Settings button:** `76 dp` tall raised pill (`16 dp` radius), `28 dp` accent gear + `26 sp` w700 `Settings`. Yellow `16 dp` update dot at top-right when an update is available (`Key('settings-update-dot')`).
+- Both clusters scale down inside `FittedBox` to avoid overflow.
 
-**Left Instrument Column (`500 dp` wide, fixed):**
-1. **Speed Pod** (`speed_pod.dart`, replaces `obd_card.dart` + `gps_speed_card.dart`; `272 dp` tall):
-   - Header row: `'Speed'` `22 sp` w800 muted; source pill (`20 sp` w800 accent, `6×16 dp` padding, accent border/fill-soft): `● OBD-II` or `● GPS`.
-   - **Open-bottom arc gauge:** SVG arc radius `102 dp`, `14 dp` stroke, `240°` sweep starting at 150° (120° open bottom gap; never a full circle), background track `panel3`, accent progress arc with round caps. Center readout: **`100 sp` w800 tabular speed** + `22 sp` `km/h`, positioned inside the arc with ≥`32 dp` horizontal clearance each side (zero collision with the track or fill arc). Uses `FittedBox` shrink only for 3-digit speeds. When speed is disabled the pod is omitted and the media deck expands.
-   - Bottom **gain bar** (`ObdCard` only): `'Throttle'` `22 sp` w700 muted + `13 dp` rounded accent bar + `26 sp` w800 percentage. GPS mode shows `'Live speed from device GPS'` in `22 sp` instead. No fuel/MAF estimates (1.2.10 rule).
-2. **Media Deck** (`media_deck.dart`, replaces `volume_card.dart`; fills remaining ~`376 dp`):
-   - Row 1: `150×150 dp` cover (radius `24`, `2 dp` borderStrong) + `'Now playing'` `20 sp` w800 accent, **track title `36 sp` w800** (`MarqueeText` when playing), **artist `26 sp` w600 muted**.
-   - Row 2: transport row centered — `72 dp` previous circle, **`96 dp` solid accent play/pause** (`42 dp` `accentInk` glyph), `72 dp` next circle.
-   - Row 3: volume fader — `70×72 dp` `−` and `+` raised buttons (`30 dp` strokes), center stack: `'Volume'` `21 sp` muted + **`34 sp` w800 `%`** above a **`13 dp` track / `32 dp` thumb** slider. Retains long-press on the volume label/track for `SystemController.volumeDiagnostics`, fixed-volume banner, and the 1.6 s unconfirmed settle display (`64%?`).
-   - Jellyfin vs. system media resolution, play/pause, mute state and title/progress source remain unchanged.
+**Left instrument column:**
+1. **Speed Pod** (`speed_pod.dart`, `264 dp` tall):
+   - Header: `Speed` `19 sp` w600 muted + source pill (`accentSoft`, `8 dp` radius, accent dot + `16 sp` w700 `OBD-II` / `GPS`).
+   - Center: clean **`100 sp` w800** digital speed readout with `21 sp` w600 `km/h` beneath, fitted down for three-digit values.
+   - **No gauge arc/ellipse.** **No GPS caption.**
+   - OBD-II mode adds the bottom throttle row: `19 sp` w600 `Throttle`, `8 dp` rounded track (`borderStrong`) with accent fill, `22 sp` w700 percentage. GPS mode leaves that row empty and keeps the same pod height.
+   - Hidden entirely when speed is turned off; the Media Deck expands into the freed space.
+2. **Media Deck** (`media_deck.dart`, fills the remaining height):
+   - `LayoutBuilder` scales content with `s = min(1.0, min((maxW-40)/456, (maxH-32)/340)).clamp(0.56, 1.0)`. Panel padding `20×16 dp × s`.
+   - Row 1 (`150 s` tall): cover tile `132 s` with tonal concentric ring; kicker `Now playing`/`Paused` `17 sp` w700 accent or muted; track title `31 sp` w700 in `MarqueeText` (scrolls only while playing); artist `21 sp` w500 muted.
+   - Row 2: centered transport — `70 s` previous circle, `92 s` solid accent play/pause circle with `accentInk` glyph, `70 s` next circle.
+   - Row 3: volume fader — `−` / `+` raised buttons (`max(46, 66 s) × max(46, 64 s)`), `Volume` label with mute icon, `30 sp` w700 percentage (`?` while unconfirmed), `Slider` with accent track/thumb and `borderStrong` inactive track. Long-press on the volume region toggles raw volume diagnostics; fixed-volume banner and unconfirmed settle behavior are preserved.
 
-**Right Launch Deck (`launch_grid.dart` + `launch_tile.dart`, replacing `shortcut_grid.dart` + `shortcut_tile.dart`):**
-- Adaptive grid rules (all tiles use the new **horizontal pilot-tile** or vertical dense-tile layout, labels *inside* cards):
-  - `1–4` buttons: `2×2` pilot tiles (`120 dp` icon chip, `62 dp` icon, `36/24 sp`).
-  - `5–6` buttons: **`2×3` pilot tiles** (`16 dp` gap, each `357×211 dp`, radius `28`, `surfaceStrong`, `2.5 dp` border): `112×112 dp` icon chip (`30 dp` radius, `56 dp` icon, `surfaceLayer` fill), text block with **`34 sp` w800 title** + **`22 sp` w600 subtitle**.
-  - `7–9`: `3×3` horizontal mini-pilot tiles (`68 dp` icon chip, `28 sp` title, `20 sp` subtitle).
-  - `10–12`: `4×3` vertical tiles (`72 dp` chip, `26 sp` title, no subtitle).
-  - `13–16`: **`4×4` vertical dense tiles** (`11 dp` gap, each ~`177×160 dp`, radius `24`, `66 dp` chip / `36 dp` icon, **`24 sp` w800 title**, no subtitle). Pinned apps show their real icon inside a colored `22 dp`-radius chip.
-- **States:** active playing tile (exclusive Music/Jellyfin rule) gets `accentSoft` fill, `2.5 dp` accent border, solid accent icon chip with `accentInk` icon, and a `22 dp` three-bar equalizer anchored top-right. Unassigned fixed slot gets dashed border + `34 dp` accent `+` badge. Last partial row remains bottom-anchored.
-- Long-press behavior unchanged: fixed app slot → App Picker; pinned app → Pinned App menu; empty canvas → Night Screen; Jellyfin tile → dashboard/album with no long-press. `HomeHint` 10-minute onboarding window stays.
+**Right Launch Deck (`launch_grid.dart`, `launch_tile.dart`):**
 
-**Night Screen (`night_mode_overlay.dart` — Mockup 13):**
-- Pure `#000000` full-screen overlay. Centered dim clock **`216 sp` w400** (`20%` white), date `40 sp` (`13%`), thermometer + temp `34 sp` (`11%`); bottom hint `'Tap anywhere to dismiss'` `24 sp` (`8%`). No brightness/wakelock changes; tap anywhere dismisses; long-press only on empty Home background.
+| Buttons | Columns | Style | Gap | Chip / icon | Title | Subtitle |
+|---|---|---|---|---|---|---|
+| 1–4 | 2 | `hero` vertical | `14 dp` | `104 / 50 dp` | `32 sp` | `21 sp` |
+| 5–6 | 2 | `pilot` horizontal | `14 dp` | `94 / 44 dp` | `30 sp` | `20 sp` |
+| 7–9 | 3 | `mini` horizontal | `12 dp` | `60 / 29 dp` | `25 sp` | `18 sp` |
+| 10–12 | 4 | `vertical` | `10 dp` | `68 / 34 dp` | `24 sp` | none |
+| 13–16 | 4 | `dense` vertical | `9 dp` | `58 / 29 dp` | `22 sp` | none |
 
----
+- Tile radii: `22 dp` hero, `20 dp` pilot, `18 dp` mini/vertical/dense. Chip radius = `24%` of chip size. Icons scale by `l.scale`.
+- **Labels never ellipsize:** title and subtitle each sit in a `FittedBox(fit: BoxFit.scaleDown)` around one `Text` with `maxLines: 1` / `softWrap: false`, so long app names shrink to fit instead of ending in `…`.
+- **Tonal plates:** Navigation → Sky, Radio → Amber, All apps → Violet, Music → accent; real app icons sit on `surfaceLayer`; unassigned slots use a dashed accent border (`50%` accent) with `28 dp` accent `+` badge. Other fixed glyphs derive a stable tone from the fallback palette.
+- **Active tile:** `accentSoft` fill, `1.5 dp` accent border, accent glow, accent chip with `accentInk` glyph, and compact `MusicEqualizer` anchored top-right.
+- Rows share width; partial rows stay centered and bottom-anchored. Labels live inside the tile so the entire cell is one touch target.
 
-### 4.2 Settings — Hub & Detail Panels (`lib/features/settings/`)
-
-**Settings Hub (`settings_hub_screen.dart`, new — Mockup 04):**
-- Shell: spine (`Back` → Home) + title `'Settings'` + status ribbon. Content: **`3×2` grid** (`16 dp` gaps, each tile `366×327 dp`, no scrolling needed).
-- Each hub tile (`CockpitHubTile`): `30 dp` radius raised panel, padding `24 26`; `92×92 dp` icon chip (radius `26`, `48 dp` accent icon), `58 dp` circular `chevron-right`; title **`36 sp` w800**; live subtitle **`22 sp` w600 muted** with optional `12 dp` status dot; optional amber pill (`1.2.12 ready`).
-  1. **General** (`sliders-horizontal`) — `Auto theme · Mint accent`
-  2. **Media** (`music`) — `Notification access allowed`
-  3. **Jellyfin** (`headphones`) — `Connected · DarkTower` (dot accent; or `Off` / `Pair again`)
-  4. **Car data** (`car`) — `OBDLink MX+ · 82 km/h` (dot accent)
-  5. **Security** (`lock`) — `PIN protection on` / `Off`
-  6. **Updates** (`cloud`) — `Version 1.2.11` + amber `1.2.12 ready` badge when `updateAvailable`
-- Tapping opens a dedicated detail screen with the same spine (`Back` → Hub, `Home` → Home), title + subtitle + status ribbon.
-
-**Detail Screen Rules (all 6 categories):**
-- Content area `1130×670 dp`; at most two large panels; rows `≥ 96 dp` tall; titles `28–34 sp` w800; helper text `20–22 sp` w600 muted (max one short line, no paragraphs); switches `CockpitSwitch` `112×64`; actions `CockpitButton` `68–86 dp`; never a scrolling micro-list.
-- **General (Mockup 05):**
-  - Left appearance panel `574 dp`: `Theme` (`Light`/`Dark`/`Auto` as three `136 dp` tall icon cards, `25 sp` labels; selected uses accent border/fill-soft); when `Auto`, two `78 dp` schedule pills `Dark 19:00` / `Light 07:00` wired to `ThemeController.nightStartMinutes` / `nightEndMinutes`; `Accent color` selector with six **`78 dp` circles** + `19 sp` names, `check` mark and white ring on the active choice. Changing accent persists through `ThemeController`/`SettingsRepository` as today.
-  - Right panel `540 dp`: four `~158 dp` rows separated by `2 dp` dividers — `Keep screen awake` (`DisplayController`, 112×64 switch), `Show battery status` (`showBattery`, switch), `Home buttons` (`6 of 16 slots active` + `80 dp` `Edit` button opening the Home-buttons editor built from the same large-row language), `Home app` (`✓ Default` accent pill or `Set as default` pill using `RoleManager`).
-- **Car data (Mockup 06 — consolidates OBD-II, Speed, Temperature):**
-  - Top `OBD-II adapter` panel (`186 dp`): `92 dp` car icon chip, `OBDLink MX+` `34 sp`, `● Connected · Read-only` `24 sp` accent, paired Bluetooth address `21 sp` muted; `84 dp` `Change` button opens a full-screen 3-column Bluetooth device picker (preserving `Show all paired devices`, `Open Bluetooth settings` when Bluetooth is off, 3-attempt/12 s watchdog states, and never pairing inside CarDash).
-  - Bottom two `~557×468 dp` panels:
-    - **Show speed**: huge live preview **`112 sp` `82 km/h`**, `112×64` switch, `76 dp` segmented `OBD-II` / `GPS` source (same logic as `TelemetrySettingsController`; enabling GPS-only asks location permission on action, never on resume).
-    - **Temperature**: **`110 sp` `18°C`** preview + caption `Turns red below 3°C as ice warning`, `112×64` switch, `76 dp` segmented `OBD-II` / `Weather` (source switch shown only when an OBD adapter is selected, per current rule).
-- **Jellyfin detail (Mockup 07, light):**
-  - Left `500 dp` server panel: headphones icon chip, `Connected · DarkTower`, `Signed in as wasp`, server URL, `Jellyfin on Home` switch row (`LauncherController` / Jellyfin configured gate), `86 dp` `Remove pairing` danger button. Quick Connect state uses the same panel: pairing code at **`56 sp` w800 tabular** (`8 dp` tracking), `84 dp` `Connect` / `Cancel` buttons, retry/backoff status line `22 sp`. Never username/password.
-  - Right panel: **`Streaming quality`** as five `98 dp` cards (`Direct/Original`, `320`, `256`, `192`, `128 kbps`; accent fill on selected; applies to next album); **`Random genres`** chips (`Metal`, `Rock`, `Jazz`, `62 dp` tall, `24 sp`) + `72 dp` `Edit` button opening a full-screen 2-column genre picker modal (large rows + `64 dp` search + `58 dp` Save/Cancel); **`Playback notifications`** with `68 dp` `✓ Allowed` badge or `76 dp` `Allow` pill (Android 13+ request). Media detail screen separately hosts the notification-listener access row (`Allowed` status + `Open settings` button) with the existing read-only explanation.
-- **Media detail:** `Now playing access` panel with status `Allowed` / `Grant access` `84 dp` button (opens Android notification access), explanation `Title and progress only; never notification content`, and current active MediaSession readout. No new permissions.
-- **Security detail:** `PIN protection` status (`On`/`Off`) and `Set PIN` / `Change PIN` / `Remove PIN` `84 dp` buttons opening the landscape PIN setup flow; cold-start-only note (`20 sp`). Remove is disabled with explanation when a PIN is not set.
-- **Updates detail:** current version, `Check for updates` `84 dp` button, non-blocking result line, `Update to 1.2.12` primary `84 dp` button when available, release-notes summary in `22 sp`, never installs silently.
+**Night Screen (`night_mode_overlay.dart`):**
+- Pure `#000000` full-screen overlay; long-press only on empty Home background, tap anywhere dismisses.
+- Centered dim clock `216 sp` w400 (~`20%` white), date `40 sp` (~`13%`), thermometer + temperature `34 sp` (~`11%`), bottom hint `Tap anywhere to dismiss` `24 sp` (~`8%`). No brightness or wake-lock changes.
 
 ---
 
-### 4.3 Jellyfin — Split Media App (`lib/features/jellyfin/`)
+### 4.2 Settings — Hub & Detail Screens (`lib/features/settings/`)
 
-**Browse (`jellyfin_dashboard_screen.dart`, redesigned — Mockup 08):**
-- Shell: spine (`Back` → Home, `Home` → Home), title `'Jellyfin'` + subtitle `'DarkTower · 412 albums'`, status ribbon.
-- **Left persistent Now Playing deck (`356 dp` wide, full height):**
-  - `254×254 dp` cover with accent frame + `'Now playing'` pill and `46 dp` accent volume badge.
-  - Track title `33 sp` w800, `'Paradise Lost · Device'` `23 sp` w600 muted.
-  - Seek row: `19 sp` elapsed/remaining times around a `12 dp` track with `28 dp` thumb.
-  - Transport: `66 dp` prev/next + **`88 dp` solid accent play/pause**.
-  - Volume row: `64×64 dp` `−`/`+` buttons + `12 dp` slider + `24 sp` `%`. Reflects `JellyfinPlaybackController` or system media using existing precedence.
-- **Right library (`flex`, `16 dp` gap):**
-  - Top row `72 dp`: pill **tab control** (`Albums` active accent fill, `♥ Favorites`, `Artists` disabled dashed) + `72 dp` raised `Shuffle` pill (`24 dp` icon, `24 sp` w800; replaces `34×34 dp` shuffle circle). Favorites refreshes on selection and after album page closes.
-  - **`Recently played`** (`30 sp` w800) → **3-column grid** (`14 dp` gap, `~243 dp` square covers, `24 dp` radius, `2 dp` border; active playing cover accent border + `44 dp` badge), album title **`24 sp` w800**, artist **`20 sp` w600 muted**. Selecting a Random album re-rolls Random after playback starts; sections `Recently played`, `Recently added`, `Random` live in one vertical scroll with full-height rows (no vertical squashing).
-  - **Favorites tab:** same 3-column grid; centered `28 sp` `'No favorites'` empty state; album page heart toggles server favorite and refreshes on close.
-- All Jellyfin 12.2 API calls, header/token storage, Quick Connect and backoff behavior are untouched.
+**Settings Hub (`settings_hub_screen.dart`):**
+- Layout: `3` tiles on the top row, `2` centered tiles on the bottom row, `16 dp` gaps; all fit without scrolling.
+- Five tiles (no Jellyfin):
+  1. **General** — `Dark/Light/Auto theme · Mint accent`
+  2. **Media** — notification-access state with accent dot
+  3. **Car data** — `Connected · 82 km/h` (or `OBD-II · Speed off`)
+  4. **Security** — `PIN protection on` / `Off`
+  5. **Updates** — `Version 1.2.11` + amber `1.2.12 ready` badge when available
+- **Hub tile (`SettingsHubTile`):** `CockpitPanel` raised, `20 dp` radius, `22 dp` padding; `64 dp` accent-soft icon chip (`16 dp` radius, `34 dp` icon); `36 dp` circular chevron; title `32 sp` w700 (`-0.6`); subtitle `18 sp` w500 muted with optional `9 dp` status dot; optional amber badge. A `116 dp` tonal glyph watermark sits bottom-right at `5.5%` dark / `6.5%` light opacity.
 
-**Album Player (`jellyfin_album_screen.dart`, redesigned — Mockup 09):**
-- Shell: spine (`Back` → Jellyfin Browse, `Home` → Home), title `'Device (2013)'` + subtitle `'Device · 10 tracks'` (ProductionYear suffix rule preserved), status ribbon.
-- **Left player panel (`520 dp`, full height):**
-  - `276×276 dp` cover (radius `28`, `2.5 dp` borderStrong).
-  - Title **`40 sp` w800** + `'Track 2 of 10'` `21 sp` muted; artist `24 sp` w600 muted.
-  - Seek row: `21 sp` elapsed / total times around a `13 dp` track with `32 dp` thumb; seek on release through `JellyfinPlaybackController.seek`, local drag value keeps thumb stable.
-  - Transport row: `76 dp` favorite heart (`heart-filled` accent when favorited, `2.5 dp` accent border), `78 dp` previous, **`106 dp` play/pause**, `78 dp` next (centered as a 3-button cluster; heart at left corner).
-  - Volume row: `70×68 dp` `−`, `Expanded × 68 dp` `Mute/Unmute`, `70×68 dp` `+` (no surrounding volume card, matching current album-page behavior).
-- **Right tracklist panel (`flex`, full height):**
-  - Header `'Tracks'` `30 sp` w800 + `'6 of 10 · 34 min'` `21 sp` muted.
-  - Full-height rows (`~96 dp` each, `16 dp` horizontal padding): index `23 sp` w700 dim, track title **`28 sp` w800** active / `w600` normal, active `20 dp` equalizer, duration `23 sp` w700. Active row: `accentSoft` fill + `2.5 dp` accent border + `19 dp` radius.
+**Shared detail language (`settings_widgets.dart`):**
+- Panel radius `20 dp`, `1.25 dp` hairline, `surface` fill; edit rows use `SettingsRow` with `≥84 dp` height, `48 dp` neutral icon chip, `25 sp` w700 title and optional `18 sp` w500 muted subtitle.
+- Dividers are `1 dp` `border`. Switches use `CockpitSwitch` (`104×58`); actions are `CockpitButton` (`50–60 dp` heights in settings panels).
+
+**General (`general_settings_screen.dart`):**
+- Two panels (`flex 574 : 540`) with an `l.gap` gutter.
+- Left: **Theme** section (`Light` / `Dark` / `Auto` cards, `104 dp` tall, `16 dp` radius, selected `accentSoft` + accent border); in `Auto` mode the dark/light schedule pills appear; **Accent color** six `52 dp` swatches + `17 sp` labels with active check and accent ring.
+- Right: rows for **Keep screen awake**, **Show battery status**, **Home buttons** (`Edit` raised button opens `HomeButtonsScreen`), **Home app** (`Default` accent pill or `Set as default`).
+
+**Media (`media_settings_screen.dart`):**
+- Single raised/flat shell panel. 64 dp accent music icon chip, `Now playing access` `28 sp` w700, subtitle `Title and progress only; never notification content.`, status pill `Allowed` / action `Grant access`; divider; `Active session` label + current media title/artist/package; `Open access settings` primary button (`60 dp`). no new permissions.
+
+**Car data (`car_data_screen.dart`):**
+- Top adapter panel (`116 dp` tall): `60 dp` accent-soft car chip, `OBD-II adapter` `26 sp` w700, status dot + `Connected · Read-only` / `Not connected`, selected adapter line, raised `Change` button (`56 dp`) opening the Bluetooth picker overlay.
+- Bottom split panels:
+  - **Show speed**: icon chip `42 dp`, `Show speed` `23 sp` w700, `CockpitSwitch`; centered `88 sp` w800 preview + `23 sp` unit; `Source` label + segmented `OBD-II` / `GPS` when an adapter is configured (otherwise `GPS speed · No OBD adapter selected`).
+  - **Temperature**: same header pattern; centered `86 sp` w800 `18°C` preview (turns danger below `3°C`), caption `Turns red below 3°C as ice warning`; source segmented `OBD-II` / `Weather` only when configured and enabled; inline weather error if present.
+- Enabling GPS/weather asks location permission only on that action; never prompts on resume.
+
+**Security (`security_settings_screen.dart`):**
+- Single panel: `64 dp` accent lock chip, `PIN protection` `28 sp` w700 with `On`/`Off` state, explanatory cold-start note, and `CockpitButton`s (`60 dp`) for `Set PIN` / `Change PIN` (primary) and `Remove PIN` (danger) opening the standalone PIN setup route.
+
+**Updates (`updates_settings_screen.dart`):**
+- Single panel: `64 dp` accent cloud chip, `CarDash updates` `28 sp` w700, `Version X is available.` or up-to-date line, non-blocking description of the GitHub release download + Android installer, `Update to X` primary button and `Release page`/`Check for updates` raised button. Never installs silently.
+
+**Home buttons (`home_buttons_screen.dart`):**
+- Fixed slot rows (Navigation / Music / Radio) with neutral icon chip, `25 sp` w700 title + app name subtitle, raised `Change` button, `CockpitSwitch` enable toggle.
+- `Pinned apps` panel with `All apps is always shown` note, app chip `52 dp`, title/subtitle and danger `Remove` buttons; `Add app` opens the app picker. Up to 16 Home buttons including All apps.
+
+**Bluetooth picker (`bluetooth_picker_sheet.dart`, full-screen overlay):**
+- `16 dp` inset panel, `24 dp` radius, `surface` fill, `borderStrong` `1.25 dp` border.
+- Header: `Choose OBD-II adapter` `34 sp` w700 + `Current: …` subtitle; `Find`/`Allow` raised/primary button and `Close` raised button (`58 dp`).
+- Grid: `3` columns at `≥900 dp`, `2` below; card height `88 dp`, `16 dp` radius, `52 dp` icon chip, `22 sp` w700 name, `16 sp` address; selected card uses `accentSoft`, accent border/glow and accent check disc. `None` tile first; likely OBD adapters first, phones/headsets behind **Show all paired devices**; Bluetooth-off banner with **Open Bluetooth settings**; retry row and bounded connection states preserved.
 
 ---
 
-### 4.4 All Apps — App Deck (`lib/features/apps/all_apps_screen.dart`, Mockup 10)
+### 4.3 Apps & Overlays (`lib/features/apps/`, `lib/features/home/pinned_app_actions.dart`)
 
-- Shell: spine (`Back` → Home, `Home` → Home), title `'Apps'` + subtitle `'18 installed'`, center **search pill** (`360×74 dp`, `23 dp` radius, `28 dp` search icon, `24 sp` placeholder), status ribbon (`Home` already in spine).
-- **`3×4` App Deck grid** (`14 dp` gap, each card `~367×157 dp`, radius `24`, `surfaceStrong` + `2.5 dp` borderBright):
-  - `80×80 dp` colored app-icon chip (radius `22`, `42 dp` white glyph) + **`28 sp` w800 app name**.
-  - Pinned apps display an `'On Home'` accent pill (`16 sp` w800, accent border/fill-soft) beneath the name.
-  - Scrolls vertically for more than 12 apps; long-press to pin/unpin or open options preserved from current `all_apps_screen.dart` (`showPinnedAppMenu` / `app_picker_sheet`).
+**All Apps — App Deck (`all_apps_screen.dart`):**
+- `SubpageShell(title: 'Apps', subtitle: '<n> installed')` with a centered search field (`maxWidth 340 dp`, `58 dp` high, `14 dp` radius, `21 sp` text, `surface` fill; magnifier icon left, clear button when non-empty).
+- Body: `3`-column grid, `l.gap` gutters, row extent `max(available/4, 136 dp)`, scrollable for large app counts.
+- Card: `CockpitPanel` raised, `16 dp` radius, padding `16×10 dp`, `AppChip` `64 dp`, app name `24 sp` w700 (up to 2 lines), `On Home` pill (`accentSoft`, `8 dp` radius, `15 sp` w700 accent) when pinned/fixed. Tap launches full-screen; long-press adds to Home; loading/error/empty states use the same tokens.
 
-**App Picker Overlay (`app_picker_sheet.dart`, Mockup 11):**
-- Replaces the narrow phone bottom sheet with a **full-screen tablet overlay**: `16 dp` inset panel (`1248×768 dp`, radius `34`, `2.5 dp` borderStrong, shadow).
-- Header `82 dp`: `'Choose navigation app'` `42 sp` w800 + subtitle `'Currently Google Maps · Tap to assign'` `21 sp` muted; right: **`80 dp` `Clear slot` danger button** and **`80 dp` `✕ Close` raised button** (replaces tiny `40 dp` circle).
-- Search bar `76 dp` (`30 dp` icon, `25 sp` text).
-- **`3×3` grid** (`14 dp` gap, cards `~386×165 dp`, radius `26`): `74×74 dp` colored icon chip, `27 sp` w800 app name (no truncation), `Current` accent tag under the name on the assigned app, `40 dp` check circle or chevron. Tapping assigns immediately and dismisses.
+**App Picker overlay (`app_picker_sheet.dart`):**
+- Full-screen `showHorizonOverlay` with `16 dp` inset panel (`24 dp` radius, `surface`, `borderStrong` `1.25 dp`).
+- Header: `Choose <slot> app` `34 sp` w700 + `Currently X · Tap an app to assign` `18 sp` muted; right: danger `Clear slot` (`58 dp`) and raised `Close` (`58 dp`, `x` icon).
+- Search field `58 dp` high, `14 dp` radius, `surfaceStrong` fill, `20 sp` text.
+- Grid: `3` columns at `≥900 dp`, `2` below; card `118 dp` tall, `16 dp` radius, `AppChip` `56 dp`, app name `22 sp` w700 (2 lines), `Current` accent pill + accent check disc on selected, muted chevron circle otherwise. Selection assigns immediately and dismisses; clears/loads app list via existing `LauncherController` logic.
 
-**Pinned App Actions & Icon Picker (`lib/features/home/pinned_app_actions.dart`):**
-- Same full-screen overlay style: header `42 sp` with `80 dp` `Close`; action list `96 dp` rows (`Rename`, `Change icon`, `Remove`, `28 sp` w800 + `36 dp` icons); icon picker `3×3` grid of `386×165 dp` cards with `56 dp` stylized icons and `24 sp` labels.
+**Pinned app menu (`pinned_app_actions.dart`):**
+- Full-screen overlay panel `24 dp` radius: header with `64 dp` app/icon chip, `34 sp` w700 title, `Home shortcut` subtitle, raised `Close` (`58 dp`), divider, then three `76 dp` rows: **Rename**, **Change icon**, **Remove** (danger styling with `dangerSoft` chip). Low-opacity `~5.5%` glyph watermark bottom-right.
+- Rename dialog: max width `560 dp`, `22 dp` radius, `Rename shortcut` `28 sp` w700, `Only the Home label changes.` subtitle, `TextField` (`22 sp` w600, `surfaceStrong`, max 32 chars), raised `Cancel` + primary `Save` (`56 dp`).
+- Pinned icon picker overlay: `24 dp` radius, `Change icon` `34 sp` w700, `Choose a stylized icon for …` subtitle, raised `Close`; grid `3`/`2` columns, card `108 dp` tall, `16 dp` radius, `42 dp` glyph, `19 sp` w700 label; `Default` first option; selected accent fill/border/glow; tap updates and dismisses.
 
 ---
 
-### 4.5 PIN Lock, PIN Setup & Night Screen (`lib/features/lock/`, Mockup 12–13)
+### 4.4 PIN Lock, PIN Setup & Night Screen (`lib/features/lock/`)
 
-**Lock Screen (`lock_screen.dart`, `pin_pad.dart` — Mockup 12):**
-- **Split layout** (`padding 38 46`, `40 dp` gap): left context column, right **keypad plinth**.
-- Left: `3×3` accent brand dots + `'CarDash'` `34 sp` w800; **`158 sp` w800 clock** (`-6.5` tracking, `0.84` line-height); date `36 sp` w700 muted; temperature pill `30 sp` w800 in `surface` + `2 dp` borderStrong; footer `'PIN is requested once on cold start.'` `22 sp` dim.
-- Right plinth (`548 dp` wide, full height, radius `36`, padding `26 34`):
-  - Header `'Enter PIN'` `40 sp` w800 + `58 dp` lock icon chip.
-  - Four `38 dp` PIN dots (`22 dp` gap, accent fill when entered).
-  - **`3×4` keypad grid** (`14 dp` gap, keys `~149×122 dp`, radius `26`, raised `surfaceStrong`, **`54 sp` w800 digits**; backspace `46 dp` icon). No confirm button — auto-submits on 4 digits, clears on error as today.
-- **`PinSetupScreen`:** reuses the same split layout and spine-free header, replacing Back with a `76 dp` top-left **Back pill** (`arrow-left` + `Back`, `26 sp` w800) on this standalone route; step chip (`1 of 2` / `2 of 2`) at `24 sp` beside `'Enter PIN'`. Cold-start-only unlock rule and `PinService` logic untouched; plaintext PIN never stored/logged/displayed.
+**Lock screen (`lock_screen.dart`, `pin_pad.dart`):**
+- Split layout with `40 dp` horizontal padding and `36 dp` gap: clock context left, keypad plinth right.
+- Left: `BrandDots` `10 dp` + `CarDash` `28 sp` w700 muted; `Spacer`; clock `146 sp` w800 (`-6.2`, `0.84`), date `30 sp` w600 muted; optional temperature pill (`24 sp` w700, `12 dp` radius, `1.25 dp` border); `Spacer`; footer `PIN is requested once on cold start.` `18 sp` w500 dim.
+- Right plinth: `520 dp` wide, `24 dp` radius, `CockpitPanel` flat, padding `26×20 dp`.
+  - Header: `Enter PIN` `30 sp` w700 + `44 dp` accent-soft lock chip (`12 dp` radius).
+  - `PinDots`: four `24 dp` ring dots, `16 dp` gap; filled dots use accent fill/border with a soft glow; error state uses danger color and a short shake; status line shows `Checking…` or cooldown/error text.
+  - `PinKeypad`: `3×4` grid (`10 dp` gaps), raised keys (`14 dp` radius, no shadow), digits `44 sp` w700 tabular; backspace key uses `accentSoft` fill + accent icon. Auto-submits after four digits; 5 failures trigger the 30 s cooldown; PIN never stored/logged in plaintext.
 
-**Night Screen (`night_mode_overlay.dart`, Mockup 13):**
-- Full black (`#000000`), dim clock **`216 sp` w400** (`20%` white), date `40 sp` (`13%`), temp `34 sp` (`11%`), `'Tap anywhere to dismiss'` `24 sp` (`8%`).
+**PIN Setup (`pin_setup_screen.dart`):**
+- Standalone landscape route (`Set`, `Change`, `Remove` modes), same split layout. Top-left `Back` raised pill (`56 dp`), top-right step chip `1 of 2` / `1 of 3` (`18 sp` w600, `10 dp` radius).
+- Left: brand dots + `CarDash`, centered step description in `28 sp` w600, footer note.
+- Right: same `520 dp` plinth with dynamic step title (`Choose a PIN`, `Confirm your PIN`, `Enter current PIN`, `Choose a new PIN`, `Confirm your new PIN`) `30 sp` w700, `PinDots`, status line, and `PinKeypad`. Step transitions, mismatch/error shake and cold-start lock rules stay in `LockController`.
 
 ---
 
 ## 5. Design Tokens (`lib/core/theme/`)
 
-### 5.1 Color Tokens (`app_colors.dart`)
+### 5.1 Colors — `AppColors` (`app_colors.dart`)
 
-| Token | Dark | Light | Use |
+| Token | Basalt dark | Mist light | Use |
 |---|---|---|---|
-| `canvas` | `#0A0E11` | `#EDECE5` | Screen background |
-| `canvasDeep` | `#06090B` | `#E4E2D8` | Gradient end |
-| `surface` | `#12191F` | `#F8F7F1` | Passive panels |
-| `surfaceStrong` | `#18232B` | `#FFFFFF` | Raised buttons, tiles, inputs |
-| `surfaceLayer` | `#1F2C36` | `#EFEEE7` | Icon chips inside raised tiles |
-| `border` | `#24323C` | `#D3D1C5` | Panel stroke (`2 dp`) |
-| `borderStrong` | `#3F5563` | `#A3A79E` | Button/tile stroke (`2.5 dp`) |
-| `borderBright` | `#557082` | `#6D7975` | Settings & key buttons |
-| `ink` | `#F4F8F7` | `#0F1719` | Primary text (`>15:1`) |
-| `inkMuted` | `#AEBDC6` | `#435357` | Secondary text (`>8:1`) |
-| `inkDim` | `#728591` | `#67777B` | Disabled / tertiary only |
-| `danger` | `#FF7E70` | `#B32B1D` | Ice warning, destructive |
-| `dangerSoft` | `rgba(255,126,112,.15)` | `rgba(179,43,29,.12)` | Danger fill |
-| `warning` | `#FFD166` | `#C98A00` | Update dot, update badge |
+| `canvas` | `#06090F` | `#E9EEF5` | Screen background |
+| `canvasDeep` | `#03060A` | `#DDE5EF` | Background gradient end |
+| `surface` | `#0E141D` | `#F4F7FB` | Passive panels, status pill |
+| `surfaceStrong` | `#141C28` | `#FFFFFF` | Raised controls, tiles, inputs |
+| `surfaceLayer` | `#1B2534` | `#E6EDF5` | Icon plates, segmented tray |
+| `border` | `#192331` | `#D4DEEA` | Passive hairline |
+| `borderStrong` | `#273548` | `#B8C6D8` | Raised/tile hairline |
+| `borderBright` | `#4A617C` | `#7388A2` | High-emphasis edge |
+| `ink` | `#F4F8FC` | `#0B1523` | Primary text |
+| `inkMuted` | `#A8B7C9` | `#41526A` | Secondary text |
+| `inkDim` | `#7C8FA6` | `#63758D` | Disabled/tertiary |
+| `accent` (Mint default) | `#64EBC0` | `#0D7356` | Active/selected, live readings |
+| `accentInk` | `#032019` | `#FFFFFF` | Text/glyph on accent fill |
+| `accentSoft` | `#0E3A2F` | `#D7EFE7` | Selected fills, icon plates |
+| `danger` | `#FF7A6E` | `#B3261E` | Ice warning, destructive actions |
+| `dangerSoft` | `rgba(255,122,110,.15)` | `rgba(179,38,30,.12)` | Danger fill |
+| `warning` | `#FFD166` | `#B57700` | Update dot/badge |
+| `shadow` | `#000000` | `#0F1B2D` | Grounding shadow base |
 
-**Accent families (`AccentChoice` keys preserved for `SettingsRepository` compatibility; display names refreshed):**
+**Surface helpers (`AppColors`):**
+- `flatSurface(radius, borderWidth: 1.25, fill, stroke)` — single fill + hairline border, no shadow.
+- `raisedSurface(radius, borderWidth: 1.25, fill, stroke, shadowed, glow)` — diagonal linear gradient from a lifted top-left stop through base to a darker bottom-right stop; border `borderStrong`; shadow blur `16` / offset `(0, 4)` with alpha `0.34` dark / `0.065` light; optional glow blur `18` / spread `-3` with accent alpha `0.22` dark / `0.14` light.
+- `homeBackground(colors, brightness)` — full-bleed diagonal canvas gradient with a faint accent lift on dark.
+- Dark themes apply a quiet accent tint (`2–3.5%`) to the canvas/surfaces so the selected accent is present without staining readings.
 
-| Choice | Dark accent | Dark ink-on-accent | Dark fill-soft | Light accent |
-|---|---|---|---|---|
-| Mint (default, existing green key) | `#6BE8BE` | `#042119` | `#103329` | `#11795B` |
-| Sky | `#74B9FF` | `#041528` | `#11263D` | `#1F5FD1` |
-| Amber | `#FFB55C` | `#241302` | `#3B2810` | `#9A5C00` |
-| Rose | `#FF8CA8` | `#2B0612` | `#3E1A26` | `#A82B55` |
-| Violet | `#B7A4FF` | `#12082F` | `#291E4C` | `#5C38C0` |
-| Teal | `#5CE0D6` | `#031816` | `#0F3632` | `#086861` |
+**Accent families (`AccentChoice`):**
 
-### 5.2 Typography Scale (`app_theme.dart`, Manrope)
+| Choice | Storage key | Dark accent / ink / soft | Light accent / ink / soft |
+|---|---|---|---|
+| **Mint** (default) | `green` | `#64EBC0` / `#032019` / `#0E3A2F` | `#0D7356` / `#FFFFFF` / `#D7EFE7` |
+| **Sky** | `blue` | `#7CB8FF` / `#04182E` / `#102B45` | `#2563D9` / `#FFFFFF` / `#DCE8FF` |
+| **Amber** | `amber` | `#FFBF6B` / `#291603` / `#3A290F` | `#A15F00` / `#FFFFFF` / `#F8E6C6` |
+| **Rose** | `rose` | `#FF8FB0` / `#2E0815` / `#401A29` | `#B02A5B` / `#FFFFFF` / `#F9DCE6` |
+| **Violet** | `violet` | `#BCA8FF` / `#150A36` / `#2A2050` | `#613BC9` / `#FFFFFF` / `#E8E1FF` |
+| **Teal** | `teal` | `#5EE6DB` / `#031A18` / `#0E3834` | `#08706A` / `#FFFFFF` / `#D4EEEB` |
 
-| Token | Size / Weight | Usage |
+### 5.2 Typography — Manrope (`app_theme.dart` + widget styles)
+
+| Role | Size / weight | Where |
 |---|---|---|
-| `displayHero` | 158 sp / w800 (`-6.5`) | PIN lock clock |
-| `displayClock` | 84 sp / w800 (`-3.2`) | Home clock |
-| `displaySpeed` | 100 sp / w800 (`-4.0`) | Radial speed gauge (102 dp arc, ≥32 dp clearance) |
-| `displayMetric` | 110–112 sp / w800 (`-4`) | Car-data preview numbers |
-| `displayNight` | 216 sp / w400 (`-8`) | Night screen dim clock |
-| `headlineLarge` | 46 sp / w800 (`-1.2`) | Subpage titles |
-| `headlineMedium` | 40–42 sp / w800 | Pickers, album title, Enter PIN |
-| `headlineSmall` | 34–36 sp / w800 | Media title, hub tiles, section titles |
-| `titleLarge` | 30–33 sp / w800 | Settings row titles, now-playing, tabs |
-| `titleMedium` | 26–28 sp / w800 | App names, tracklist titles, buttons |
-| `titleSmall` | 23–25 sp / w800 | Pins, labels, chips, times |
-| `bodyLarge` | 21–22 sp / w600 | Secondary metadata, subtitles |
-| `bodyMedium` | 19–20 sp / w600 | Small captions, on-image badges |
-| `bodySmall` | 16–18 sp / w700 | Absolute floor (pinned badges, picker tags, small labels) |
+| Lock clock | `146 sp` / w800 (`-6.2`) | PIN Lock |
+| Night clock | `216 sp` / w400 | Night overlay |
+| Home clock | `82 sp` / w800 (`-3.4`) | ClockBar |
+| Speed readout | `100 sp` / w800 (`-4.5`) | SpeedPod |
+| Car-data previews | `88 / 86 sp` / w800 | Car data |
+| Page title | `46 sp` / w700 (`-1.1`) | SubpageHeader |
+| Overlay / picker title | `34 sp` / w700 | App picker, pinned menu, icon picker, Bluetooth picker |
+| Hub tile / hub title | `32 sp` / w700 | Settings Hub tiles |
+| Detail row / lock heading | `25–30 sp` / w700 | Settings rows, lock, PIN setup |
+| App deck title | `24 sp` / w700 | All Apps cards |
+| Tile labels | `30–32 sp` hero/pilot; `25 sp` mini; `24 sp` vertical; `22 sp` dense | LaunchTile |
+| Metadata / subtitles | `18–23 sp` / w500–w600 | Dates, subtitles, helpers |
+| Caption floor | `16 sp` minimum for positive `LayoutScale.sp` | All compact layouts |
 
-All live numeric text uses `FontFeature.tabularFigures()`.
+All live numeric text uses `FontFeature.tabularFigures()`. Text theme defaults in `AppTheme`: display 84/100/52, headline 42/38/32, title 28/24/21, body 20/18/16, labels 22/18/15; `Sliders` use an 8 dp track with `12 dp` radius thumb; inputs use `14 dp` radius and `1.25 dp` borders; snackbars float with `14 dp` radius.
 
----
+### 5.3 LayoutScale (`layout_scale.dart`)
 
-## 6. Responsive Breakpoints (`lib/core/theme/layout_scale.dart`)
+| Tier | Rule | Scale | Outer H/V | Gap | Spine | Header | Ribbon | Home left column |
+|---|---|---|---|---|---|---|---|---|
+| **Standard** | `w ≥ 1120 && h ≥ 740` | `1.00` | `18 / 16` | `12` | `96` | `84` | `74` | `492` |
+| **Wide** | `w ≥ 1120 && h < 740` | `0.92` | `16 / 12` | `11` | `88` | `74` | `64` | `464` |
+| **Compact** | `w < 1120 || h < 740` | `0.82` | `12 / 10` | `10` | `78` | `66` | `60` | `404` (`isCompact`) |
 
-| Tier | Viewport | Outer padding | Spine | Header / ribbon | Home left col | Tile grid | Scale |
-|---|---|---|---|---|---|---|---|
-| Standard 10" | `w ≥ 1120 && h ≥ 740` | `14–18 dp` | `108 dp` | `88 / 84 dp` | `500 dp` | 2×3 pilot / 4×4 dense | `1.00×` |
-| Wide 16:9 | `w ≥ 1120 && h < 740` | `12–16 dp` | `98 dp` | `80 / 76 dp` | `472 dp` | 2×3 pilot / 4×4 dense | `0.92×` |
-| Compact | `w < 1120 || h < 660` | `10–12 dp` | `86 dp` | `72 / 68 dp` | `416 dp` | 2×3 pilot / 4×4 dense | `0.80×` |
-
-Every screen must render overflow-free (`tester.takeException() == null`) at `1280×800`, `1280×720`, and `1024×600`, in both 6-tile and 16-tile Home configurations, dark and light themes.
-
----
-
-## 7. Implementation Roadmap (File-by-File)
-
-### Phase 1 — Tokens, Controls & Shared Shell
-- **Rewrite:** `lib/core/theme/app_colors.dart` (Deep Petrol tokens + refreshed accents), `lib/core/theme/app_theme.dart` (type scale, radii, slider theme).
-- **Create:** `lib/core/theme/layout_scale.dart`, `lib/core/widgets/navigation_spine.dart`, `lib/core/widgets/subpage_header.dart`, `lib/core/widgets/status_ribbon.dart`, `lib/core/widgets/cockpit_panel.dart`, `lib/core/widgets/cockpit_button.dart`, `lib/core/widgets/cockpit_switch.dart`, `lib/core/widgets/cockpit_segmented.dart`.
-- **Remove:** `lib/features/jellyfin/widgets/jellyfin_back_button.dart`, `lib/features/jellyfin/widgets/jellyfin_status_strip.dart` (migrate all references/tests to `NavigationSpine` + `StatusRibbon`).
-
-### Phase 2 — Home Cockpit
-- **Rewrite:** `lib/features/home/home_screen.dart` (3-zone frame), `clock_block.dart` → `clock_bar.dart`, `status_cluster.dart` (status pill + standalone Settings button), `obd_card.dart` + `gps_speed_card.dart` → `speed_pod.dart` (radial arc + source pill + throttle), `volume_card.dart` → `media_deck.dart`, `shortcut_grid.dart` + `shortcut_tile.dart` → `launch_grid.dart` + `launch_tile.dart`, `night_mode_overlay.dart`.
-- Preserve all controller logic: `SystemController`, `ObdController`, `GpsSpeedController`, `WeatherController`, `TelemetrySettingsController`, `DisplayController`; no changes to bridges, settle window, fixed-volume banner, diagnostics overlay, equalizer exclusivity, or night-mode gesture.
-
-### Phase 3 — Settings Hub & Detail Panels
-- **Create:** `settings_hub_screen.dart`.
-- **Rewrite as detail screens/panels:** `settings_screen.dart` → `general_settings_screen.dart` (+ `home_buttons_screen.dart`), `jellyfin_settings_card.dart` → `jellyfin_detail_screen.dart`, `obd_settings_card.dart` + `speed_settings_card.dart` + `temperature_settings_card.dart` → `car_data_screen.dart`, plus `media_settings_screen.dart`, `security_settings_screen.dart`, `updates_settings_screen.dart`.
-- **Rewrite:** `settings_widgets.dart` (hub tile, panel rows, switches, segmented controls, buttons), `jellyfin_genre_dialog.dart` → full-screen 2-column genre overlay, Bluetooth picker inside `car_data_screen.dart` as a full-screen 3-column overlay.
-- Keep Quick Connect (`JellyfinController`), audio-quality persistence, genre OR-filter, notification permission prompts, OBD adapter lifecycle/picker rules, updates download/install flow, and `SettingsRepository` keys unchanged.
-
-### Phase 4 — Jellyfin, Apps, Pickers, PIN & Verification
-- **Rewrite:** `lib/features/jellyfin/jellyfin_dashboard_screen.dart` (split browse), `jellyfin_album_screen.dart` (split player), `lib/features/apps/all_apps_screen.dart` (App Deck), `lib/features/apps/app_picker_sheet.dart` (full-screen 3-column overlay), `lib/features/home/pinned_app_actions.dart` (overlay menus + icon picker), `lib/features/lock/lock_screen.dart`, `pin_setup_screen.dart`, `pin_pad.dart` (split keypad layout).
-- **Tests:** update widget tests for new keys/structure; add viewport matrix (`1280×800`, `1280×720`, `1024×600`) overflow checks; keep existing behavior tests (PIN, Jellyfin API/playback, OBD, volume, theme/settings) passing.
-- **Docs & media:** recapture `docs/screenshots/`, update `README.md`, `AGENTS.md`, and `docs/IMPLEMENTATION_PLAN.md` in the implementation commit as required by repo rules.
+- `l.dp(value)` scales from the `1280×800` base; `l.sp(value)` scales positive font sizes and floors them at `16 sp`; negative tracking passes through with its sign preserved.
+- The compact tier is the 10-inch readability pass: slimmer chrome and left column while keeping the 16 sp caption floor, `≥46 dp` volume steps and full touch targets.
+- Required overflow matrix: `1280×800`, `1280×720`, `1024×600`; 6- and 16-button Home; dark and light themes; plus compact checks for All Apps, Home buttons, PIN lock/setup, App Picker, Pinned menu/icon picker and Bluetooth picker.
 
 ---
 
-## 8. Preserved Invariants (No Functional Regressions)
+## 6. Implementation Map
 
-- **Native & permissions untouched:** no Kotlin bridge (`LauncherBridge`, `SystemBridge`, `SyuVolumeBridge`, `TelemetryBridge`, `ObdService`, `MediaBridge`, `JellyfinPlaybackService`), manifest, HOME intent, landscape lock, or minSdk changes.
-- **No behavior changes:** Quick Connect sole auth, secure token storage, Jellyfin 12.2 API contract, Media3 playback + reporter, FYT/Syu volume + 1.6 s settle window, OBD background persistence + serialized Bluetooth worker + bounded retries, GPS fallback + permission prompt only on enable, weather Open-Meteo, cold-start-only PIN, update release check/installer, exclusive Music/Jellyfin equalizer, night mode (tap anywhere, no brightness change), and 10-minute onboarding hint all stay intact.
-- **Removed 1.2.10 fuel economy** is not reintroduced anywhere.
-- **Performance:** no large blur layers, no continuous decorative animations; only the existing playing equalizer and press-scale feedback (`110 ms`).
-- **Accessibility keys:** `Key('settings-update-dot')`, `ValueKey('jellyfin-album-cover')`, `ValueKey('jellyfin-album-progress-card')`, `ValueKey('jellyfin-album-track-list')`, and status/ribbon test hooks are preserved or migrated cleanly with updated tests.
+| Area | Files |
+|---|---|
+| Theme tokens & scaling | `lib/core/theme/app_colors.dart`, `accent_choice.dart`, `app_theme.dart`, `layout_scale.dart` |
+| Shared controls | `lib/core/widgets/cockpit_panel.dart`, `cockpit_button.dart`, `cockpit_switch.dart`, `cockpit_segmented.dart`, `navigation_spine.dart`, `status_ribbon.dart`, `subpage_header.dart`, `subpage_shell.dart`, `app_chip.dart`, `app_icon.dart`, `app_icon_image.dart`, `brand_dots.dart`, `pressable.dart`, `overlay_sheet.dart` |
+| Home | `lib/features/home/home_screen.dart`, `clock_bar.dart`, `status_cluster.dart`, `speed_pod.dart`, `media_deck.dart`, `launch_grid.dart`, `launch_tile.dart`, `music_equalizer.dart`, `marquee_text.dart`, `home_hint.dart`, `night_mode_overlay.dart` |
+| Settings | `lib/features/settings/settings_hub_screen.dart`, `settings_widgets.dart`, `general_settings_screen.dart`, `home_buttons_screen.dart`, `media_settings_screen.dart`, `car_data_screen.dart`, `bluetooth_picker_sheet.dart`, `security_settings_screen.dart`, `updates_settings_screen.dart` |
+| Apps & overlays | `lib/features/apps/all_apps_screen.dart`, `app_picker_sheet.dart`, `lib/features/home/pinned_app_actions.dart`, `style_icon_choices.dart` |
+| Lock & PIN | `lib/features/lock/lock_screen.dart`, `pin_setup_screen.dart`, `pin_pad.dart`, `lock_controller.dart` |
+| Data & platform | `lib/data/models/`, `lib/data/services/`, `lib/data/repositories/settings_repository.dart` — behavior and persistence keys unchanged by the visual redesign |
+| Verification & assets | `test/` widget/overflow tests; screenshots in `docs/screenshots/` |
 
----
+### Applied rules (do not regress)
 
-## 9. Approval Checklist
-
-1. Does the **Cockpit Home** direction (radial speed arc + full-width media deck left, 2-column horizontal pilot tiles right, full-width top bar with standalone Settings button) match the complete redesign you want?
-2. Confirm the **fixed left Navigation Spine** (`108 dp` rail with `92×116 dp` Back and Home tiles) on every subpage, plus the framed `84 dp` status ribbon top-right.
-3. Confirm **Settings becomes a 6-tile Hub** (General, Media, Jellyfin, Car data, Security, Updates) opening dedicated large-control panels instead of a single scrolling list.
-4. Confirm **Jellyfin becomes a split app** (persistent Now Playing deck + 3-column library on browse; player + full-height tracklist on album).
-5. Confirm **All Apps 3×4 horizontal App Deck**, full-screen 3-column picker overlays, split PIN keypad, and enlarged night screen before implementation begins.
+- **No radial speed ellipse/arc or GPS caption** in `SpeedPod`; the source pill and optional OBD-II throttle row carry the context.
+- **No ellipsis on launch tile labels**; scale down inside a single-text `FittedBox` (never wrap a `Row` + `Expanded` in a `FittedBox` — unbounded width crash).
+- **No thick 2.5 dp outlines, 30 dp panel radii, heavy blurs or decorative continuous animation.**
+- **No Jellyfin code, screens, settings, permissions, dependencies or Home tiles.**
+- **No change to widget positions or core behavior** in the Mica pass: cold-start-only PIN, night overlay, OBD/GPS/weather sources, FYT/Syu volume settle window, media session polling, and GitHub release updates remain intact.
+- Use `context.colors` and `context.layout` tokens everywhere; hard-code no palette colors in feature widgets.
