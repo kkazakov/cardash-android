@@ -1,6 +1,6 @@
 # CarDash
 
-CarDash is a landscape Android car-dashboard launcher built with Flutter. The **Mica** interface is a full-bleed automotive cockpit built from cool Basalt (dark) and Mist (light) surfaces, hairline outlines and tonal shortcut plates: a slim clock bar, a standalone **Settings** button, an instrument column with a clean digital speed readout and media deck, and a large launch deck of app shortcuts. Settings is a five-tile hub that opens dedicated large-control panels, and every subpage shares a fixed left **Navigation Spine** (Back / Home) and a slim top-right status ribbon.
+CarDash is a landscape Android car-dashboard launcher built with Flutter. The **Mica** interface is a full-bleed automotive cockpit built from cool Basalt (dark) and Mist (light) surfaces, hairline outlines and tonal shortcut plates: a slim clock bar, a standalone **Settings** button, an instrument column with a clean digital speed readout and media deck, and a large launch deck of app shortcuts. Settings is a five-tile hub that opens dedicated large-control panels, and every subpage shares a fixed left **Back** spine and a slim top-right status ribbon.
 
 CarDash does not include Jellyfin or any embedded music-library client. Music control follows the active Android media session.
 
@@ -75,7 +75,7 @@ Flutter-rendered with sample apps, media and vehicle data. `home-16.png` and `se
 - **OBD-II car data** — optional Bluetooth Classic ELM327 adapter, read-only. The Car data panel shows adapter status, a full-screen paired-device picker (phones/headsets hidden unless **Show all paired devices** is tapped), speed and temperature switches and source selectors (`OBD-II` / `GPS`, `OBD-II` / `Weather`). The adapter connection stays alive while CarDash is backgrounded so navigation switches do not drop speed to GPS.
 - **Speed and temperature sources** — OBD-II is preferred when connected and fresh; GPS speed and Open-Meteo weather are fallbacks. Enabling GPS speed or weather asks for location at that moment, never on resume. Temperature turns red below `3°C` as an ice warning.
 - **Settings Hub** — five large tiles: **General**, **Media**, **Car data**, **Security**, **Updates** — each opening a dedicated panel with large switches and segmented controls. General covers theme (Light / Dark / Auto with editable night window), six accent colors, keep-awake, battery visibility, the Home-buttons editor and the default-home role. Security covers the optional cold-start PIN; Updates shows the non-blocking release check.
-- **Navigation Spine + status ribbon** — every subpage has fixed left `Back` and `Home` tiles and a framed top-right clock/speed/temperature ribbon.
+- **Navigation Spine + status ribbon** — every subpage has a fixed left `Back` tile and a framed top-right clock/speed/temperature ribbon.
 - **All Apps App Deck** — searchable 3-column cards with `On Home` pills for pinned or assigned apps; tap to launch, long-press to pin.
 - **Full-screen overlays** — the App Picker (3-column), Pinned App menu (Rename / Change icon / Remove), icon picker and Bluetooth device picker replace small phone bottom sheets.
 - **Pinned apps** — add up to 16 total buttons including All apps; long-press a pinned tile for Rename, Change icon or Remove. Fixed slots show stylized icons; pinned apps default to their own icon.

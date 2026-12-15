@@ -94,8 +94,8 @@ PIN Lock (cold start only) / PIN Setup (standalone security route)
 Every subpage uses `SubpageShell` (`lib/core/widgets/subpage_shell.dart`): fixed left `NavigationSpine`, header with `StatusRibbon`, then the body.
 
 - **Navigation Spine** (`navigation_spine.dart`): `96 / 88 / 78 dp` wide on standard / wide / compact tiers, `20 dp` flat panel radius, `6 dp` padding, hairline border.
-  - Top **Back** tile and bottom **Home** tile: `96 dp` tall (`l.dp(96)`), `14 dp` raised radius, no shadow, `32 dp` accent icon + `18 sp` w700 label. Tile contents scale down inside `FittedBox` if needed.
-  - Center: `3×3` accent `BrandDots` (`6.5 dp` dots, `4 dp` gaps).
+  - Single **Back** tile at the top: `96 dp` tall (`l.dp(96)`), `14 dp` raised radius, no shadow, `32 dp` accent icon + `18 sp` w700 label. Tile contents scale down inside `FittedBox` if needed.
+  - No Home tile and no center brand dots; the rail keeps its width so subpage layout stays stable.
 - **Header** (`subpage_header.dart`): height `84 / 74 / 66 dp`; title `46 sp` w700 (`-1.1` tracking) with optional `18 sp` w500 muted subtitle on the same baseline; optional centered slot for search.
 - **Status Ribbon** (`status_ribbon.dart`): height `74 / 64 / 60 dp`, `18 dp` radius, flat `surface` fill with `borderStrong` hairline, `18 dp` horizontal padding, `1×24 dp` dividers with `13 dp` side margins.
   - Time `32 sp` w800 tabular (`-0.8`).
@@ -112,7 +112,7 @@ Every subpage uses `SubpageShell` (`lib/core/widgets/subpage_shell.dart`): fixed
 | `CockpitSwitch` | `104×58 dp` at standard, `44 dp` knob, `1.25 dp` hairline, `160 ms` ease-out. Off = `surfaceLayer` + `borderStrong`; on = accent fill with `accentInk` knob and accent check icon. |
 | `CockpitSegmented` | `14 dp` outer radius with `surfaceLayer` tray, `4 dp` inset, `52 dp` option height, `10 dp` inner radius, `21 sp` w700 labels, accent selected fill with soft glow, optional sublabel. |
 | `AppChip` | Real app icon bytes when available; otherwise a deterministic tonal plate (`24%` icon-size radius, `54%` fallback glyph) seeded by package name. |
-| `BrandDots` | `3×3` accent dot grid; used on the spine, lock and PIN setup. |
+| `BrandDots` | `3×3` accent dot grid; used as the brand mark on the lock and PIN setup screens (not on the navigation spine). |
 | `Pressable` | Unified touch feedback (`~0.96–0.985` scale, short duration) and semantics label for tappable surfaces. |
 
 ---
@@ -343,6 +343,7 @@ All live numeric text uses `FontFeature.tabularFigures()`. Text theme defaults i
 - **No radial speed ellipse/arc or GPS caption** in `SpeedPod`; the source pill and optional OBD-II throttle row carry the context.
 - **No ellipsis on launch tile labels**; scale down inside a single-text `FittedBox` (never wrap a `Row` + `Expanded` in a `FittedBox` — unbounded width crash).
 - **No thick 2.5 dp outlines, 30 dp panel radii, heavy blurs or decorative continuous animation.**
+- **No Home tile or center dots in the subpage Navigation Spine**; Back is the only spine action and subpages return home via Android back/navigation.
 - **No Jellyfin code, screens, settings, permissions, dependencies or Home tiles.**
 - **No change to widget positions or core behavior** in the Mica pass: cold-start-only PIN, night overlay, OBD/GPS/weather sources, FYT/Syu volume settle window, media session polling, and GitHub release updates remain intact.
 - Use `context.colors` and `context.layout` tokens everywhere; hard-code no palette colors in feature widgets.

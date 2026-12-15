@@ -2,6 +2,7 @@ import 'package:cardash_launcher/core/display_controller.dart';
 import 'package:cardash_launcher/core/theme/app_theme.dart';
 import 'package:cardash_launcher/core/theme/theme_controller.dart';
 import 'package:cardash_launcher/core/theme/theme_preference.dart';
+import 'package:cardash_launcher/core/widgets/brand_dots.dart';
 import 'package:cardash_launcher/core/widgets/cockpit_switch.dart';
 import 'package:cardash_launcher/data/repositories/settings_repository.dart';
 import 'package:cardash_launcher/data/services/pin_service.dart';
@@ -143,6 +144,9 @@ void main() {
       expect(find.text('Security'), findsOneWidget);
       expect(find.text('Updates'), findsOneWidget);
       expect(find.text('Jellyfin'), findsNothing);
+      expect(find.text('Back'), findsOneWidget);
+      expect(find.text('Home'), findsNothing);
+      expect(find.byType(BrandDots), findsNothing);
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.text('General'));

@@ -46,8 +46,6 @@ class SubpageShell extends StatelessWidget {
                 NavigationSpine(
                   backLabel: backLabel,
                   onBack: onBack ?? () => Navigator.of(context).maybePop(),
-                  onHome: () =>
-                      Navigator.of(context).popUntil((route) => route.isFirst),
                 ),
                 SizedBox(width: l.gap),
                 Expanded(
