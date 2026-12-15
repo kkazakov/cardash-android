@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/layout_scale.dart';
-import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/app_chip.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/cockpit_button.dart';
 import '../../core/widgets/cockpit_panel.dart';
 import '../../core/widgets/subpage_shell.dart';
@@ -54,41 +54,43 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
       title: 'Apps',
       subtitle: '${launcher.apps.length} installed',
       center: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: l.dp(360)),
+        constraints: BoxConstraints(maxWidth: l.dp(340)),
         child: SizedBox(
-          height: l.dp(74),
+          height: l.dp(58),
           child: TextField(
             controller: _search,
             onChanged: (value) => setState(() => _query = value),
             textInputAction: TextInputAction.search,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontSize: l.sp(24),
-              fontWeight: FontWeight.w600,
-              fontVariations: const [FontVariation('wght', 600)],
+              fontSize: l.sp(21),
+              fontWeight: FontWeight.w500,
+              fontVariations: const [FontVariation('wght', 500)],
               color: colors.ink,
             ),
             decoration: InputDecoration(
               hintText: 'Search apps…',
               hintStyle: TextStyle(
                 fontFamily: 'Manrope',
-                fontSize: l.sp(24),
-                fontWeight: FontWeight.w600,
+                fontSize: l.sp(21),
+                fontWeight: FontWeight.w500,
+                fontVariations: const [FontVariation('wght', 500)],
                 color: colors.inkDim,
               ),
               filled: true,
-              fillColor: colors.surfaceStrong,
+              fillColor: colors.surface,
+              isDense: true,
               prefixIcon: Padding(
-                padding: EdgeInsets.only(left: l.dp(14)),
+                padding: EdgeInsets.only(left: l.dp(13)),
                 child: AppIcon(
                   'assets/icons/search.svg',
-                  size: l.dp(28),
+                  size: l.dp(23),
                   color: colors.inkMuted,
                 ),
               ),
               prefixIconConstraints: BoxConstraints(
-                minWidth: l.dp(54),
-                minHeight: l.dp(28),
+                minWidth: l.dp(46),
+                minHeight: l.dp(23),
               ),
               suffixIcon: _query.isEmpty
                   ? null
@@ -99,24 +101,24 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
                       },
                       icon: Icon(
                         Icons.close_rounded,
-                        size: l.dp(28),
+                        size: l.dp(22),
                         color: colors.inkMuted,
                       ),
                     ),
               contentPadding: EdgeInsets.symmetric(
-                horizontal: l.dp(20),
-                vertical: l.dp(20),
+                horizontal: l.dp(16),
+                vertical: l.dp(13),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(l.dp(23)),
+                borderRadius: BorderRadius.circular(l.dp(14)),
                 borderSide: BorderSide(
                   color: colors.borderStrong,
-                  width: l.dp(2),
+                  width: l.dp(1.25),
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(l.dp(23)),
-                borderSide: BorderSide(color: colors.accent, width: l.dp(2.5)),
+                borderRadius: BorderRadius.circular(l.dp(14)),
+                borderSide: BorderSide(color: colors.accent, width: l.dp(1.5)),
               ),
             ),
           ),
@@ -137,10 +139,10 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
     if (apps.isEmpty && launcher.isLoadingApps) {
       return Center(
         child: SizedBox(
-          width: l.dp(36),
-          height: l.dp(36),
+          width: l.dp(32),
+          height: l.dp(32),
           child: CircularProgressIndicator(
-            strokeWidth: 3,
+            strokeWidth: 2.5,
             color: colors.accent,
           ),
         ),
@@ -156,17 +158,17 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
               'Could not read installed apps.',
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontSize: l.sp(28),
-                fontWeight: FontWeight.w700,
-                fontVariations: const [FontVariation('wght', 700)],
+                fontSize: l.sp(24),
+                fontWeight: FontWeight.w600,
+                fontVariations: const [FontVariation('wght', 600)],
                 color: colors.ink,
               ),
             ),
-            SizedBox(height: l.dp(16)),
+            SizedBox(height: l.dp(14)),
             CockpitButton(
               label: 'Try again',
-              height: l.dp(72),
-              fontSize: l.sp(24),
+              height: l.dp(60),
+              fontSize: l.sp(21),
               onTap: () => launcher.loadApps(force: true),
             ),
           ],
@@ -180,9 +182,9 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
           'No apps match “${_query.trim()}”.',
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontSize: l.sp(26),
-            fontWeight: FontWeight.w600,
-            fontVariations: const [FontVariation('wght', 600)],
+            fontSize: l.sp(22),
+            fontWeight: FontWeight.w500,
+            fontVariations: const [FontVariation('wght', 500)],
             color: colors.inkMuted,
           ),
         ),
@@ -192,13 +194,13 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         const columns = 3;
-        final gap = l.dp(14);
+        final gap = l.gap;
         final extent = (constraints.maxHeight - gap * 3) / 4;
         return GridView.builder(
           padding: EdgeInsets.zero,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            mainAxisExtent: extent > l.dp(140) ? extent : l.dp(140),
+            mainAxisExtent: extent > l.dp(136) ? extent : l.dp(136),
             crossAxisSpacing: gap,
             mainAxisSpacing: gap,
           ),
@@ -272,17 +274,15 @@ class _AppDeckCard extends StatelessWidget {
     final l = context.layout;
     return CockpitPanel(
       raised: true,
-      radius: 24,
-      borderColor: colors.borderBright,
-      borderWidth: 2.5,
-      padding: EdgeInsets.symmetric(horizontal: l.dp(18), vertical: l.dp(12)),
+      radius: 16,
+      padding: EdgeInsets.symmetric(horizontal: l.dp(16), vertical: l.dp(10)),
       onTap: onTap,
       onLongPress: onLongPress,
       semanticLabel: '${app.label}. Tap to open. Long press to add to Home.',
       child: Row(
         children: [
-          AppChip(size: l.dp(80), iconBytes: app.icon, seed: app.packageName),
-          SizedBox(width: l.dp(16)),
+          AppChip(size: l.dp(64), iconBytes: app.icon, seed: app.packageName),
+          SizedBox(width: l.dp(14)),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -294,27 +294,27 @@ class _AppDeckCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(28),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontSize: l.sp(24),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.12,
                     letterSpacing: l.sp(-0.3),
                     color: colors.ink,
                   ),
                 ),
                 if (onHome) ...[
-                  SizedBox(height: l.dp(6)),
+                  SizedBox(height: l.dp(5)),
                   Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: l.dp(12),
-                      vertical: l.dp(3),
+                      horizontal: l.dp(9),
+                      vertical: l.dp(2),
                     ),
                     decoration: BoxDecoration(
                       color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(l.dp(8)),
                       border: Border.all(
-                        color: colors.accent,
-                        width: l.dp(1.5),
+                        color: colors.accent.withValues(alpha: 0.25),
+                        width: l.dp(1),
                       ),
                     ),
                     child: Text(
@@ -322,9 +322,9 @@ class _AppDeckCard extends StatelessWidget {
                       maxLines: 1,
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontSize: l.sp(17),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
+                        fontSize: l.sp(15),
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
                         height: 1.1,
                         color: colors.accent,
                       ),

@@ -6,8 +6,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/layout_scale.dart';
 import '../../../core/widgets/cockpit_panel.dart';
 
-/// Instrument speed pod: open-bottom arc gauge, huge central readout and
-/// optional throttle gain bar (OBD-II) or GPS caption.
+/// Instrument speed pod: graduated open-bottom arc, large central readout and
+/// optional throttle bar (OBD-II) or GPS caption.
 class SpeedPod extends StatelessWidget {
   const SpeedPod({
     super.key,
@@ -39,21 +39,21 @@ class SpeedPod extends StatelessWidget {
       container: true,
       label: semanticSpeed,
       child: CockpitPanel(
-        padding: EdgeInsets.symmetric(horizontal: l.dp(26), vertical: l.dp(16)),
+        padding: EdgeInsets.symmetric(horizontal: l.dp(22), vertical: l.dp(14)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              height: l.dp(32),
+              height: l.dp(30),
               child: Row(
                 children: [
                   Text(
                     'Speed',
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(22),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
+                      fontSize: l.sp(19),
+                      fontWeight: FontWeight.w600,
+                      fontVariations: const [FontVariation('wght', 600)],
                       height: 1,
                       color: colors.inkMuted,
                     ),
@@ -61,34 +61,33 @@ class SpeedPod extends StatelessWidget {
                   const Spacer(),
                   Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: l.dp(16),
-                      vertical: l.dp(6),
+                      horizontal: l.dp(11),
+                      vertical: l.dp(4),
                     ),
                     decoration: BoxDecoration(
                       color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: colors.accent, width: l.dp(2)),
+                      borderRadius: BorderRadius.circular(l.dp(8)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: l.dp(10),
-                          height: l.dp(10),
+                          width: l.dp(7),
+                          height: l.dp(7),
                           decoration: BoxDecoration(
                             color: colors.accent,
                             shape: BoxShape.circle,
                           ),
                         ),
-                        SizedBox(width: l.dp(9)),
+                        SizedBox(width: l.dp(7)),
                         Text(
                           source,
                           maxLines: 1,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(20),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontSize: l.sp(16),
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             height: 1,
                             color: colors.accent,
                           ),
@@ -113,8 +112,10 @@ class SpeedPod extends StatelessWidget {
                           size: const Size(380, 178),
                           painter: _SpeedArcPainter(
                             progress: progress,
-                            trackColor: colors.surfaceLayer,
+                            trackColor: colors.borderStrong,
+                            tickColor: colors.inkDim,
                             activeColor: colors.accent,
+                            dotCoreColor: colors.surface,
                           ),
                         ),
                         Padding(
@@ -138,7 +139,7 @@ class SpeedPod extends StatelessWidget {
                                         FontVariation('wght', 800),
                                       ],
                                       height: 0.82,
-                                      letterSpacing: -4,
+                                      letterSpacing: -4.5,
                                       color: colors.ink,
                                       fontFeatures: const [
                                         FontFeature.tabularFigures(),
@@ -152,10 +153,10 @@ class SpeedPod extends StatelessWidget {
                                 'km/h',
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w600,
                                   fontVariations: const [
-                                    FontVariation('wght', 700),
+                                    FontVariation('wght', 600),
                                   ],
                                   height: 1,
                                   color: colors.inkMuted,
@@ -171,7 +172,7 @@ class SpeedPod extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: l.dp(30),
+              height: l.dp(28),
               child: isGps
                   ? Align(
                       alignment: Alignment.centerLeft,
@@ -181,9 +182,9 @@ class SpeedPod extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontSize: l.sp(22),
-                          fontWeight: FontWeight.w600,
-                          fontVariations: const [FontVariation('wght', 600)],
+                          fontSize: l.sp(19),
+                          fontWeight: FontWeight.w500,
+                          fontVariations: const [FontVariation('wght', 500)],
                           height: 1,
                           color: colors.inkMuted,
                         ),
@@ -195,50 +196,56 @@ class SpeedPod extends StatelessWidget {
                           'Throttle',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(22),
-                            fontWeight: FontWeight.w700,
-                            fontVariations: const [FontVariation('wght', 700)],
+                            fontSize: l.sp(19),
+                            fontWeight: FontWeight.w600,
+                            fontVariations: const [FontVariation('wght', 600)],
                             height: 1,
                             color: colors.inkMuted,
                           ),
                         ),
-                        SizedBox(width: l.dp(14)),
+                        SizedBox(width: l.dp(12)),
                         Expanded(
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(999),
-                            child: TweenAnimationBuilder<double>(
-                              tween: Tween(begin: 0, end: throttle / 100),
-                              duration: const Duration(milliseconds: 180),
-                              curve: Curves.easeOut,
-                              builder: (context, value, _) {
-                                return Container(
-                                  height: l.dp(13),
-                                  color: colors.surfaceLayer,
-                                  alignment: Alignment.centerLeft,
-                                  child: FractionallySizedBox(
-                                    widthFactor: value.clamp(0.0, 1.0),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: colors.accent,
-                                        borderRadius: BorderRadius.circular(
-                                          999,
+                            child: SizedBox(
+                              height: l.dp(8),
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 0, end: throttle / 100),
+                                duration: const Duration(milliseconds: 180),
+                                curve: Curves.easeOut,
+                                builder: (context, value, _) {
+                                  return Container(
+                                    alignment: Alignment.centerLeft,
+                                    decoration: BoxDecoration(
+                                      color: colors.borderStrong,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: FractionallySizedBox(
+                                      widthFactor: value.clamp(0.0, 1.0),
+                                      heightFactor: 1,
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: colors.accent,
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),
-                        SizedBox(width: l.dp(14)),
+                        SizedBox(width: l.dp(12)),
                         Text(
                           '${throttle.round()}%',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(26),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontSize: l.sp(22),
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             height: 1,
                             color: colors.ink,
                             fontFeatures: const [FontFeature.tabularFigures()],
@@ -254,46 +261,98 @@ class SpeedPod extends StatelessWidget {
   }
 }
 
+/// Custom painter for the speed dial. Coordinates match the fixed 380×178
+/// viewBox that is scaled by the pod's [FittedBox]. The center stays clear for
+/// three-digit readings.
 class _SpeedArcPainter extends CustomPainter {
   _SpeedArcPainter({
     required this.progress,
     required this.trackColor,
+    required this.tickColor,
     required this.activeColor,
+    required this.dotCoreColor,
   });
 
   final double progress;
   final Color trackColor;
+  final Color tickColor;
   final Color activeColor;
+  final Color dotCoreColor;
+
+  static const _center = Offset(190, 112);
+  static const _start = 150 * math.pi / 180;
+  static const _sweep = 240 * math.pi / 180;
+  static final Rect _dial = Rect.fromCenter(
+    center: _center,
+    width: 264,
+    height: 202,
+  );
+  static final _ticks = _graduations();
+
+  static Offset _point(double angle, [double inset = 0]) {
+    return _center +
+        Offset(
+          (_dial.width / 2 - inset) * math.cos(angle),
+          (_dial.height / 2 - inset) * math.sin(angle),
+        );
+  }
+
+  static Path _graduations() {
+    final path = Path();
+    for (var i = 0; i <= 30; i++) {
+      final angle = _start + _sweep * i / 30;
+      final outer = _point(angle, 12);
+      final inner = _point(angle, i % 5 == 0 ? 23 : 17);
+      path.moveTo(outer.dx, outer.dy);
+      path.lineTo(inner.dx, inner.dy);
+    }
+    return path;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    const center = Offset(190, 112);
-    const radius = 102.0;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    final start = 150 * math.pi / 180;
-    final sweep = 240 * math.pi / 180;
-
-    final track = Paint()
-      ..color = trackColor
+    final ticksPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 14
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, start, sweep, false, track);
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.8
+      ..color = tickColor.withValues(alpha: 0.72);
+    canvas.drawPath(_ticks, ticksPaint);
 
-    if (progress > 0) {
-      final active = Paint()
-        ..color = activeColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 14
-        ..strokeCap = StrokeCap.round;
-      canvas.drawArc(rect, start, sweep * progress, false, active);
-    }
+    final trackPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 9
+      ..color = trackColor;
+    canvas.drawArc(_dial, _start, _sweep, false, trackPaint);
+
+    if (progress <= 0) return;
+    final sweep = _sweep * progress;
+
+    final haloPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 17
+      ..color = activeColor.withValues(alpha: 0.16);
+    canvas.drawArc(_dial, _start, sweep, false, haloPaint);
+
+    final activePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 9
+      ..color = activeColor;
+    canvas.drawArc(_dial, _start, sweep, false, activePaint);
+
+    final tip = _point(_start + sweep);
+    canvas.drawCircle(tip, 8.5, Paint()..color = activeColor);
+    canvas.drawCircle(tip, 3.4, Paint()..color = dotCoreColor);
   }
 
   @override
   bool shouldRepaint(covariant _SpeedArcPainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.trackColor != trackColor ||
-        oldDelegate.activeColor != activeColor;
+        oldDelegate.tickColor != tickColor ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.dotCoreColor != dotCoreColor;
   }
 }

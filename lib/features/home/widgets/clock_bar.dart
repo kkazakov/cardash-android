@@ -7,7 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/layout_scale.dart';
 import '../../../core/widgets/app_icon.dart';
 
-/// Hero clock with date and the optional framed temperature pill.
+/// Hero clock with date and the optional temperature tag.
 class ClockBar extends StatefulWidget {
   const ClockBar({
     super.key,
@@ -77,16 +77,16 @@ class _ClockBarState extends State<ClockBar> {
           maxLines: 1,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontSize: l.sp(84),
+            fontSize: l.sp(82),
             fontWeight: FontWeight.w800,
             fontVariations: const [FontVariation('wght', 800)],
-            height: 0.88,
-            letterSpacing: l.sp(-3.2),
+            height: 0.86,
+            letterSpacing: l.sp(-3.4),
             color: colors.ink,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        SizedBox(width: l.dp(22)),
+        SizedBox(width: l.dp(20)),
         Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,29 +98,29 @@ class _ClockBarState extends State<ClockBar> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontSize: l.sp(26),
-                fontWeight: FontWeight.w700,
-                fontVariations: const [FontVariation('wght', 700)],
-                height: 1.05,
+                fontSize: l.sp(23),
+                fontWeight: FontWeight.w600,
+                fontVariations: const [FontVariation('wght', 600)],
+                height: 1.1,
                 color: colors.inkMuted,
               ),
             ),
             if (widget.temperatureText != null) ...[
-              SizedBox(height: l.dp(8)),
+              SizedBox(height: l.dp(7)),
               Semantics(
                 label:
                     widget.temperatureSemanticLabel ?? widget.temperatureText,
                 child: Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: l.dp(15),
-                    vertical: l.dp(5),
+                    horizontal: l.dp(12),
+                    vertical: l.dp(4),
                   ),
                   decoration: BoxDecoration(
                     color: alert ? colors.dangerSoft : colors.surface,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(l.dp(10)),
                     border: Border.all(
                       color: alert ? colors.danger : colors.borderStrong,
-                      width: l.dp(2),
+                      width: l.dp(1.25),
                     ),
                   ),
                   child: Row(
@@ -128,18 +128,18 @@ class _ClockBarState extends State<ClockBar> {
                     children: [
                       AppIcon(
                         'assets/icons/thermometer.svg',
-                        size: l.dp(23),
-                        color: alert ? colors.danger : colors.ink,
+                        size: l.dp(18),
+                        color: alert ? colors.danger : colors.inkMuted,
                       ),
-                      SizedBox(width: l.dp(7)),
+                      SizedBox(width: l.dp(6)),
                       Text(
                         widget.temperatureText!,
                         maxLines: 1,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontSize: l.sp(25),
-                          fontWeight: FontWeight.w800,
-                          fontVariations: const [FontVariation('wght', 800)],
+                          fontSize: l.sp(20),
+                          fontWeight: FontWeight.w700,
+                          fontVariations: const [FontVariation('wght', 700)],
                           height: 1.05,
                           color: alert ? colors.danger : colors.ink,
                           fontFeatures: const [FontFeature.tabularFigures()],

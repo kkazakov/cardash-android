@@ -23,16 +23,15 @@ class NavigationSpine extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final tileHeight = l.dp(116);
+    final tileHeight = l.dp(96);
     return SizedBox(
       width: l.spineWidth,
       child: Container(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(l.dp(30)),
-          border: Border.all(color: colors.border, width: l.dp(2)),
+        decoration: colors.flatSurface(
+          radius: l.dp(20),
+          borderWidth: l.dp(1.25),
         ),
-        padding: EdgeInsets.all(l.dp(8)),
+        padding: EdgeInsets.all(l.dp(6)),
         child: Column(
           children: [
             _SpineTile(
@@ -43,7 +42,7 @@ class NavigationSpine extends StatelessWidget {
               semanticLabel: backLabel,
             ),
             const Spacer(),
-            BrandDots(size: l.dp(8), gap: l.dp(5)),
+            BrandDots(size: l.dp(6.5), gap: l.dp(4)),
             const Spacer(),
             _SpineTile(
               iconAsset: 'assets/icons/home.svg',
@@ -78,8 +77,6 @@ class _SpineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fill = colors.surfaceStrong;
     return SizedBox(
       height: height,
       width: double.infinity,
@@ -88,27 +85,10 @@ class _SpineTile extends StatelessWidget {
         semanticLabel: semanticLabel,
         pressedScale: 0.96,
         child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.alphaBlend(
-                  Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
-                  fill,
-                ),
-                fill,
-              ],
-            ),
-            borderRadius: BorderRadius.circular(l.dp(22)),
-            border: Border.all(color: colors.borderBright, width: l.dp(2.5)),
-            boxShadow: [
-              BoxShadow(
-                color: colors.shadow.withValues(alpha: isDark ? 0.32 : 0.09),
-                blurRadius: l.dp(12),
-                offset: Offset(0, l.dp(4)),
-              ),
-            ],
+          decoration: colors.raisedSurface(
+            radius: l.dp(14),
+            borderWidth: l.dp(1.25),
+            shadowed: false,
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -120,16 +100,16 @@ class _SpineTile extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppIcon(iconAsset, size: l.dp(38), color: colors.ink),
-                  SizedBox(height: l.dp(8)),
+                  AppIcon(iconAsset, size: l.dp(32), color: colors.accent),
+                  SizedBox(height: l.dp(6)),
                   Text(
                     label,
                     maxLines: 1,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(20),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
+                      fontSize: l.sp(18),
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
                       height: 1.1,
                       color: colors.ink,
                     ),

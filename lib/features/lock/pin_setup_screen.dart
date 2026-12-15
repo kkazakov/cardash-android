@@ -212,8 +212,8 @@ class _PinSetupScreenState extends State<PinSetupScreen>
         child: SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: l.dp(46),
-              vertical: l.dp(28),
+              horizontal: l.dp(40),
+              vertical: l.dp(26),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,62 +224,61 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                       label: 'Back',
                       iconAsset: 'assets/icons/arrow-left.svg',
                       variant: CockpitButtonVariant.raised,
-                      height: l.dp(76),
-                      fontSize: l.sp(26),
+                      height: l.dp(56),
+                      fontSize: l.sp(21),
+                      padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
                       onTap: () => Navigator.of(context).pop(),
                     ),
                     const Spacer(),
                     if (_stepCount > 1)
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: l.dp(18),
-                          vertical: l.dp(8),
+                          horizontal: l.dp(14),
+                          vertical: l.dp(6),
                         ),
-                        decoration: BoxDecoration(
-                          color: colors.surface,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: colors.borderStrong,
-                            width: l.dp(2),
-                          ),
+                        decoration: colors.flatSurface(
+                          radius: l.dp(10),
+                          borderWidth: l.dp(1.25),
+                          stroke: colors.borderStrong,
                         ),
                         child: Text(
                           '${_step + 1} of $_stepCount',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(24),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontSize: l.sp(18),
+                            fontWeight: FontWeight.w600,
+                            fontVariations: const [FontVariation('wght', 600)],
                             color: colors.inkMuted,
                           ),
                         ),
                       ),
                   ],
                 ),
-                SizedBox(height: l.dp(18)),
+                SizedBox(height: l.dp(14)),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
                         child: Padding(
-                          padding: EdgeInsets.only(right: l.dp(40)),
+                          padding: EdgeInsets.only(right: l.dp(36)),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  BrandDots(size: l.dp(12), gap: l.dp(8)),
-                                  SizedBox(width: l.dp(18)),
+                                  BrandDots(size: l.dp(10), gap: l.dp(7)),
+                                  SizedBox(width: l.dp(14)),
                                   Text(
                                     'CarDash',
                                     style: TextStyle(
                                       fontFamily: 'Manrope',
-                                      fontSize: l.sp(34),
-                                      fontWeight: FontWeight.w800,
+                                      fontSize: l.sp(28),
+                                      fontWeight: FontWeight.w700,
                                       fontVariations: const [
-                                        FontVariation('wght', 800),
+                                        FontVariation('wght', 700),
                                       ],
+                                      letterSpacing: l.sp(-0.4),
                                       color: colors.inkMuted,
                                     ),
                                   ),
@@ -290,12 +289,13 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                                 _description,
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
-                                  fontSize: l.sp(34),
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: l.sp(28),
+                                  fontWeight: FontWeight.w600,
                                   fontVariations: const [
-                                    FontVariation('wght', 700),
+                                    FontVariation('wght', 600),
                                   ],
-                                  height: 1.25,
+                                  height: 1.3,
+                                  letterSpacing: l.sp(-0.2),
                                   color: colors.ink,
                                 ),
                               ),
@@ -304,10 +304,10 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                                 'PIN is requested once on cold start.',
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
-                                  fontSize: l.sp(22),
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: l.sp(18),
+                                  fontWeight: FontWeight.w500,
                                   fontVariations: const [
-                                    FontVariation('wght', 600),
+                                    FontVariation('wght', 500),
                                   ],
                                   color: colors.inkDim,
                                 ),
@@ -317,12 +317,12 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                         ),
                       ),
                       SizedBox(
-                        width: l.dp(548),
+                        width: l.dp(520),
                         child: CockpitPanel(
-                          radius: 36,
+                          radius: 24,
                           padding: EdgeInsets.symmetric(
-                            horizontal: l.dp(34),
-                            vertical: l.dp(26),
+                            horizontal: l.dp(26),
+                            vertical: l.dp(20),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -336,42 +336,43 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontFamily: 'Manrope',
-                                        fontSize: l.sp(36),
-                                        fontWeight: FontWeight.w800,
+                                        fontSize: l.sp(30),
+                                        fontWeight: FontWeight.w700,
                                         fontVariations: const [
-                                          FontVariation('wght', 800),
+                                          FontVariation('wght', 700),
                                         ],
                                         height: 1.05,
+                                        letterSpacing: l.sp(-0.5),
                                         color: colors.ink,
                                       ),
                                     ),
                                   ),
-                                  SizedBox(width: l.dp(12)),
+                                  SizedBox(width: l.dp(10)),
                                   Container(
-                                    width: l.dp(58),
-                                    height: l.dp(58),
+                                    width: l.dp(44),
+                                    height: l.dp(44),
                                     decoration: BoxDecoration(
                                       color: colors.accentSoft,
                                       borderRadius: BorderRadius.circular(
-                                        l.dp(18),
+                                        l.dp(12),
                                       ),
                                       border: Border.all(
                                         color: colors.accent.withValues(
-                                          alpha: 0.4,
+                                          alpha: 0.2,
                                         ),
-                                        width: l.dp(2),
+                                        width: l.dp(1.25),
                                       ),
                                     ),
                                     alignment: Alignment.center,
                                     child: AppIcon(
                                       'assets/icons/lock.svg',
-                                      size: l.dp(30),
+                                      size: l.dp(23),
                                       color: colors.accent,
                                     ),
                                   ),
                                 ],
                               ),
-                              SizedBox(height: l.dp(22)),
+                              SizedBox(height: l.dp(18)),
                               Center(
                                 child: AnimatedBuilder(
                                   animation: _shake,
@@ -393,31 +394,31 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                                   ),
                                 ),
                               ),
-                              SizedBox(height: l.dp(10)),
+                              SizedBox(height: l.dp(8)),
                               SizedBox(
-                                height: l.dp(30),
+                                height: l.dp(26),
                                 child: Center(
                                   child: _busy
                                       ? Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             SizedBox(
-                                              width: l.dp(20),
-                                              height: l.dp(20),
+                                              width: l.dp(17),
+                                              height: l.dp(17),
                                               child: CircularProgressIndicator(
-                                                strokeWidth: 2.5,
+                                                strokeWidth: 2,
                                                 color: colors.accent,
                                               ),
                                             ),
-                                            SizedBox(width: l.dp(10)),
+                                            SizedBox(width: l.dp(8)),
                                             Text(
                                               'Checking…',
                                               style: TextStyle(
                                                 fontFamily: 'Manrope',
-                                                fontSize: l.sp(20),
-                                                fontWeight: FontWeight.w600,
+                                                fontSize: l.sp(17),
+                                                fontWeight: FontWeight.w500,
                                                 fontVariations: const [
-                                                  FontVariation('wght', 600),
+                                                  FontVariation('wght', 500),
                                                 ],
                                                 color: colors.inkMuted,
                                               ),
@@ -431,10 +432,10 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
                                             fontFamily: 'Manrope',
-                                            fontSize: l.sp(20),
-                                            fontWeight: FontWeight.w700,
+                                            fontSize: l.sp(17),
+                                            fontWeight: FontWeight.w600,
                                             fontVariations: const [
-                                              FontVariation('wght', 700),
+                                              FontVariation('wght', 600),
                                             ],
                                             color: colors.danger,
                                           ),
@@ -442,7 +443,7 @@ class _PinSetupScreenState extends State<PinSetupScreen>
                                       : const SizedBox.shrink(),
                                 ),
                               ),
-                              SizedBox(height: l.dp(8)),
+                              SizedBox(height: l.dp(6)),
                               Expanded(
                                 child: PinKeypad(
                                   enabled: !_busy && !lock.isCoolingDown,

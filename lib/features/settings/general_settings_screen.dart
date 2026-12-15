@@ -15,13 +15,13 @@ import '../../core/widgets/pressable.dart';
 import '../../core/widgets/subpage_shell.dart';
 import '../home/launcher_controller.dart';
 import 'home_buttons_screen.dart';
+import 'settings_widgets.dart';
 
 class GeneralSettingsScreen extends StatelessWidget {
   const GeneralSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final l = context.layout;
     final theme = context.watch<ThemeController>();
     final display = context.watch<DisplayController>();
@@ -36,7 +36,7 @@ class GeneralSettingsScreen extends StatelessWidget {
           Expanded(
             flex: 574,
             child: CockpitPanel(
-              padding: EdgeInsets.all(l.dp(24)),
+              padding: EdgeInsets.all(l.dp(22)),
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,7 +45,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text('Theme', style: _titleStyle(context, 30)),
+                        Text('Theme', style: _titleStyle(context, 24)),
                         const Spacer(),
                         Text(
                           theme.preference == ThemePreference.automatic
@@ -53,17 +53,11 @@ class GeneralSettingsScreen extends StatelessWidget {
                               : (theme.preference == ThemePreference.dark
                                     ? 'Dark'
                                     : 'Light'),
-                          style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontSize: l.sp(21),
-                            fontWeight: FontWeight.w700,
-                            fontVariations: const [FontVariation('wght', 700)],
-                            color: colors.accent,
-                          ),
+                          style: _valueStyle(context),
                         ),
                       ],
                     ),
-                    SizedBox(height: l.dp(14)),
+                    SizedBox(height: l.dp(12)),
                     Row(
                       children: [
                         Expanded(
@@ -75,7 +69,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                                 theme.setPreference(ThemePreference.light),
                           ),
                         ),
-                        SizedBox(width: l.dp(12)),
+                        SizedBox(width: l.dp(10)),
                         Expanded(
                           child: _ThemeChoiceCard(
                             label: 'Dark',
@@ -85,7 +79,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                                 theme.setPreference(ThemePreference.dark),
                           ),
                         ),
-                        SizedBox(width: l.dp(12)),
+                        SizedBox(width: l.dp(10)),
                         Expanded(
                           child: _ThemeChoiceCard(
                             label: 'Auto',
@@ -99,7 +93,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                       ],
                     ),
                     if (theme.preference == ThemePreference.automatic) ...[
-                      SizedBox(height: l.dp(12)),
+                      SizedBox(height: l.dp(10)),
                       Row(
                         children: [
                           Expanded(
@@ -114,7 +108,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                                   _pickTime(context, theme, start: true),
                             ),
                           ),
-                          SizedBox(width: l.dp(12)),
+                          SizedBox(width: l.dp(10)),
                           Expanded(
                             child: _SchedulePill(
                               label: 'Light',
@@ -130,26 +124,17 @@ class GeneralSettingsScreen extends StatelessWidget {
                         ],
                       ),
                     ],
-                    SizedBox(height: l.dp(18)),
-                    Divider(color: colors.border, thickness: l.dp(2)),
-                    SizedBox(height: l.dp(18)),
+                    SizedBox(height: l.dp(16)),
+                    const SettingsDivider(),
+                    SizedBox(height: l.dp(16)),
                     Row(
                       children: [
-                        Text('Accent color', style: _titleStyle(context, 30)),
+                        Text('Accent color', style: _titleStyle(context, 24)),
                         const Spacer(),
-                        Text(
-                          theme.accent.label,
-                          style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontSize: l.sp(21),
-                            fontWeight: FontWeight.w700,
-                            fontVariations: const [FontVariation('wght', 700)],
-                            color: colors.accent,
-                          ),
-                        ),
+                        Text(theme.accent.label, style: _valueStyle(context)),
                       ],
                     ),
-                    SizedBox(height: l.dp(14)),
+                    SizedBox(height: l.dp(12)),
                     _AccentSelector(
                       selected: theme.accent,
                       onSelected: theme.setAccent,
@@ -159,13 +144,13 @@ class GeneralSettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: l.dp(16)),
+          SizedBox(width: l.gap),
           Expanded(
             flex: 540,
             child: CockpitPanel(
               padding: EdgeInsets.symmetric(
-                horizontal: l.dp(24),
-                vertical: l.dp(8),
+                horizontal: l.dp(22),
+                vertical: l.dp(6),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -182,7 +167,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                         onChanged: display.setKeepScreenOn,
                       ),
                     ),
-                    const SettingsDividerSpacer(),
+                    const SettingsDivider(),
                     _GeneralToggleRow(
                       iconAsset: 'assets/icons/battery-charging.svg',
                       title: 'Show battery status',
@@ -195,7 +180,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                         onChanged: theme.setShowBattery,
                       ),
                     ),
-                    const SettingsDividerSpacer(),
+                    const SettingsDivider(),
                     _GeneralActionRow(
                       iconAsset: 'assets/icons/layout-grid.svg',
                       title: 'Home buttons',
@@ -204,9 +189,9 @@ class GeneralSettingsScreen extends StatelessWidget {
                       trailing: CockpitButton(
                         label: 'Edit',
                         variant: CockpitButtonVariant.raised,
-                        height: l.dp(68),
-                        fontSize: l.sp(24),
-                        padding: EdgeInsets.symmetric(horizontal: l.dp(24)),
+                        height: l.dp(54),
+                        fontSize: l.sp(19),
+                        padding: EdgeInsets.symmetric(horizontal: l.dp(20)),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => const HomeButtonsScreen(),
@@ -214,7 +199,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SettingsDividerSpacer(),
+                    const SettingsDivider(),
                     _HomeRoleRow(launcher: launcher),
                   ],
                 ),
@@ -231,10 +216,22 @@ class GeneralSettingsScreen extends StatelessWidget {
     return TextStyle(
       fontFamily: 'Manrope',
       fontSize: l.sp(size),
-      fontWeight: FontWeight.w800,
-      fontVariations: const [FontVariation('wght', 800)],
+      fontWeight: FontWeight.w700,
+      fontVariations: const [FontVariation('wght', 700)],
       height: 1.1,
+      letterSpacing: l.sp(-0.2),
       color: context.colors.ink,
+    );
+  }
+
+  TextStyle _valueStyle(BuildContext context) {
+    final l = context.layout;
+    return TextStyle(
+      fontFamily: 'Manrope',
+      fontSize: l.sp(18),
+      fontWeight: FontWeight.w600,
+      fontVariations: const [FontVariation('wght', 600)],
+      color: context.colors.accent,
     );
   }
 
@@ -264,7 +261,7 @@ class GeneralSettingsScreen extends StatelessWidget {
               backgroundColor: theme.colorScheme.surface,
               dialBackgroundColor: theme.colorScheme.surfaceContainerHighest,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(22),
               ),
             ),
           ),
@@ -307,13 +304,13 @@ class _ThemeChoiceCard extends StatelessWidget {
       semanticLabel: 'Theme ${label.toLowerCase()}',
       pressedScale: 0.97,
       child: Container(
-        height: l.dp(128),
+        height: l.dp(104),
         decoration: BoxDecoration(
-          color: selected ? colors.accentSoft : colors.surfaceStrong,
-          borderRadius: BorderRadius.circular(l.dp(24)),
+          color: selected ? colors.accentSoft : colors.surfaceLayer,
+          borderRadius: BorderRadius.circular(l.dp(16)),
           border: Border.all(
             color: selected ? colors.accent : colors.border,
-            width: l.dp(selected ? 2.5 : 2),
+            width: l.dp(selected ? 1.5 : 1.25),
           ),
         ),
         alignment: Alignment.center,
@@ -324,18 +321,18 @@ class _ThemeChoiceCard extends StatelessWidget {
             children: [
               AppIcon(
                 iconAsset,
-                size: l.dp(32),
-                color: selected ? colors.accent : colors.ink,
+                size: l.dp(26),
+                color: selected ? colors.accent : colors.inkMuted,
               ),
-              SizedBox(height: l.dp(10)),
+              SizedBox(height: l.dp(8)),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(25),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
-                  color: colors.ink,
+                  fontSize: l.sp(21),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  color: selected ? colors.ink : colors.inkMuted,
                 ),
               ),
             ],
@@ -368,38 +365,38 @@ class _SchedulePill extends StatelessWidget {
       semanticLabel: '$label from $time',
       pressedScale: 0.97,
       child: Container(
-        height: l.dp(74),
-        padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+        height: l.dp(60),
+        padding: EdgeInsets.symmetric(horizontal: l.dp(16)),
         decoration: BoxDecoration(
-          color: colors.surfaceStrong,
-          borderRadius: BorderRadius.circular(l.dp(22)),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+          color: colors.surfaceLayer,
+          borderRadius: BorderRadius.circular(l.dp(14)),
+          border: Border.all(color: colors.border, width: l.dp(1.25)),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppIcon(iconAsset, size: l.dp(26), color: colors.inkMuted),
-              SizedBox(width: l.dp(10)),
+              AppIcon(iconAsset, size: l.dp(20), color: colors.inkMuted),
+              SizedBox(width: l.dp(8)),
               Text(
                 label,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(21),
-                  fontWeight: FontWeight.w600,
-                  fontVariations: const [FontVariation('wght', 600)],
+                  fontSize: l.sp(17),
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
                   color: colors.inkMuted,
                 ),
               ),
-              SizedBox(width: l.dp(12)),
+              SizedBox(width: l.dp(10)),
               Text(
                 time,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(25),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontSize: l.sp(20),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
                   color: colors.ink,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -438,36 +435,36 @@ class _AccentSelector extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: l.dp(66),
-                    height: l.dp(66),
+                    width: l.dp(52),
+                    height: l.dp(52),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: choice.accentFor(brightness),
                       border: Border.all(
                         color: choice == selected ? colors.ink : colors.border,
-                        width: l.dp(choice == selected ? 3.5 : 2),
+                        width: l.dp(choice == selected ? 2.25 : 1.25),
                       ),
                     ),
                     alignment: Alignment.center,
                     child: choice == selected
                         ? Icon(
                             Icons.check_rounded,
-                            size: l.dp(32),
+                            size: l.dp(26),
                             color: choice.inkFor(brightness),
                           )
                         : null,
                   ),
-                  SizedBox(height: l.dp(6)),
+                  SizedBox(height: l.dp(5)),
                   Text(
                     choice.label,
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(19),
+                      fontSize: l.sp(17),
                       fontWeight: choice == selected
-                          ? FontWeight.w800
-                          : FontWeight.w600,
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       fontVariations: [
-                        FontVariation('wght', choice == selected ? 800 : 600),
+                        FontVariation('wght', choice == selected ? 700 : 500),
                       ],
                       color: choice == selected ? colors.ink : colors.inkMuted,
                     ),
@@ -499,58 +496,57 @@ class _GeneralToggleRow extends StatelessWidget {
     final colors = context.colors;
     final l = context.layout;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: l.dp(20)),
+      padding: EdgeInsets.symmetric(vertical: l.dp(14)),
       child: Row(
         children: [
-          Container(
-            width: l.dp(56),
-            height: l.dp(56),
-            decoration: BoxDecoration(
-              color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
-              border: Border.all(color: colors.border),
-            ),
-            alignment: Alignment.center,
-            child: AppIcon(iconAsset, size: l.dp(28), color: colors.inkMuted),
-          ),
-          SizedBox(width: l.dp(16)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: l.sp(29),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
-                    height: 1.12,
-                    color: colors.ink,
-                  ),
-                ),
-                SizedBox(height: l.dp(3)),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: l.sp(21),
-                    fontWeight: FontWeight.w600,
-                    fontVariations: const [FontVariation('wght', 600)],
-                    color: colors.inkMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: l.dp(12)),
+          SettingsIconChip(iconAsset: iconAsset, accent: false),
+          SizedBox(width: l.dp(14)),
+          Expanded(child: _rowText(context, title, subtitle, colors)),
+          SizedBox(width: l.dp(10)),
           child,
         ],
       ),
     );
   }
+}
+
+Widget _rowText(
+  BuildContext context,
+  String title,
+  String subtitle,
+  AppColors colors,
+) {
+  final l = context.layout;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        title,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: l.sp(24),
+          fontWeight: FontWeight.w700,
+          fontVariations: const [FontVariation('wght', 700)],
+          height: 1.12,
+          letterSpacing: l.sp(-0.2),
+          color: colors.ink,
+        ),
+      ),
+      SizedBox(height: l.dp(3)),
+      Text(
+        subtitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: l.sp(16),
+          fontWeight: FontWeight.w500,
+          fontVariations: const [FontVariation('wght', 500)],
+          color: colors.inkMuted,
+        ),
+      ),
+    ],
+  );
 }
 
 class _GeneralActionRow extends StatelessWidget {
@@ -571,53 +567,13 @@ class _GeneralActionRow extends StatelessWidget {
     final colors = context.colors;
     final l = context.layout;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: l.dp(20)),
+      padding: EdgeInsets.symmetric(vertical: l.dp(14)),
       child: Row(
         children: [
-          Container(
-            width: l.dp(56),
-            height: l.dp(56),
-            decoration: BoxDecoration(
-              color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
-              border: Border.all(color: colors.border),
-            ),
-            alignment: Alignment.center,
-            child: AppIcon(iconAsset, size: l.dp(28), color: colors.inkMuted),
-          ),
-          SizedBox(width: l.dp(16)),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: l.sp(29),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
-                    height: 1.12,
-                    color: colors.ink,
-                  ),
-                ),
-                SizedBox(height: l.dp(3)),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: l.sp(21),
-                    fontWeight: FontWeight.w600,
-                    fontVariations: const [FontVariation('wght', 600)],
-                    color: colors.inkMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: l.dp(12)),
+          SettingsIconChip(iconAsset: iconAsset, accent: false),
+          SizedBox(width: l.dp(14)),
+          Expanded(child: _rowText(context, title, subtitle, colors)),
+          SizedBox(width: l.dp(10)),
           trailing,
         ],
       ),
@@ -639,25 +595,14 @@ class _HomeRoleRow extends StatelessWidget {
         ? (isDefault ? 'CarDash is your home app' : 'Not set')
         : 'Checking…';
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: l.dp(20)),
+      padding: EdgeInsets.symmetric(vertical: l.dp(14)),
       child: Row(
         children: [
-          Container(
-            width: l.dp(56),
-            height: l.dp(56),
-            decoration: BoxDecoration(
-              color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
-              border: Border.all(color: colors.border),
-            ),
-            alignment: Alignment.center,
-            child: AppIcon(
-              'assets/icons/smartphone.svg',
-              size: l.dp(28),
-              color: colors.inkMuted,
-            ),
+          const SettingsIconChip(
+            iconAsset: 'assets/icons/smartphone.svg',
+            accent: false,
           ),
-          SizedBox(width: l.dp(16)),
+          SizedBox(width: l.dp(14)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -666,10 +611,11 @@ class _HomeRoleRow extends StatelessWidget {
                   'Home app',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(29),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontSize: l.sp(24),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.12,
+                    letterSpacing: l.sp(-0.2),
                     color: colors.ink,
                   ),
                 ),
@@ -680,22 +626,22 @@ class _HomeRoleRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(21),
-                    fontWeight: FontWeight.w600,
-                    fontVariations: const [FontVariation('wght', 600)],
+                    fontSize: l.sp(16),
+                    fontWeight: FontWeight.w500,
+                    fontVariations: const [FontVariation('wght', 500)],
                     color: isDefault ? colors.accent : colors.inkMuted,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(width: l.dp(12)),
+          SizedBox(width: l.dp(10)),
           if (launcher.defaultHomeKnown && !isDefault)
             CockpitButton(
               label: 'Set as default',
-              height: l.dp(68),
-              fontSize: l.sp(22),
-              padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
+              height: l.dp(54),
+              fontSize: l.sp(19),
+              padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
               onTap: () async {
                 final launched = await launcher.requestDefaultHome();
                 if (!launched && context.mounted) {
@@ -709,29 +655,32 @@ class _HomeRoleRow extends StatelessWidget {
             )
           else if (isDefault)
             Container(
-              height: l.dp(60),
-              padding: EdgeInsets.symmetric(horizontal: l.dp(20)),
+              height: l.dp(46),
+              padding: EdgeInsets.symmetric(horizontal: l.dp(16)),
               decoration: BoxDecoration(
                 color: colors.accentSoft,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: colors.accent, width: l.dp(2)),
+                borderRadius: BorderRadius.circular(l.dp(12)),
+                border: Border.all(
+                  color: colors.accent.withValues(alpha: 0.25),
+                  width: l.dp(1.25),
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AppIcon(
                     'assets/icons/check.svg',
-                    size: l.dp(24),
+                    size: l.dp(19),
                     color: colors.accent,
                   ),
-                  SizedBox(width: l.dp(8)),
+                  SizedBox(width: l.dp(7)),
                   Text(
                     'Default',
                     style: TextStyle(
                       fontFamily: 'Manrope',
-                      fontSize: l.sp(22),
-                      fontWeight: FontWeight.w800,
-                      fontVariations: const [FontVariation('wght', 800)],
+                      fontSize: l.sp(18),
+                      fontWeight: FontWeight.w700,
+                      fontVariations: const [FontVariation('wght', 700)],
                       color: colors.accent,
                     ),
                   ),
@@ -742,11 +691,4 @@ class _HomeRoleRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class SettingsDividerSpacer extends StatelessWidget {
-  const SettingsDividerSpacer({super.key});
-
-  @override
-  Widget build(BuildContext context) => const Divider(height: 2, thickness: 2);
 }

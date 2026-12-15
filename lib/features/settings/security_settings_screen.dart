@@ -9,6 +9,7 @@ import '../../core/widgets/cockpit_panel.dart';
 import '../../core/widgets/subpage_shell.dart';
 import '../lock/lock_controller.dart';
 import '../lock/pin_setup_screen.dart';
+import 'settings_widgets.dart';
 
 class SecuritySettingsScreen extends StatelessWidget {
   const SecuritySettingsScreen({super.key});
@@ -26,7 +27,7 @@ class SecuritySettingsScreen extends StatelessWidget {
       body: Align(
         alignment: Alignment.topCenter,
         child: CockpitPanel(
-          padding: EdgeInsets.all(l.dp(28)),
+          padding: EdgeInsets.all(l.dp(22)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -34,23 +35,24 @@ class SecuritySettingsScreen extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: l.dp(92),
-                    height: l.dp(92),
+                    width: l.dp(64),
+                    height: l.dp(64),
                     decoration: BoxDecoration(
                       color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(l.dp(26)),
+                      borderRadius: BorderRadius.circular(l.dp(16)),
                       border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.35),
+                        color: colors.accent.withValues(alpha: 0.18),
+                        width: l.dp(1.25),
                       ),
                     ),
                     alignment: Alignment.center,
                     child: AppIcon(
                       'assets/icons/lock.svg',
-                      size: l.dp(48),
+                      size: l.dp(34),
                       color: colors.accent,
                     ),
                   ),
-                  SizedBox(width: l.dp(20)),
+                  SizedBox(width: l.dp(16)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,20 +61,21 @@ class SecuritySettingsScreen extends StatelessWidget {
                           'PIN protection',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(36),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontSize: l.sp(28),
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
+                            letterSpacing: l.sp(-0.4),
                             color: colors.ink,
                           ),
                         ),
-                        SizedBox(height: l.dp(4)),
+                        SizedBox(height: l.dp(3)),
                         Text(
                           pinSet ? 'On' : 'Off',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(24),
-                            fontWeight: FontWeight.w700,
-                            fontVariations: const [FontVariation('wght', 700)],
+                            fontSize: l.sp(19),
+                            fontWeight: FontWeight.w600,
+                            fontVariations: const [FontVariation('wght', 600)],
                             color: pinSet ? colors.accent : colors.inkMuted,
                           ),
                         ),
@@ -81,60 +84,60 @@ class SecuritySettingsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: l.dp(24)),
-              Divider(color: colors.border, thickness: l.dp(2)),
-              SizedBox(height: l.dp(20)),
+              SizedBox(height: l.dp(18)),
+              const SettingsDivider(),
+              SizedBox(height: l.dp(16)),
               Text(
                 'The PIN is requested only when CarDash starts. '
                 'It does not lock again when switching apps or turning the screen off.',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(22),
-                  fontWeight: FontWeight.w600,
-                  fontVariations: const [FontVariation('wght', 600)],
-                  height: 1.3,
+                  fontSize: l.sp(18),
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
+                  height: 1.4,
                   color: colors.inkMuted,
                 ),
               ),
               if (lock.errorMessage != null) ...[
-                SizedBox(height: l.dp(14)),
+                SizedBox(height: l.dp(12)),
                 Text(
                   lock.errorMessage!,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(21),
-                    fontWeight: FontWeight.w700,
-                    fontVariations: const [FontVariation('wght', 700)],
+                    fontSize: l.sp(17),
+                    fontWeight: FontWeight.w600,
+                    fontVariations: const [FontVariation('wght', 600)],
                     color: colors.danger,
                   ),
                 ),
               ],
-              SizedBox(height: l.dp(26)),
+              SizedBox(height: l.dp(20)),
               Row(
                 children: [
                   if (!pinSet)
                     CockpitButton(
                       label: 'Set PIN',
                       iconAsset: 'assets/icons/lock.svg',
-                      height: l.dp(84),
-                      fontSize: l.sp(26),
+                      height: l.dp(60),
+                      fontSize: l.sp(21),
                       onTap: () => _openPinSetup(context, PinSetupMode.set),
                     )
                   else ...[
                     CockpitButton(
                       label: 'Change PIN',
                       iconAsset: 'assets/icons/lock.svg',
-                      height: l.dp(84),
-                      fontSize: l.sp(26),
+                      height: l.dp(60),
+                      fontSize: l.sp(21),
                       onTap: () => _openPinSetup(context, PinSetupMode.change),
                     ),
-                    SizedBox(width: l.dp(16)),
+                    SizedBox(width: l.dp(12)),
                     CockpitButton(
                       label: 'Remove PIN',
                       iconAsset: 'assets/icons/delete.svg',
                       variant: CockpitButtonVariant.danger,
-                      height: l.dp(84),
-                      fontSize: l.sp(26),
+                      height: l.dp(60),
+                      fontSize: l.sp(21),
                       onTap: () => _openPinSetup(context, PinSetupMode.remove),
                     ),
                   ],

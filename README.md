@@ -1,6 +1,6 @@
 # CarDash
 
-CarDash is a landscape Android car-dashboard launcher built with Flutter. The **Horizon** interface is a full-bleed automotive cockpit: a framed status bar, a standalone **Settings** button, an instrument column with a radial speed gauge and media deck, and a large launch deck of app shortcuts. Settings is a five-tile hub that opens dedicated large-control panels, and every subpage shares a fixed left **Navigation Spine** (Back / Home) and a framed top-right status ribbon.
+CarDash is a landscape Android car-dashboard launcher built with Flutter. The **Mica** interface is a full-bleed automotive cockpit built from cool Basalt (dark) and Mist (light) surfaces, hairline outlines and tonal shortcut plates: a slim clock bar, a standalone **Settings** button, an instrument column with a graduated radial speed gauge and media deck, and a large launch deck of app shortcuts. Settings is a five-tile hub that opens dedicated large-control panels, and every subpage shares a fixed left **Navigation Spine** (Back / Home) and a slim top-right status ribbon.
 
 CarDash does not include Jellyfin or any embedded music-library client. Music control follows the active Android media session.
 
@@ -18,13 +18,17 @@ Each release attaches `cardash-android-<version>.apk`. The in-app updater checks
 
 ## Screenshots
 
+Flutter-rendered with sample apps, media and vehicle data. `home-16.png` and `settings-hub-compact.png` show the compact 1024×600 layout; the rest are 1280×800.
+
 | Home · dark | Home · light |
 |---|---|
 | ![CarDash dark home](docs/screenshots/home-dark.png) | ![CarDash light home](docs/screenshots/home-light.png) |
 
-**Maximum 16-button Home layout (4×4 dense tiles):**
+### Compact 1024×600 Layouts
 
-![CarDash 16-button home](docs/screenshots/home-16.png)
+| 16-button Home (4×4 dense tiles) | Settings Hub |
+|---|---|
+| ![CarDash 16-button home](docs/screenshots/home-16.png) | ![Compact Settings hub](docs/screenshots/settings-hub-compact.png) |
 
 ### Settings Hub and Detail Screens
 
@@ -39,6 +43,10 @@ Each release attaches `cardash-android-<version>.apk`. The in-app updater checks
 | Security | Updates |
 |---|---|
 | ![Security settings](docs/screenshots/settings-security.png) | ![Updates settings](docs/screenshots/settings-updates.png) |
+
+| Home buttons editor | Pinned app icon picker |
+|---|---|
+| ![Home button editor](docs/screenshots/settings-home-buttons.png) | ![Pinned app icon picker](docs/screenshots/pinned-app-style.png) |
 
 ### Apps, Overlays, PIN and Night Mode
 
@@ -60,10 +68,10 @@ Each release attaches `cardash-android-<version>.apk`. The in-app updater checks
 
 ## Features
 
-- **Cockpit Home** — hero clock with date and framed temperature pill, Wi-Fi/battery status pill, and a dedicated **Settings** button with the yellow update dot.
-- **Speed Pod** — open-bottom radial arc gauge with `100 sp` speed readout. OBD-II mode adds a throttle bar; GPS mode shows the live-location caption. The pod is hidden when speed is turned off.
-- **Media Deck** — cover chip, now-playing title/artist with marquee scrolling only while playing, previous / play-pause / next, volume fader with `−`/`+` steps, mute toggle, and the current percentage (`64%?` while a car unit has not confirmed a write). Long-pressing the volume label or track shows the raw volume diagnostics.
-- **Launch Deck** — adaptive large tiles for Navigation, Music, Radio, pinned apps and All apps; labels live inside the tiles so the whole cell is one touch target. Layouts adapt from `2×2` hero tiles through the `2×3` horizontal pilot grid to `4×4` dense tiles for the 16-button maximum.
+- **Cockpit Home** — hero clock with date and temperature tag, hairline Wi-Fi/battery status pill, and a dedicated **Settings** button with the yellow update dot.
+- **Speed Pod** — graduated open-bottom arc gauge with an accent tip and halo, `100 sp` readout. OBD-II mode adds a throttle bar; GPS mode shows the live-location caption. The pod is hidden when speed is turned off.
+- **Media Deck** — tonal cover tile, now-playing title/artist with marquee scrolling only while playing, previous / play-pause / next, volume fader with `−`/`+` steps, mute toggle, and the current percentage (`64%?` while a car unit has not confirmed a write). Long-pressing the volume label or track shows the raw volume diagnostics.
+- **Launch Deck** — adaptive raised tiles for Navigation, Music, Radio, pinned apps and All apps, with tonal icon plates so shortcuts scan quickly; labels live inside the tiles so the whole cell is one touch target. Layouts adapt from `2×2` hero tiles through the `2×3` horizontal pilot grid to `4×4` dense tiles for the 16-button maximum, including at 1024×600.
 - **OBD-II car data** — optional Bluetooth Classic ELM327 adapter, read-only. The Car data panel shows adapter status, a full-screen paired-device picker (phones/headsets hidden unless **Show all paired devices** is tapped), speed and temperature switches and source selectors (`OBD-II` / `GPS`, `OBD-II` / `Weather`). The adapter connection stays alive while CarDash is backgrounded so navigation switches do not drop speed to GPS.
 - **Speed and temperature sources** — OBD-II is preferred when connected and fresh; GPS speed and Open-Meteo weather are fallbacks. Enabling GPS speed or weather asks for location at that moment, never on resume. Temperature turns red below `3°C` as an ice warning.
 - **Settings Hub** — five large tiles: **General**, **Media**, **Car data**, **Security**, **Updates** — each opening a dedicated panel with large switches and segmented controls. General covers theme (Light / Dark / Auto with editable night window), six accent colors, keep-awake, battery visibility, the Home-buttons editor and the default-home role. Security covers the optional cold-start PIN; Updates shows the non-blocking release check.
@@ -74,7 +82,7 @@ Each release attaches `cardash-android-<version>.apk`. The in-app updater checks
 - **Music equalizer** — the Music tile shows an animated three-bar equalizer only while another app reports active playback; CarDash ignores any stale session owned by its own package.
 - **PIN protection** — optional four-digit PIN stored as a salted PBKDF2 hash in Keystore-backed storage. Requested only when the launcher process cold-starts; never re-locks on resume, screen-off, or app switches.
 - **Night mode** — long-press empty Home background for a pure-black screen with a very dim `216 sp` clock, date, temperature and dismiss hint; tap anywhere to return.
-- **Themes and accents** — Deep Petrol dark and warm porcelain light themes; accent choices **Mint** (default), **Sky**, **Amber**, **Rose**, **Violet**, **Teal**.
+- **Themes and accents** — Basalt dark and Mist light themes with hairline panels, soft mica sheen on touch surfaces, a 16 sp minimum caption size on compact layouts, and accent choices **Mint** (default), **Sky**, **Amber**, **Rose**, **Violet**, **Teal**.
 - **Keep screen awake** — on by default through the Settings switch; no wake-lock permission.
 - **Updates** — public GitHub release check with a yellow badge on the Settings button and an Updates panel; never installs silently.
 - **Standard Android home role** — no overlay, kiosk or root. CarDash also runs as a normal app without the HOME role.
@@ -140,7 +148,7 @@ Hardware volume keys adjust `STREAM_MUSIC` while CarDash is in the foreground un
 ```
 lib/
   app.dart / main.dart          providers, lifecycle, theme wiring
-  core/theme/                   AppColors tokens, AccentChoice, AppTheme, LayoutScale
+  core/theme/                   Mica AppColors tokens + surface helpers, AccentChoice, AppTheme, LayoutScale
   core/widgets/                 CockpitPanel, CockpitButton, CockpitSwitch,
                                 CockpitSegmented, NavigationSpine, StatusRibbon,
                                 SubpageShell/SubpageHeader, AppChip, overlay helper
@@ -166,4 +174,4 @@ flutter test
 dart format --output=none --set-exit-if-changed lib test
 ```
 
-The suite covers controllers, source selection, OBD device filtering and retries, PIN hashing, updates, theme persistence, all redesigned widgets, full Settings navigation, Bluetooth/App picker overlays, and an overflow matrix across `1280×800`, `1280×720`, and `1024×600` with both 6 and 16 Home buttons.
+The suite covers controllers, source selection, OBD device filtering and retries, PIN hashing, updates, theme persistence, all Mica widgets, full Settings navigation, Bluetooth/App picker overlays, and an overflow matrix across `1280×800`, `1280×720`, and `1024×600` with both 6 and 16 Home buttons plus every settings screen at 1024×600.

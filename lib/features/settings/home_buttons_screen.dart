@@ -34,8 +34,8 @@ class HomeButtonsScreen extends StatelessWidget {
           children: [
             CockpitPanel(
               padding: EdgeInsets.symmetric(
-                horizontal: l.dp(24),
-                vertical: l.dp(8),
+                horizontal: l.dp(20),
+                vertical: l.dp(6),
               ),
               child: Column(
                 children: [
@@ -46,26 +46,27 @@ class HomeButtonsScreen extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: l.dp(16)),
+            SizedBox(height: l.gap),
             CockpitPanel(
               padding: EdgeInsets.symmetric(
-                horizontal: l.dp(24),
-                vertical: l.dp(8),
+                horizontal: l.dp(20),
+                vertical: l.dp(6),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: EdgeInsets.symmetric(vertical: l.dp(14)),
+                    padding: EdgeInsets.symmetric(vertical: l.dp(12)),
                     child: Row(
                       children: [
                         Text(
                           'Pinned apps',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(29),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontSize: l.sp(24),
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
+                            letterSpacing: l.sp(-0.2),
                             color: colors.ink,
                           ),
                         ),
@@ -74,9 +75,9 @@ class HomeButtonsScreen extends StatelessWidget {
                           'All apps is always shown',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(19),
-                            fontWeight: FontWeight.w600,
-                            fontVariations: const [FontVariation('wght', 600)],
+                            fontSize: l.sp(16),
+                            fontWeight: FontWeight.w500,
+                            fontVariations: const [FontVariation('wght', 500)],
                             color: colors.inkMuted,
                           ),
                         ),
@@ -85,14 +86,14 @@ class HomeButtonsScreen extends StatelessWidget {
                   ),
                   if (launcher.pinnedApps.isEmpty)
                     Padding(
-                      padding: EdgeInsets.symmetric(vertical: l.dp(20)),
+                      padding: EdgeInsets.symmetric(vertical: l.dp(18)),
                       child: Text(
                         'Long-press any app in All apps to pin it here.',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontSize: l.sp(21),
-                          fontWeight: FontWeight.w600,
-                          fontVariations: const [FontVariation('wght', 600)],
+                          fontSize: l.sp(17),
+                          fontWeight: FontWeight.w500,
+                          fontVariations: const [FontVariation('wght', 500)],
                           color: colors.inkMuted,
                         ),
                       ),
@@ -128,14 +129,14 @@ class _FixedSlotRow extends StatelessWidget {
     final assignment = launcher.assignmentFor(slot);
     final enabled = launcher.isSlotEnabled(slot);
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: l.dp(14)),
+      padding: EdgeInsets.symmetric(vertical: l.dp(12)),
       child: Row(
         children: [
           Opacity(
             opacity: enabled ? 1 : 0.45,
             child: SettingsIconChip(iconAsset: slot.iconAsset, accent: false),
           ),
-          SizedBox(width: l.dp(16)),
+          SizedBox(width: l.dp(14)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,9 +145,10 @@ class _FixedSlotRow extends StatelessWidget {
                   slot.label,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(28),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontSize: l.sp(24),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
+                    letterSpacing: l.sp(-0.2),
                     color: enabled ? colors.ink : colors.inkDim,
                   ),
                 ),
@@ -157,12 +159,12 @@ class _FixedSlotRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(20),
+                    fontSize: l.sp(17),
                     fontWeight: assignment == null
-                        ? FontWeight.w700
-                        : FontWeight.w600,
+                        ? FontWeight.w600
+                        : FontWeight.w500,
                     fontVariations: [
-                      FontVariation('wght', assignment == null ? 700 : 600),
+                      FontVariation('wght', assignment == null ? 600 : 500),
                     ],
                     color: assignment == null ? colors.accent : colors.inkMuted,
                   ),
@@ -170,17 +172,17 @@ class _FixedSlotRow extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: l.dp(12)),
+          SizedBox(width: l.dp(10)),
           CockpitButton(
             label: assignment == null ? 'Choose' : 'Change',
             variant: CockpitButtonVariant.raised,
-            height: l.dp(66),
-            fontSize: l.sp(22),
-            padding: EdgeInsets.symmetric(horizontal: l.dp(20)),
+            height: l.dp(52),
+            fontSize: l.sp(18),
+            padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
             enabled: enabled,
             onTap: () => showAppPicker(context, slot),
           ),
-          SizedBox(width: l.dp(12)),
+          SizedBox(width: l.dp(10)),
           CockpitSwitch(
             value: enabled,
             semanticsLabel: enabled
@@ -214,23 +216,23 @@ class _PinnedRow extends StatelessWidget {
     final app = launcher.appForAssignment(assignment);
     final customIcon = assignment.iconAsset;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: l.dp(14)),
+      padding: EdgeInsets.symmetric(vertical: l.dp(12)),
       child: Row(
         children: [
           Container(
-            width: l.dp(56),
-            height: l.dp(56),
+            width: l.dp(48),
+            height: l.dp(48),
             decoration: BoxDecoration(
               color: colors.surfaceLayer,
-              borderRadius: BorderRadius.circular(l.dp(16)),
-              border: Border.all(color: colors.border),
+              borderRadius: BorderRadius.circular(l.dp(13)),
+              border: Border.all(color: colors.border, width: l.dp(1.25)),
             ),
             alignment: Alignment.center,
             child: customIcon != null
-                ? AppIcon(customIcon, size: l.dp(30), color: colors.ink)
-                : AppIconImage(bytes: app?.icon, size: l.dp(38)),
+                ? AppIcon(customIcon, size: l.dp(26), color: colors.ink)
+                : AppIconImage(bytes: app?.icon, size: l.dp(34)),
           ),
-          SizedBox(width: l.dp(16)),
+          SizedBox(width: l.dp(14)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,9 +245,10 @@ class _PinnedRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(28),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontSize: l.sp(24),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
+                    letterSpacing: l.sp(-0.2),
                     color: colors.ink,
                   ),
                 ),
@@ -254,22 +257,22 @@ class _PinnedRow extends StatelessWidget {
                   'Pinned app',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(20),
-                    fontWeight: FontWeight.w600,
-                    fontVariations: const [FontVariation('wght', 600)],
+                    fontSize: l.sp(17),
+                    fontWeight: FontWeight.w500,
+                    fontVariations: const [FontVariation('wght', 500)],
                     color: colors.inkMuted,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(width: l.dp(12)),
+          SizedBox(width: l.dp(10)),
           CockpitButton(
             label: 'Remove',
             variant: CockpitButtonVariant.danger,
-            height: l.dp(64),
-            fontSize: l.sp(21),
-            padding: EdgeInsets.symmetric(horizontal: l.dp(20)),
+            height: l.dp(50),
+            fontSize: l.sp(18),
+            padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
             onTap: () => launcher.removePinnedApp(assignment),
           ),
         ],

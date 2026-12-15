@@ -16,7 +16,7 @@ class CockpitSegmentOption {
   final String? sublabel;
 }
 
-/// Large segmented pill control (replaces dropdowns and small toggles).
+/// Segmented control for source and mode choices.
 class CockpitSegmented extends StatelessWidget {
   const CockpitSegmented({
     super.key,
@@ -44,8 +44,8 @@ class CockpitSegmented extends StatelessWidget {
     final colors = context.colors;
     final l = context.layout;
     final active = enabled && onSelected != null;
-    final h = optionHeight ?? l.dp(62);
-    final labelFont = labelSize ?? l.sp(24);
+    final h = optionHeight ?? l.dp(52);
+    final labelFont = labelSize ?? l.sp(21);
     final subFont = sublabelSize ?? l.sp(15);
     final items = <Widget>[];
     for (var i = 0; i < options.length; i++) {
@@ -59,11 +59,22 @@ class CockpitSegmented extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOutCubic,
           height: h,
-          padding: EdgeInsets.symmetric(horizontal: l.dp(14)),
+          padding: EdgeInsets.symmetric(horizontal: l.dp(12)),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected ? colors.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(l.dp(10)),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: colors.accent.withValues(
+                        alpha: colors.isDark ? 0.18 : 0.14,
+                      ),
+                      blurRadius: l.dp(10),
+                      spreadRadius: -2,
+                    ),
+                  ]
+                : null,
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -76,12 +87,12 @@ class CockpitSegmented extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: labelFont,
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1.1,
                     color: isSelected
                         ? colors.accentInk
-                        : (active ? colors.ink : colors.inkDim),
+                        : (active ? colors.inkMuted : colors.inkDim),
                   ),
                 ),
                 if (option.sublabel != null) ...[
@@ -92,12 +103,12 @@ class CockpitSegmented extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: subFont,
-                      fontWeight: FontWeight.w600,
-                      fontVariations: const [FontVariation('wght', 600)],
+                      fontWeight: FontWeight.w500,
+                      fontVariations: const [FontVariation('wght', 500)],
                       height: 1.1,
                       color: isSelected
-                          ? colors.accentInk.withValues(alpha: 0.85)
-                          : colors.inkMuted,
+                          ? colors.accentInk.withValues(alpha: 0.78)
+                          : colors.inkDim,
                     ),
                   ),
                 ],
@@ -110,18 +121,18 @@ class CockpitSegmented extends StatelessWidget {
         items.add(Expanded(child: item));
       } else {
         items.add(item);
-        if (i < options.length - 1) items.add(SizedBox(width: l.dp(5)));
+        if (i < options.length - 1) items.add(SizedBox(width: l.dp(4)));
       }
     }
 
     return Opacity(
       opacity: active ? 1 : 0.5,
       child: Container(
-        padding: EdgeInsets.all(l.dp(5)),
+        padding: EdgeInsets.all(l.dp(4)),
         decoration: BoxDecoration(
           color: colors.surfaceLayer,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+          borderRadius: BorderRadius.circular(l.dp(14)),
+          border: Border.all(color: colors.border, width: l.dp(1.25)),
         ),
         child: Row(
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,

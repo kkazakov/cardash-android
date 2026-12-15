@@ -10,8 +10,8 @@ import '../../../data/models/media_playback.dart';
 import '../../../data/models/system_status.dart';
 import 'marquee_text.dart';
 
-/// Full-width media deck: cover + title/artist, transport controls, volume
-/// fader. Preserves the long-press diagnostics, fixed-volume banner and the
+/// Media deck: cover + title/artist, transport controls and volume fader.
+/// Preserves long-press diagnostics, the fixed-volume banner and the
 /// unconfirmed `%?` indicator.
 class MediaDeck extends StatefulWidget {
   const MediaDeck({
@@ -77,8 +77,8 @@ class _MediaDeckState extends State<MediaDeck> {
             ? constraints.maxHeight
             : 376.0;
         final s = math
-            .min(1.0, math.min((maxW - 44) / 456, (maxH - 36) / 340))
-            .clamp(0.55, 1.0);
+            .min(1.0, math.min((maxW - 40) / 456, (maxH - 32) / 340))
+            .clamp(0.56, 1.0);
         final displayValue = (_dragValue ?? _value.toDouble())
             .clamp(0, _max.toDouble())
             .toDouble();
@@ -89,8 +89,11 @@ class _MediaDeckState extends State<MediaDeck> {
             ? (widget.isMusicPlaying ? 'Now playing' : 'Paused')
             : 'Now playing';
 
+        final stepWidth = math.max(46.0, 66 * s);
+        final stepHeight = math.max(46.0, 64 * s);
+
         return CockpitPanel(
-          padding: EdgeInsets.symmetric(horizontal: 22 * s, vertical: 18 * s),
+          padding: EdgeInsets.symmetric(horizontal: 20 * s, vertical: 16 * s),
           child: Center(
             child: SizedBox(
               height: 340 * s,
@@ -106,32 +109,12 @@ class _MediaDeckState extends State<MediaDeck> {
                         height: 150 * s,
                         child: Row(
                           children: [
-                            Container(
-                              width: 150 * s,
-                              height: 150 * s,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    colors.accentSoft,
-                                    colors.surfaceLayer,
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(24 * s),
-                                border: Border.all(
-                                  color: colors.borderStrong,
-                                  width: 2 * s,
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: AppIcon(
-                                'assets/icons/music.svg',
-                                size: 64 * s,
-                                color: hasTitle ? colors.accent : colors.inkDim,
-                              ),
+                            _CoverArt(
+                              size: 132 * s,
+                              scale: s,
+                              hasTitle: hasTitle,
                             ),
-                            SizedBox(width: 18 * s),
+                            SizedBox(width: 16 * s),
                             Expanded(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -143,10 +126,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontFamily: 'Manrope',
-                                      fontSize: 20 * s,
-                                      fontWeight: FontWeight.w800,
+                                      fontSize: math.max(16, 17 * s),
+                                      fontWeight: FontWeight.w700,
                                       fontVariations: const [
-                                        FontVariation('wght', 800),
+                                        FontVariation('wght', 700),
                                       ],
                                       height: 1.1,
                                       color: hasTitle
@@ -154,22 +137,22 @@ class _MediaDeckState extends State<MediaDeck> {
                                           : colors.inkMuted,
                                     ),
                                   ),
-                                  SizedBox(height: 5 * s),
+                                  SizedBox(height: 4 * s),
                                   SizedBox(
-                                    height: 42 * s,
+                                    height: 38 * s,
                                     child: MarqueeText(
                                       text: title,
                                       animate:
                                           widget.isMusicPlaying && hasTitle,
                                       style: TextStyle(
                                         fontFamily: 'Manrope',
-                                        fontSize: 36 * s,
-                                        fontWeight: FontWeight.w800,
+                                        fontSize: math.max(20, 31 * s),
+                                        fontWeight: FontWeight.w700,
                                         fontVariations: const [
-                                          FontVariation('wght', 800),
+                                          FontVariation('wght', 700),
                                         ],
                                         height: 1.1,
-                                        letterSpacing: -0.8 * s,
+                                        letterSpacing: -0.7 * s,
                                         color: colors.ink,
                                       ),
                                     ),
@@ -182,10 +165,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontFamily: 'Manrope',
-                                        fontSize: 26 * s,
-                                        fontWeight: FontWeight.w600,
+                                        fontSize: math.max(16, 21 * s),
+                                        fontWeight: FontWeight.w500,
                                         fontVariations: const [
-                                          FontVariation('wght', 600),
+                                          FontVariation('wght', 500),
                                         ],
                                         height: 1.15,
                                         color: colors.inkMuted,
@@ -207,12 +190,12 @@ class _MediaDeckState extends State<MediaDeck> {
                             _CircleControlButton(
                               asset: 'assets/icons/skip-back.svg',
                               semanticLabel: 'Previous track',
-                              size: 72 * s,
-                              iconSize: 32 * s,
+                              size: 70 * s,
+                              iconSize: 30 * s,
                               onTap: widget.onPrevious,
                               scale: s,
                             ),
-                            SizedBox(width: 26 * s),
+                            SizedBox(width: 22 * s),
                             Pressable(
                               onTap: widget.onPlayPause,
                               semanticLabel: widget.isMusicPlaying
@@ -220,22 +203,31 @@ class _MediaDeckState extends State<MediaDeck> {
                                   : 'Play music',
                               pressedScale: 0.94,
                               child: Container(
-                                width: 96 * s,
-                                height: 96 * s,
+                                width: 92 * s,
+                                height: 92 * s,
                                 decoration: BoxDecoration(
-                                  color: colors.accent,
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color.alphaBlend(
+                                        Colors.white.withValues(
+                                          alpha: colors.isDark ? 0.14 : 0.12,
+                                        ),
+                                        colors.accent,
+                                      ),
+                                      colors.accent,
+                                    ],
+                                  ),
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: colors.shadow.withValues(
-                                        alpha:
-                                            Theme.of(context).brightness ==
-                                                Brightness.dark
-                                            ? 0.38
-                                            : 0.16,
+                                      color: colors.accent.withValues(
+                                        alpha: colors.isDark ? 0.26 : 0.20,
                                       ),
-                                      blurRadius: 24 * s,
-                                      offset: Offset(0, 8 * s),
+                                      blurRadius: 18 * s,
+                                      spreadRadius: -3,
+                                      offset: Offset(0, 5 * s),
                                     ),
                                   ],
                                 ),
@@ -249,12 +241,12 @@ class _MediaDeckState extends State<MediaDeck> {
                                 ),
                               ),
                             ),
-                            SizedBox(width: 26 * s),
+                            SizedBox(width: 22 * s),
                             _CircleControlButton(
                               asset: 'assets/icons/skip-forward.svg',
                               semanticLabel: 'Next track',
-                              size: 72 * s,
-                              iconSize: 32 * s,
+                              size: 70 * s,
+                              iconSize: 30 * s,
                               onTap: widget.onNext,
                               scale: s,
                             ),
@@ -269,7 +261,7 @@ class _MediaDeckState extends State<MediaDeck> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   SizedBox(
-                                    height: 34 * s,
+                                    height: math.max(26, 32 * s),
                                     child: Row(
                                       children: [
                                         Expanded(
@@ -279,10 +271,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               fontFamily: 'Manrope',
-                                              fontSize: 21 * s,
-                                              fontWeight: FontWeight.w700,
+                                              fontSize: math.max(16, 18 * s),
+                                              fontWeight: FontWeight.w600,
                                               fontVariations: const [
-                                                FontVariation('wght', 700),
+                                                FontVariation('wght', 600),
                                               ],
                                               height: 1.1,
                                               color: colors.inkMuted,
@@ -294,10 +286,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                           '$_percent%${widget.unconfirmed ? '?' : ''}',
                                           style: TextStyle(
                                             fontFamily: 'Manrope',
-                                            fontSize: 34 * s,
-                                            fontWeight: FontWeight.w800,
+                                            fontSize: math.max(18, 30 * s),
+                                            fontWeight: FontWeight.w700,
                                             fontVariations: const [
-                                              FontVariation('wght', 800),
+                                              FontVariation('wght', 700),
                                             ],
                                             height: 1,
                                             color: colors.ink,
@@ -313,15 +305,11 @@ class _MediaDeckState extends State<MediaDeck> {
                                   Expanded(
                                     child: Container(
                                       alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: colors.surfaceStrong,
-                                        borderRadius: BorderRadius.circular(
-                                          20 * s,
-                                        ),
-                                        border: Border.all(
-                                          color: colors.borderStrong,
-                                          width: 2 * s,
-                                        ),
+                                      decoration: colors.flatSurface(
+                                        radius: 12 * s,
+                                        borderWidth: math.max(1, 1.25 * s),
+                                        fill: colors.surfaceStrong,
+                                        stroke: colors.borderStrong,
                                       ),
                                       padding: EdgeInsets.symmetric(
                                         horizontal: 10 * s,
@@ -333,10 +321,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                           maxLines: 1,
                                           style: TextStyle(
                                             fontFamily: 'Manrope',
-                                            fontSize: 20 * s,
-                                            fontWeight: FontWeight.w600,
+                                            fontSize: math.max(16, 16 * s),
+                                            fontWeight: FontWeight.w500,
                                             fontVariations: const [
-                                              FontVariation('wght', 600),
+                                              FontVariation('wght', 500),
                                             ],
                                             color: colors.inkMuted,
                                           ),
@@ -351,12 +339,12 @@ class _MediaDeckState extends State<MediaDeck> {
                                   _StepControlButton(
                                     icon: Icons.remove_rounded,
                                     semanticLabel: 'Volume down',
-                                    width: 70 * s,
-                                    height: 72 * s,
+                                    width: stepWidth,
+                                    height: stepHeight,
                                     scale: s,
                                     onTap: () => widget.onSetVolume(_value - 1),
                                   ),
-                                  SizedBox(width: 12 * s),
+                                  SizedBox(width: 10 * s),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
@@ -380,14 +368,17 @@ class _MediaDeckState extends State<MediaDeck> {
                                                             .ellipsis,
                                                         style: TextStyle(
                                                           fontFamily: 'Manrope',
-                                                          fontSize: 21 * s,
+                                                          fontSize: math.max(
+                                                            16,
+                                                            18 * s,
+                                                          ),
                                                           fontWeight:
-                                                              FontWeight.w700,
+                                                              FontWeight.w600,
                                                           fontVariations:
                                                               const [
                                                                 FontVariation(
                                                                   'wght',
-                                                                  700,
+                                                                  600,
                                                                 ),
                                                               ],
                                                           height: 1.1,
@@ -396,7 +387,7 @@ class _MediaDeckState extends State<MediaDeck> {
                                                         ),
                                                       ),
                                                     ),
-                                                    SizedBox(width: 8 * s),
+                                                    SizedBox(width: 6 * s),
                                                     Pressable(
                                                       onTap:
                                                           widget.onToggleMute,
@@ -407,7 +398,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                                         _muted
                                                             ? 'assets/icons/volume-x.svg'
                                                             : 'assets/icons/volume-2.svg',
-                                                        size: 26 * s,
+                                                        size: math.max(
+                                                          22,
+                                                          24 * s,
+                                                        ),
                                                         color: _muted
                                                             ? colors.accent
                                                             : colors.inkMuted,
@@ -416,15 +410,18 @@ class _MediaDeckState extends State<MediaDeck> {
                                                   ],
                                                 ),
                                               ),
-                                              SizedBox(width: 8 * s),
+                                              SizedBox(width: 6 * s),
                                               Text(
                                                 '$_percent%${widget.unconfirmed ? '?' : ''}',
                                                 style: TextStyle(
                                                   fontFamily: 'Manrope',
-                                                  fontSize: 34 * s,
-                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: math.max(
+                                                    18,
+                                                    30 * s,
+                                                  ),
+                                                  fontWeight: FontWeight.w700,
                                                   fontVariations: const [
-                                                    FontVariation('wght', 800),
+                                                    FontVariation('wght', 700),
                                                   ],
                                                   height: 1,
                                                   color: colors.ink,
@@ -447,21 +444,28 @@ class _MediaDeckState extends State<MediaDeck> {
                                             child: SliderTheme(
                                               data: SliderTheme.of(context)
                                                   .copyWith(
-                                                    trackHeight: 13 * s,
+                                                    trackHeight: math.max(
+                                                      6,
+                                                      8 * s,
+                                                    ),
                                                     thumbShape:
                                                         RoundSliderThumbShape(
                                                           enabledThumbRadius:
-                                                              16 * s,
+                                                              math.max(
+                                                                9,
+                                                                12 * s,
+                                                              ),
                                                         ),
                                                     overlayShape:
                                                         RoundSliderOverlayShape(
-                                                          overlayRadius: 22 * s,
+                                                          overlayRadius: math
+                                                              .max(18, 20 * s),
                                                         ),
                                                     thumbColor: colors.accent,
                                                     activeTrackColor:
                                                         colors.accent,
                                                     inactiveTrackColor:
-                                                        colors.surfaceLayer,
+                                                        colors.borderStrong,
                                                   ),
                                               child: Slider(
                                                 value: displayValue,
@@ -490,12 +494,12 @@ class _MediaDeckState extends State<MediaDeck> {
                                       ],
                                     ),
                                   ),
-                                  SizedBox(width: 12 * s),
+                                  SizedBox(width: 10 * s),
                                   _StepControlButton(
                                     icon: Icons.add_rounded,
                                     semanticLabel: 'Volume up',
-                                    width: 70 * s,
-                                    height: 72 * s,
+                                    width: stepWidth,
+                                    height: stepHeight,
                                     scale: s,
                                     onTap: () => widget.onSetVolume(_value + 1),
                                   ),
@@ -513,14 +517,16 @@ class _MediaDeckState extends State<MediaDeck> {
                         padding: EdgeInsets.all(8 * s),
                         decoration: BoxDecoration(
                           color: colors.surfaceStrong,
-                          borderRadius: BorderRadius.circular(10 * s),
+                          borderRadius: BorderRadius.circular(
+                            math.max(8, 10 * s),
+                          ),
                           border: Border.all(color: colors.border),
                         ),
                         child: Text(
                           widget.diagnostics!,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: 13 * s,
+                            fontSize: math.max(11, 12 * s),
                             fontWeight: FontWeight.w500,
                             fontVariations: const [FontVariation('wght', 500)],
                             color: colors.inkMuted,
@@ -536,6 +542,91 @@ class _MediaDeckState extends State<MediaDeck> {
         );
       },
     );
+  }
+}
+
+class _CoverArt extends StatelessWidget {
+  const _CoverArt({
+    required this.size,
+    required this.scale,
+    required this.hasTitle,
+  });
+
+  final double size;
+  final double scale;
+  final bool hasTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(
+              colors.accent.withValues(alpha: hasTitle ? 0.22 : 0.08),
+              colors.surfaceLayer,
+            ),
+            colors.surfaceLayer,
+            colors.surfaceStrong,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(18 * scale),
+        border: Border.all(
+          color: hasTitle
+              ? colors.accent.withValues(alpha: 0.22)
+              : colors.border,
+          width: math.max(1, 1.25 * scale),
+        ),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _CoverRingsPainter(
+                color: hasTitle ? colors.accent : colors.inkDim,
+                strokeWidth: math.max(1, 1.2 * scale),
+              ),
+            ),
+          ),
+          AppIcon(
+            'assets/icons/music.svg',
+            size: size * 0.42,
+            color: hasTitle ? colors.accent : colors.inkDim,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CoverRingsPainter extends CustomPainter {
+  _CoverRingsPainter({required this.color, required this.strokeWidth});
+
+  final Color color;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final base = size.shortestSide / 2;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..color = color.withValues(alpha: 0.12);
+    for (final factor in const [0.68, 0.80, 0.92]) {
+      canvas.drawCircle(center, base * factor, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CoverRingsPainter oldDelegate) {
+    return oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
   }
 }
 
@@ -569,9 +660,22 @@ class _CircleControlButton extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: colors.surfaceStrong,
             shape: BoxShape.circle,
-            border: Border.all(color: colors.borderStrong, width: 2 * scale),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.alphaBlend(
+                  Colors.white.withValues(alpha: colors.isDark ? 0.055 : 0.55),
+                  colors.surfaceStrong,
+                ),
+                colors.surfaceStrong,
+              ],
+            ),
+            border: Border.all(
+              color: colors.borderStrong,
+              width: math.max(1, 1.25 * scale),
+            ),
           ),
           alignment: Alignment.center,
           child: AppIcon(asset, size: iconSize, color: colors.ink),
@@ -601,8 +705,6 @@ class _StepControlButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fill = colors.surfaceStrong;
     return Pressable(
       onTap: onTap,
       semanticLabel: semanticLabel,
@@ -610,30 +712,13 @@ class _StepControlButton extends StatelessWidget {
       child: Container(
         width: width,
         height: height,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
-                fill,
-              ),
-              fill,
-            ],
-          ),
-          borderRadius: BorderRadius.circular(22 * scale),
-          border: Border.all(color: colors.borderBright, width: 2.5 * scale),
-          boxShadow: [
-            BoxShadow(
-              color: colors.shadow.withValues(alpha: isDark ? 0.32 : 0.09),
-              blurRadius: 12 * scale,
-              offset: Offset(0, 4 * scale),
-            ),
-          ],
+        decoration: colors.raisedSurface(
+          radius: math.max(10, 12 * scale),
+          borderWidth: math.max(1, 1.25 * scale),
+          shadowed: false,
         ),
         alignment: Alignment.center,
-        child: Icon(icon, size: 30 * scale, color: colors.ink),
+        child: Icon(icon, size: math.max(24, 28 * scale), color: colors.ink),
       ),
     );
   }

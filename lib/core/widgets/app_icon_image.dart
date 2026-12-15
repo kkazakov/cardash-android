@@ -20,7 +20,7 @@ class AppIconImage extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: colors.accentSoft,
-        borderRadius: BorderRadius.circular(size * 0.26),
+        borderRadius: BorderRadius.circular(size * 0.24),
       ),
       alignment: Alignment.center,
       child: Icon(Icons.apps_rounded, size: size * 0.56, color: colors.accent),

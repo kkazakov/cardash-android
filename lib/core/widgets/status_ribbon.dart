@@ -91,11 +91,11 @@ class _StatusRibbonState extends State<StatusRibbon> {
     return SizedBox(
       height: l.ribbonHeight,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(l.dp(26)),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+        padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+        decoration: colors.flatSurface(
+          radius: l.dp(18),
+          borderWidth: l.dp(1.25),
+          stroke: colors.borderStrong,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -105,10 +105,11 @@ class _StatusRibbonState extends State<StatusRibbon> {
               maxLines: 1,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontSize: l.sp(36),
+                fontSize: l.sp(32),
                 fontWeight: FontWeight.w800,
                 fontVariations: const [FontVariation('wght', 800)],
                 height: 1,
+                letterSpacing: l.sp(-0.8),
                 color: colors.ink,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -120,7 +121,7 @@ class _StatusRibbonState extends State<StatusRibbon> {
                 maxLines: 1,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(34),
+                  fontSize: l.sp(30),
                   fontWeight: FontWeight.w800,
                   fontVariations: const [FontVariation('wght', 800)],
                   height: 1,
@@ -128,13 +129,13 @@ class _StatusRibbonState extends State<StatusRibbon> {
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              SizedBox(width: l.dp(6)),
+              SizedBox(width: l.dp(5)),
               Text(
                 'km/h',
                 maxLines: 1,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(18),
+                  fontSize: l.sp(16),
                   fontWeight: FontWeight.w600,
                   fontVariations: const [FontVariation('wght', 600)],
                   height: 1,
@@ -146,16 +147,16 @@ class _StatusRibbonState extends State<StatusRibbon> {
               _divider(context),
               AppIcon(
                 'assets/icons/thermometer.svg',
-                size: l.dp(25),
+                size: l.dp(21),
                 color: tempColor,
               ),
-              SizedBox(width: l.dp(6)),
+              SizedBox(width: l.dp(5)),
               Text(
                 '${temperature.round()}°C',
                 maxLines: 1,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(32),
+                  fontSize: l.sp(28),
                   fontWeight: FontWeight.w800,
                   fontVariations: const [FontVariation('wght', 800)],
                   height: 1,
@@ -173,10 +174,10 @@ class _StatusRibbonState extends State<StatusRibbon> {
   Widget _divider(BuildContext context) {
     final l = context.layout;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: l.dp(16)),
+      padding: EdgeInsets.symmetric(horizontal: l.dp(13)),
       child: Container(
-        width: l.dp(2),
-        height: l.dp(32),
+        width: l.dp(1),
+        height: l.dp(24),
         color: context.colors.borderStrong,
       ),
     );

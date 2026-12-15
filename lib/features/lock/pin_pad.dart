@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/layout_scale.dart';
-import '../../../core/widgets/pressable.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/layout_scale.dart';
+import '../../core/widgets/pressable.dart';
 
-/// Four large status dots for PIN entry (36 dp at 1280×800).
+/// Four status dots for PIN entry.
 class PinDots extends StatelessWidget {
   const PinDots({
     super.key,
@@ -22,8 +22,8 @@ class PinDots extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final dot = l.dp(36);
-    final gap = l.dp(22);
+    final dot = l.dp(24);
+    final gap = l.dp(16);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -38,13 +38,23 @@ class PinDots extends StatelessWidget {
               shape: BoxShape.circle,
               color: index < filled
                   ? (error ? colors.danger : colors.accent)
-                  : Colors.transparent,
+                  : colors.surfaceLayer,
               border: Border.all(
                 color: index < filled
                     ? (error ? colors.danger : colors.accent)
                     : colors.borderStrong,
-                width: l.dp(3),
+                width: l.dp(2),
               ),
+              boxShadow: index < filled
+                  ? [
+                      BoxShadow(
+                        color: (error ? colors.danger : colors.accent)
+                            .withValues(alpha: colors.isDark ? 0.28 : 0.18),
+                        blurRadius: l.dp(10),
+                        spreadRadius: -2,
+                      ),
+                    ]
+                  : null,
             ),
           ),
         ],
@@ -53,7 +63,7 @@ class PinDots extends StatelessWidget {
   }
 }
 
-/// Oversized 3×4 numeric keypad shared by Lock and PIN setup.
+/// 3×4 numeric keypad shared by Lock and PIN setup.
 class PinKeypad extends StatelessWidget {
   const PinKeypad({
     super.key,
@@ -69,7 +79,7 @@ class PinKeypad extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.layout;
-    final gap = l.dp(14);
+    final gap = l.dp(10);
     final rows = <List<String>>[
       ['1', '2', '3'],
       ['4', '5', '6'],
@@ -135,7 +145,7 @@ class PinKeypad extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.hasBoundedHeight) return columns;
-            return SizedBox(height: l.dp(122) * 4 + gap * 3, child: columns);
+            return SizedBox(height: l.dp(108) * 4 + gap * 3, child: columns);
           },
         ),
       ),
@@ -153,47 +163,28 @@ class _DigitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fill = colors.surfaceStrong;
     return Pressable(
       onTap: onTap,
       semanticLabel: 'Digit $label',
       pressedScale: 0.95,
       child: Container(
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
-                fill,
-              ),
-              fill,
-            ],
-          ),
-          borderRadius: BorderRadius.circular(l.dp(26)),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2.5)),
-          boxShadow: [
-            BoxShadow(
-              color: colors.shadow.withValues(alpha: isDark ? 0.32 : 0.09),
-              blurRadius: l.dp(14),
-              offset: Offset(0, l.dp(5)),
-            ),
-          ],
+        decoration: colors.raisedSurface(
+          radius: l.dp(14),
+          borderWidth: l.dp(1.25),
+          shadowed: false,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Padding(
-            padding: EdgeInsets.all(l.dp(8)),
+            padding: EdgeInsets.all(l.dp(6)),
             child: Text(
               label,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontSize: l.sp(54),
-                fontWeight: FontWeight.w800,
-                fontVariations: const [FontVariation('wght', 800)],
+                fontSize: l.sp(44),
+                fontWeight: FontWeight.w700,
+                fontVariations: const [FontVariation('wght', 700)],
                 height: 1,
                 color: colors.ink,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -222,14 +213,17 @@ class _BackspaceButton extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(l.dp(26)),
-          border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+          color: colors.accentSoft,
+          borderRadius: BorderRadius.circular(l.dp(14)),
+          border: Border.all(
+            color: colors.accent.withValues(alpha: 0.22),
+            width: l.dp(1.25),
+          ),
         ),
         child: Icon(
           Icons.backspace_outlined,
-          size: l.dp(46),
-          color: colors.inkMuted,
+          size: l.dp(38),
+          color: colors.accent,
         ),
       ),
     );

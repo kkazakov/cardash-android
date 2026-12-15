@@ -88,8 +88,8 @@ class _NightModeOverlayState extends State<NightModeOverlay> {
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 216,
-                            fontWeight: FontWeight.w400,
-                            fontVariations: const [FontVariation('wght', 400)],
+                            fontWeight: FontWeight.w300,
+                            fontVariations: const [FontVariation('wght', 300)],
                             height: 0.96,
                             letterSpacing: -8,
                             color: Colors.white.withValues(alpha: 0.20),
@@ -103,8 +103,8 @@ class _NightModeOverlayState extends State<NightModeOverlay> {
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 40,
-                            fontWeight: FontWeight.w600,
-                            fontVariations: const [FontVariation('wght', 600)],
+                            fontWeight: FontWeight.w500,
+                            fontVariations: const [FontVariation('wght', 500)],
                             height: 1.1,
                             color: Colors.white.withValues(alpha: 0.13),
                           ),

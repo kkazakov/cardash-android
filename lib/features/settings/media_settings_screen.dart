@@ -8,6 +8,7 @@ import '../../core/widgets/cockpit_button.dart';
 import '../../core/widgets/cockpit_panel.dart';
 import '../../core/widgets/subpage_shell.dart';
 import '../home/system_controller.dart';
+import 'settings_widgets.dart';
 
 class MediaSettingsScreen extends StatelessWidget {
   const MediaSettingsScreen({super.key});
@@ -36,7 +37,7 @@ class MediaSettingsScreen extends StatelessWidget {
       body: Align(
         alignment: Alignment.topCenter,
         child: CockpitPanel(
-          padding: EdgeInsets.all(l.dp(28)),
+          padding: EdgeInsets.all(l.dp(22)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -44,23 +45,24 @@ class MediaSettingsScreen extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: l.dp(92),
-                    height: l.dp(92),
+                    width: l.dp(64),
+                    height: l.dp(64),
                     decoration: BoxDecoration(
                       color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(l.dp(26)),
+                      borderRadius: BorderRadius.circular(l.dp(16)),
                       border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.35),
+                        color: colors.accent.withValues(alpha: 0.18),
+                        width: l.dp(1.25),
                       ),
                     ),
                     alignment: Alignment.center,
                     child: AppIcon(
                       'assets/icons/music.svg',
-                      size: l.dp(48),
+                      size: l.dp(34),
                       color: colors.accent,
                     ),
                   ),
-                  SizedBox(width: l.dp(20)),
+                  SizedBox(width: l.dp(16)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,40 +71,43 @@ class MediaSettingsScreen extends StatelessWidget {
                           'Now playing access',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(36),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontSize: l.sp(28),
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
+                            letterSpacing: l.sp(-0.4),
                             color: colors.ink,
                           ),
                         ),
-                        SizedBox(height: l.dp(4)),
+                        SizedBox(height: l.dp(3)),
                         Text(
                           'Title and progress only; never notification content.',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(22),
-                            fontWeight: FontWeight.w600,
-                            fontVariations: const [FontVariation('wght', 600)],
+                            fontSize: l.sp(18),
+                            fontWeight: FontWeight.w500,
+                            fontVariations: const [FontVariation('wght', 500)],
                             color: colors.inkMuted,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(width: l.dp(16)),
+                  SizedBox(width: l.dp(12)),
                   Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: l.dp(18),
-                      vertical: l.dp(10),
+                      horizontal: l.dp(13),
+                      vertical: l.dp(7),
                     ),
                     decoration: BoxDecoration(
                       color: granted ? colors.accentSoft : colors.surfaceLayer,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(l.dp(10)),
                       border: Border.all(
-                        color: granted ? colors.accent : colors.borderStrong,
-                        width: l.dp(2),
+                        color: granted
+                            ? colors.accent.withValues(alpha: 0.24)
+                            : colors.border,
+                        width: l.dp(1.25),
                       ),
                     ),
                     child: Row(
@@ -112,17 +117,17 @@ class MediaSettingsScreen extends StatelessWidget {
                           granted
                               ? 'assets/icons/check.svg'
                               : 'assets/icons/info.svg',
-                          size: l.dp(24),
+                          size: l.dp(19),
                           color: granted ? colors.accent : colors.inkMuted,
                         ),
-                        SizedBox(width: l.dp(8)),
+                        SizedBox(width: l.dp(7)),
                         Text(
                           granted ? 'Allowed' : 'Not granted',
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(22),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontSize: l.sp(17),
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             color: granted ? colors.accent : colors.inkMuted,
                           ),
                         ),
@@ -131,40 +136,41 @@ class MediaSettingsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: l.dp(24)),
-              Divider(color: colors.border, thickness: l.dp(2)),
-              SizedBox(height: l.dp(20)),
+              SizedBox(height: l.dp(18)),
+              const SettingsDivider(),
+              SizedBox(height: l.dp(16)),
               Text(
                 'Active session',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(22),
-                  fontWeight: FontWeight.w700,
-                  fontVariations: const [FontVariation('wght', 700)],
+                  fontSize: l.sp(17),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
                   color: colors.inkMuted,
                 ),
               ),
-              SizedBox(height: l.dp(6)),
+              SizedBox(height: l.dp(4)),
               Text(
                 session,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(28),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontSize: l.sp(24),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  letterSpacing: l.sp(-0.3),
                   color: colors.ink,
                 ),
               ),
-              SizedBox(height: l.dp(24)),
+              SizedBox(height: l.dp(18)),
               Row(
                 children: [
                   CockpitButton(
                     label: granted ? 'Open access settings' : 'Grant access',
                     iconAsset: 'assets/icons/music.svg',
-                    height: l.dp(84),
-                    fontSize: l.sp(26),
+                    height: l.dp(60),
+                    fontSize: l.sp(21),
                     onTap: () async {
                       final opened = await system.openMediaAccessSettings();
                       if (!opened && context.mounted) {

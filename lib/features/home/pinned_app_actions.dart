@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/layout_scale.dart';
-import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/app_chip.dart';
+import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/cockpit_button.dart';
 import '../../core/widgets/cockpit_panel.dart';
 import '../../core/widgets/overlay_sheet.dart';
@@ -46,118 +46,145 @@ class _PinnedAppMenu extends StatelessWidget {
     }
 
     return CockpitPanel(
-      radius: 34,
-      borderColor: colors.borderBright,
-      borderWidth: 2.5,
-      padding: EdgeInsets.all(l.dp(24)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      raised: true,
+      radius: 24,
+      color: colors.surface,
+      borderColor: colors.borderStrong,
+      borderWidth: 1.25,
+      padding: EdgeInsets.all(l.dp(20)),
+      child: Stack(
         children: [
-          Row(
+          Positioned(
+            right: l.dp(8),
+            bottom: l.dp(4),
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: colors.isDark ? 0.055 : 0.07,
+                child: assignment.iconAsset != null
+                    ? AppIcon(
+                        assignment.iconAsset!,
+                        size: l.dp(230),
+                        color: colors.accent,
+                      )
+                    : AppChip(
+                        size: l.dp(200),
+                        iconBytes: app?.icon,
+                        seed: assignment.packageName,
+                      ),
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (assignment.iconAsset != null)
-                Container(
-                  width: l.dp(76),
-                  height: l.dp(76),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceLayer,
-                    borderRadius: BorderRadius.circular(l.dp(22)),
-                    border: Border.all(color: colors.border),
-                  ),
-                  alignment: Alignment.center,
-                  child: AppIcon(
-                    assignment.iconAsset!,
-                    size: l.dp(40),
-                    color: colors.ink,
-                  ),
-                )
-              else
-                AppChip(
-                  size: l.dp(76),
-                  iconBytes: app?.icon,
-                  seed: assignment.packageName,
-                ),
-              SizedBox(width: l.dp(20)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: l.sp(42),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
-                        height: 1.06,
-                        letterSpacing: l.sp(-1),
+              Row(
+                children: [
+                  if (assignment.iconAsset != null)
+                    Container(
+                      width: l.dp(64),
+                      height: l.dp(64),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceLayer,
+                        borderRadius: BorderRadius.circular(l.dp(16)),
+                        border: Border.all(color: colors.border),
+                      ),
+                      alignment: Alignment.center,
+                      child: AppIcon(
+                        assignment.iconAsset!,
+                        size: l.dp(34),
                         color: colors.ink,
                       ),
+                    )
+                  else
+                    AppChip(
+                      size: l.dp(64),
+                      iconBytes: app?.icon,
+                      seed: assignment.packageName,
                     ),
-                    SizedBox(height: l.dp(4)),
-                    Text(
-                      'Home shortcut',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: l.sp(21),
-                        fontWeight: FontWeight.w600,
-                        fontVariations: const [FontVariation('wght', 600)],
-                        color: colors.inkMuted,
-                      ),
+                  SizedBox(width: l.dp(16)),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: l.sp(34),
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
+                            height: 1.06,
+                            letterSpacing: l.sp(-0.8),
+                            color: colors.ink,
+                          ),
+                        ),
+                        SizedBox(height: l.dp(3)),
+                        Text(
+                          'Home shortcut',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: l.sp(18),
+                            fontWeight: FontWeight.w500,
+                            fontVariations: const [FontVariation('wght', 500)],
+                            color: colors.inkMuted,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  SizedBox(width: l.dp(12)),
+                  CockpitButton(
+                    label: 'Close',
+                    iconAsset: 'assets/icons/x.svg',
+                    variant: CockpitButtonVariant.raised,
+                    height: l.dp(58),
+                    fontSize: l.sp(20),
+                    padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                ],
               ),
-              SizedBox(width: l.dp(16)),
-              CockpitButton(
-                label: 'Close',
-                iconAsset: 'assets/icons/x.svg',
-                variant: CockpitButtonVariant.raised,
-                height: l.dp(80),
-                fontSize: l.sp(26),
-                onTap: () => Navigator.of(context).pop(),
+              SizedBox(height: l.dp(16)),
+              Divider(color: colors.border, thickness: 1),
+              SizedBox(height: l.dp(6)),
+              _MenuAction(
+                iconAsset: 'assets/icons/pencil.svg',
+                title: 'Rename',
+                onTap: () => closeThen(() async {
+                  final name = await _showRenameDialog(context, assignment);
+                  if (name != null) {
+                    await launcher.renamePinnedApp(assignment, name);
+                  }
+                }),
+              ),
+              _MenuAction(
+                iconAsset: 'assets/icons/image.svg',
+                title: 'Change icon',
+                onTap: () =>
+                    closeThen(() => showPinnedIconPicker(context, assignment)),
+              ),
+              _MenuAction(
+                iconAsset: 'assets/icons/delete.svg',
+                title: 'Remove',
+                danger: true,
+                onTap: () => closeThen(() async {
+                  await launcher.removePinnedApp(assignment);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            '${assignment.label.isEmpty ? 'App' : assignment.label} moved off Home',
+                          ),
+                        ),
+                      );
+                  }
+                }),
               ),
             ],
-          ),
-          SizedBox(height: l.dp(20)),
-          Divider(color: colors.border, thickness: l.dp(2)),
-          SizedBox(height: l.dp(12)),
-          _MenuAction(
-            iconAsset: 'assets/icons/pencil.svg',
-            title: 'Rename',
-            onTap: () => closeThen(() async {
-              final name = await _showRenameDialog(context, assignment);
-              if (name != null) {
-                await launcher.renamePinnedApp(assignment, name);
-              }
-            }),
-          ),
-          _MenuAction(
-            iconAsset: 'assets/icons/image.svg',
-            title: 'Change icon',
-            onTap: () =>
-                closeThen(() => showPinnedIconPicker(context, assignment)),
-          ),
-          _MenuAction(
-            iconAsset: 'assets/icons/delete.svg',
-            title: 'Remove',
-            danger: true,
-            onTap: () => closeThen(() async {
-              await launcher.removePinnedApp(assignment);
-              if (context.mounted) {
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '${assignment.label.isEmpty ? 'App' : assignment.label} moved off Home',
-                      ),
-                    ),
-                  );
-              }
-            }),
           ),
         ],
       ),
@@ -171,7 +198,7 @@ Future<String?> _showRenameDialog(
 ) {
   return showDialog<String>(
     context: context,
-    barrierColor: const Color(0xB3000000),
+    barrierColor: const Color(0xCC04070B),
     builder: (_) => _RenameDialog(assignment: assignment),
   );
 }
@@ -211,12 +238,14 @@ class _RenameDialogState extends State<_RenameDialog> {
       elevation: 0,
       insetPadding: EdgeInsets.all(l.dp(24)),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: l.dp(620)),
+        constraints: BoxConstraints(maxWidth: l.dp(560)),
         child: CockpitPanel(
-          radius: 32,
-          borderColor: colors.borderBright,
-          borderWidth: 2.5,
-          padding: EdgeInsets.all(l.dp(26)),
+          raised: true,
+          radius: 22,
+          color: colors.surface,
+          borderColor: colors.borderStrong,
+          borderWidth: 1.25,
+          padding: EdgeInsets.all(l.dp(22)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -225,24 +254,25 @@ class _RenameDialogState extends State<_RenameDialog> {
                 'Rename shortcut',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(36),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontSize: l.sp(28),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  letterSpacing: l.sp(-0.4),
                   color: colors.ink,
                 ),
               ),
-              SizedBox(height: l.dp(6)),
+              SizedBox(height: l.dp(5)),
               Text(
                 'Only the Home label changes.',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(21),
-                  fontWeight: FontWeight.w600,
-                  fontVariations: const [FontVariation('wght', 600)],
+                  fontSize: l.sp(18),
+                  fontWeight: FontWeight.w500,
+                  fontVariations: const [FontVariation('wght', 500)],
                   color: colors.inkMuted,
                 ),
               ),
-              SizedBox(height: l.dp(18)),
+              SizedBox(height: l.dp(16)),
               TextField(
                 controller: _controller,
                 autofocus: true,
@@ -251,9 +281,9 @@ class _RenameDialogState extends State<_RenameDialog> {
                 onSubmitted: (_) => _submit(),
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(26),
-                  fontWeight: FontWeight.w700,
-                  fontVariations: const [FontVariation('wght', 700)],
+                  fontSize: l.sp(22),
+                  fontWeight: FontWeight.w600,
+                  fontVariations: const [FontVariation('wght', 600)],
                   color: colors.ink,
                 ),
                 decoration: InputDecoration(
@@ -262,27 +292,27 @@ class _RenameDialogState extends State<_RenameDialog> {
                   fillColor: colors.surfaceStrong,
                   counterStyle: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(17),
+                    fontSize: l.sp(15),
                     color: colors.inkMuted,
                   ),
                 ),
               ),
-              SizedBox(height: l.dp(16)),
+              SizedBox(height: l.dp(14)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   CockpitButton(
                     label: 'Cancel',
                     variant: CockpitButtonVariant.raised,
-                    height: l.dp(72),
-                    fontSize: l.sp(24),
+                    height: l.dp(56),
+                    fontSize: l.sp(19),
                     onTap: () => Navigator.of(context).pop(),
                   ),
-                  SizedBox(width: l.dp(12)),
+                  SizedBox(width: l.dp(10)),
                   CockpitButton(
                     label: 'Save',
-                    height: l.dp(72),
-                    fontSize: l.sp(24),
+                    height: l.dp(56),
+                    fontSize: l.sp(19),
                     onTap: _submit,
                   ),
                 ],
@@ -316,10 +346,12 @@ class _PinnedIconPicker extends StatelessWidget {
     final l = context.layout;
     final selectedAsset = assignment.iconAsset;
     return CockpitPanel(
-      radius: 34,
-      borderColor: colors.borderBright,
-      borderWidth: 2.5,
-      padding: EdgeInsets.all(l.dp(24)),
+      raised: true,
+      radius: 24,
+      color: colors.surface,
+      borderColor: colors.borderStrong,
+      borderWidth: 1.25,
+      padding: EdgeInsets.all(l.dp(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -333,42 +365,43 @@ class _PinnedIconPicker extends StatelessWidget {
                       'Change icon',
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontSize: l.sp(42),
-                        fontWeight: FontWeight.w800,
-                        fontVariations: const [FontVariation('wght', 800)],
+                        fontSize: l.sp(34),
+                        fontWeight: FontWeight.w700,
+                        fontVariations: const [FontVariation('wght', 700)],
                         height: 1.06,
-                        letterSpacing: l.sp(-1),
+                        letterSpacing: l.sp(-0.8),
                         color: colors.ink,
                       ),
                     ),
-                    SizedBox(height: l.dp(4)),
+                    SizedBox(height: l.dp(3)),
                     Text(
                       'Choose a stylized icon for ${assignment.label}.',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontSize: l.sp(21),
-                        fontWeight: FontWeight.w600,
-                        fontVariations: const [FontVariation('wght', 600)],
+                        fontSize: l.sp(18),
+                        fontWeight: FontWeight.w500,
+                        fontVariations: const [FontVariation('wght', 500)],
                         color: colors.inkMuted,
                       ),
                     ),
                   ],
                 ),
               ),
-              SizedBox(width: l.dp(16)),
+              SizedBox(width: l.dp(12)),
               CockpitButton(
                 label: 'Close',
                 iconAsset: 'assets/icons/x.svg',
                 variant: CockpitButtonVariant.raised,
-                height: l.dp(80),
-                fontSize: l.sp(26),
+                height: l.dp(58),
+                fontSize: l.sp(20),
+                padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
                 onTap: () => Navigator.of(context).pop(),
               ),
             ],
           ),
-          SizedBox(height: l.dp(18)),
+          SizedBox(height: l.gap),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -377,9 +410,9 @@ class _PinnedIconPicker extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: cols,
-                    mainAxisExtent: l.dp(146),
-                    crossAxisSpacing: l.dp(14),
-                    mainAxisSpacing: l.dp(14),
+                    mainAxisExtent: l.dp(108),
+                    crossAxisSpacing: l.gap,
+                    mainAxisSpacing: l.gap,
                   ),
                   itemCount: styleIconChoices.length + 1,
                   itemBuilder: (context, index) {
@@ -396,13 +429,11 @@ class _PinnedIconPicker extends StatelessWidget {
                         : selectedAsset == asset;
                     return CockpitPanel(
                       raised: true,
-                      radius: 24,
-                      borderColor: selected
-                          ? colors.accent
-                          : colors.borderStrong,
-                      borderWidth: selected ? 3 : 2,
+                      radius: 16,
                       color: selected ? colors.accentSoft : null,
-                      padding: EdgeInsets.all(l.dp(12)),
+                      borderColor: selected ? colors.accent : null,
+                      glowColor: selected ? colors.accent : null,
+                      padding: EdgeInsets.all(l.dp(10)),
                       onTap: () async {
                         final launcher = context.read<LauncherController>();
                         await launcher.setPinnedIcon(
@@ -416,10 +447,10 @@ class _PinnedIconPicker extends StatelessWidget {
                         children: [
                           AppIcon(
                             asset,
-                            size: l.dp(56),
+                            size: l.dp(42),
                             color: selected ? colors.accent : colors.ink,
                           ),
-                          SizedBox(height: l.dp(12)),
+                          SizedBox(height: l.dp(8)),
                           Text(
                             label,
                             maxLines: 1,
@@ -427,10 +458,10 @@ class _PinnedIconPicker extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontSize: l.sp(24),
-                              fontWeight: FontWeight.w800,
+                              fontSize: l.sp(19),
+                              fontWeight: FontWeight.w700,
                               fontVariations: const [
-                                FontVariation('wght', 800),
+                                FontVariation('wght', 700),
                               ],
                               color: selected ? colors.accent : colors.ink,
                             ),
@@ -472,44 +503,46 @@ class _MenuAction extends StatelessWidget {
       semanticLabel: title,
       pressedScale: 0.985,
       child: SizedBox(
-        height: l.dp(96),
+        height: l.dp(76),
         child: Row(
           children: [
             Container(
-              width: l.dp(64),
-              height: l.dp(64),
+              width: l.dp(46),
+              height: l.dp(46),
               decoration: BoxDecoration(
                 color: danger ? colors.dangerSoft : colors.surfaceLayer,
-                borderRadius: BorderRadius.circular(l.dp(18)),
+                borderRadius: BorderRadius.circular(l.dp(12)),
                 border: Border.all(
                   color: danger
-                      ? colors.danger.withValues(alpha: 0.35)
+                      ? colors.danger.withValues(alpha: 0.25)
                       : colors.border,
+                  width: l.dp(1.25),
                 ),
               ),
               alignment: Alignment.center,
               child: AppIcon(
                 iconAsset,
-                size: l.dp(36),
+                size: l.dp(24),
                 color: danger ? colors.danger : colors.inkMuted,
               ),
             ),
-            SizedBox(width: l.dp(18)),
+            SizedBox(width: l.dp(14)),
             Expanded(
               child: Text(
                 title,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: l.sp(28),
-                  fontWeight: FontWeight.w800,
-                  fontVariations: const [FontVariation('wght', 800)],
+                  fontSize: l.sp(24),
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 700)],
+                  letterSpacing: l.sp(-0.2),
                   color: color,
                 ),
               ),
             ),
             AppIcon(
               'assets/icons/chevron-right.svg',
-              size: l.dp(26),
+              size: l.dp(20),
               color: danger
                   ? colors.danger.withValues(alpha: 0.7)
                   : colors.inkDim,

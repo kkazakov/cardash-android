@@ -25,22 +25,21 @@ class StatusCluster extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final batteryColor = status.batteryLevel <= 15 && !status.charging
         ? colors.danger
         : (status.charging ? colors.accent : colors.ink);
-    final buttonHeight = l.dp(84);
+    final buttonHeight = l.dp(76);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           height: buttonHeight,
-          padding: EdgeInsets.symmetric(horizontal: l.dp(26)),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(l.dp(26)),
-            border: Border.all(color: colors.borderStrong, width: l.dp(2)),
+          padding: EdgeInsets.symmetric(horizontal: l.dp(20)),
+          decoration: colors.flatSurface(
+            radius: l.dp(16),
+            borderWidth: l.dp(1.25),
+            stroke: colors.borderStrong,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -51,16 +50,16 @@ class StatusCluster extends StatelessWidget {
                   status.wifi
                       ? 'assets/icons/wifi.svg'
                       : 'assets/icons/wifi-off.svg',
-                  size: l.dp(32),
+                  size: l.dp(28),
                   color: status.wifi ? colors.ink : colors.inkDim,
                 ),
               ),
               if (showBattery) ...[
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+                  padding: EdgeInsets.symmetric(horizontal: l.dp(14)),
                   child: Container(
-                    width: l.dp(2),
-                    height: l.dp(32),
+                    width: l.dp(1),
+                    height: l.dp(26),
                     color: colors.borderStrong,
                   ),
                 ),
@@ -69,24 +68,24 @@ class StatusCluster extends StatelessWidget {
                   charging: status.charging,
                   color: batteryColor,
                 ),
-                SizedBox(width: l.dp(11)),
+                SizedBox(width: l.dp(9)),
                 Text(
                   '${status.batteryLevel}%',
                   style: TextStyle(
                     fontFamily: 'Manrope',
-                    fontSize: l.sp(30),
-                    fontWeight: FontWeight.w800,
-                    fontVariations: const [FontVariation('wght', 800)],
+                    fontSize: l.sp(26),
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation('wght', 700)],
                     height: 1,
                     color: colors.ink,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 if (status.charging) ...[
-                  SizedBox(width: l.dp(8)),
+                  SizedBox(width: l.dp(7)),
                   AppIcon(
                     'assets/icons/battery-charging.svg',
-                    size: l.dp(26),
+                    size: l.dp(22),
                     color: colors.accent,
                   ),
                 ],
@@ -95,7 +94,7 @@ class StatusCluster extends StatelessWidget {
           ),
         ),
         if (onOpenSettings != null) ...[
-          SizedBox(width: l.dp(14)),
+          SizedBox(width: l.dp(10)),
           Pressable(
             onTap: onOpenSettings,
             semanticLabel: 'Settings',
@@ -105,51 +104,29 @@ class StatusCluster extends StatelessWidget {
               children: [
                 Container(
                   height: buttonHeight,
-                  padding: EdgeInsets.fromLTRB(l.dp(24), 0, l.dp(28), 0),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color.alphaBlend(
-                          Colors.white.withValues(alpha: isDark ? 0.06 : 0.0),
-                          colors.surfaceStrong,
-                        ),
-                        colors.surfaceStrong,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(l.dp(26)),
-                    border: Border.all(
-                      color: colors.borderBright,
-                      width: l.dp(2.5),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.shadow.withValues(
-                          alpha: isDark ? 0.32 : 0.09,
-                        ),
-                        blurRadius: l.dp(16),
-                        offset: Offset(0, l.dp(5)),
-                      ),
-                    ],
+                  padding: EdgeInsets.fromLTRB(l.dp(18), 0, l.dp(22), 0),
+                  decoration: colors.raisedSurface(
+                    radius: l.dp(16),
+                    borderWidth: l.dp(1.25),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       AppIcon(
                         'assets/icons/settings.svg',
-                        size: l.dp(36),
-                        color: colors.ink,
+                        size: l.dp(28),
+                        color: colors.accent,
                       ),
-                      SizedBox(width: l.dp(12)),
+                      SizedBox(width: l.dp(10)),
                       Text(
                         'Settings',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontSize: l.sp(30),
-                          fontWeight: FontWeight.w800,
-                          fontVariations: const [FontVariation('wght', 800)],
+                          fontSize: l.sp(26),
+                          fontWeight: FontWeight.w700,
+                          fontVariations: const [FontVariation('wght', 700)],
                           height: 1,
+                          letterSpacing: l.sp(-0.2),
                           color: colors.ink,
                         ),
                       ),
@@ -158,18 +135,18 @@ class StatusCluster extends StatelessWidget {
                 ),
                 if (showUpdateAvailable)
                   Positioned(
-                    top: l.dp(-3),
-                    right: l.dp(-3),
+                    top: l.dp(-2),
+                    right: l.dp(-2),
                     child: Container(
                       key: const Key('settings-update-dot'),
-                      width: l.dp(20),
-                      height: l.dp(20),
+                      width: l.dp(16),
+                      height: l.dp(16),
                       decoration: BoxDecoration(
                         color: colors.warning,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: colors.surfaceStrong,
-                          width: l.dp(3),
+                          width: l.dp(2.5),
                         ),
                       ),
                     ),
@@ -198,8 +175,8 @@ class _BatteryGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.layout;
     return SizedBox(
-      width: l.dp(44),
-      height: l.dp(24),
+      width: l.dp(38),
+      height: l.dp(20),
       child: CustomPaint(
         painter: _BatteryPainter(
           level: level,
@@ -229,7 +206,7 @@ class _BatteryPainter extends CustomPainter {
     final outline = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4;
+      ..strokeWidth = 2.0;
     final cap = Paint()..color = color;
 
     canvas.drawRRect(RRect.fromRectAndRadius(body, radius), outline);
@@ -253,7 +230,7 @@ class _BatteryPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(inset.left, inset.top, fillWidth, inset.height),
-          const Radius.circular(3),
+          const Radius.circular(2.5),
         ),
         fill,
       );

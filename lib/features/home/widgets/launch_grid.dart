@@ -32,28 +32,28 @@ class LaunchGrid extends StatelessWidget {
         if (count <= 4) {
           columns = 2;
           style = LaunchTileStyle.hero;
-          gap = l.dp(16);
-          rowGap = l.dp(16);
+          gap = l.dp(14);
+          rowGap = l.dp(14);
         } else if (count <= 6) {
           columns = 2;
           style = LaunchTileStyle.pilot;
-          gap = l.dp(16);
-          rowGap = l.dp(16);
+          gap = l.dp(14);
+          rowGap = l.dp(14);
         } else if (count <= 9) {
           columns = 3;
           style = LaunchTileStyle.mini;
-          gap = l.dp(14);
-          rowGap = l.dp(14);
+          gap = l.dp(12);
+          rowGap = l.dp(12);
         } else if (count <= 12) {
           columns = 4;
           style = LaunchTileStyle.vertical;
-          gap = l.dp(12);
-          rowGap = l.dp(12);
+          gap = l.dp(10);
+          rowGap = l.dp(10);
         } else {
           columns = 4;
           style = LaunchTileStyle.dense;
-          gap = l.dp(11);
-          rowGap = l.dp(11);
+          gap = l.dp(9);
+          rowGap = l.dp(9);
         }
 
         final rows = math.max((count / columns).ceil(), count <= 4 ? 2 : 0);

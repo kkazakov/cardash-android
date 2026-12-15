@@ -98,32 +98,33 @@ class _CarDataScreenState extends State<CarDataScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: l.dp(178),
+            height: l.dp(116),
             child: CockpitPanel(
               padding: EdgeInsets.symmetric(
-                horizontal: l.dp(24),
-                vertical: l.dp(18),
+                horizontal: l.dp(20),
+                vertical: l.dp(14),
               ),
               child: Row(
                 children: [
                   Container(
-                    width: l.dp(92),
-                    height: l.dp(92),
+                    width: l.dp(60),
+                    height: l.dp(60),
                     decoration: BoxDecoration(
                       color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(l.dp(26)),
+                      borderRadius: BorderRadius.circular(l.dp(15)),
                       border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.35),
+                        color: colors.accent.withValues(alpha: 0.18),
+                        width: l.dp(1.25),
                       ),
                     ),
                     alignment: Alignment.center,
                     child: AppIcon(
                       'assets/icons/car.svg',
-                      size: l.dp(48),
+                      size: l.dp(32),
                       color: colors.accent,
                     ),
                   ),
-                  SizedBox(width: l.dp(20)),
+                  SizedBox(width: l.dp(16)),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -135,25 +136,26 @@ class _CarDataScreenState extends State<CarDataScreen>
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(34),
-                            fontWeight: FontWeight.w800,
-                            fontVariations: const [FontVariation('wght', 800)],
+                            fontSize: l.sp(26),
+                            fontWeight: FontWeight.w700,
+                            fontVariations: const [FontVariation('wght', 700)],
                             height: 1.1,
+                            letterSpacing: l.sp(-0.3),
                             color: colors.ink,
                           ),
                         ),
-                        SizedBox(height: l.dp(4)),
+                        SizedBox(height: l.dp(3)),
                         Row(
                           children: [
                             Container(
-                              width: l.dp(12),
-                              height: l.dp(12),
+                              width: l.dp(9),
+                              height: l.dp(9),
                               decoration: BoxDecoration(
                                 color: statusColor,
                                 shape: BoxShape.circle,
                               ),
                             ),
-                            SizedBox(width: l.dp(9)),
+                            SizedBox(width: l.dp(7)),
                             Flexible(
                               child: Text(
                                 obd.connected
@@ -163,10 +165,10 @@ class _CarDataScreenState extends State<CarDataScreen>
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
-                                  fontSize: l.sp(24),
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: l.sp(17),
+                                  fontWeight: FontWeight.w600,
                                   fontVariations: const [
-                                    FontVariation('wght', 700),
+                                    FontVariation('wght', 600),
                                   ],
                                   height: 1.15,
                                   color: obd.connected
@@ -177,50 +179,53 @@ class _CarDataScreenState extends State<CarDataScreen>
                             ),
                           ],
                         ),
-                        SizedBox(height: l.dp(4)),
+                        SizedBox(height: l.dp(2)),
                         Text(
                           deviceLine,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: l.sp(21),
-                            fontWeight: FontWeight.w600,
-                            fontVariations: const [FontVariation('wght', 600)],
+                            fontSize: l.sp(16),
+                            fontWeight: FontWeight.w500,
+                            fontVariations: const [FontVariation('wght', 500)],
                             color: colors.inkMuted,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(width: l.dp(16)),
+                  SizedBox(width: l.dp(12)),
                   CockpitButton(
                     label: 'Change',
                     iconAsset: 'assets/icons/search.svg',
                     variant: CockpitButtonVariant.raised,
-                    height: l.dp(84),
-                    fontSize: l.sp(26),
+                    height: l.dp(56),
+                    fontSize: l.sp(19),
+                    padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
                     onTap: () => showBluetoothPicker(context),
                   ),
                 ],
               ),
             ),
           ),
-          SizedBox(height: l.dp(16)),
+          SizedBox(height: l.gap),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   child: CockpitPanel(
-                    padding: EdgeInsets.all(l.dp(24)),
+                    padding: EdgeInsets.all(l.dp(18)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
                           children: [
-                            _HeaderChip(iconAsset: 'assets/icons/gauge.svg'),
-                            SizedBox(width: l.dp(14)),
+                            const _HeaderChip(
+                              iconAsset: 'assets/icons/gauge.svg',
+                            ),
+                            SizedBox(width: l.dp(10)),
                             Expanded(
                               child: Text(
                                 'Show speed',
@@ -229,7 +234,7 @@ class _CarDataScreenState extends State<CarDataScreen>
                                 style: _panelTitle(context),
                               ),
                             ),
-                            SizedBox(width: l.dp(10)),
+                            SizedBox(width: l.dp(8)),
                             CockpitSwitch(
                               value: telemetry.speedEnabled,
                               semanticsLabel: telemetry.speedEnabled
@@ -262,13 +267,13 @@ class _CarDataScreenState extends State<CarDataScreen>
                                     maxLines: 1,
                                     style: TextStyle(
                                       fontFamily: 'Manrope',
-                                      fontSize: l.sp(112),
+                                      fontSize: l.sp(88),
                                       fontWeight: FontWeight.w800,
                                       fontVariations: const [
                                         FontVariation('wght', 800),
                                       ],
                                       height: 0.9,
-                                      letterSpacing: l.sp(-4),
+                                      letterSpacing: l.sp(-3.5),
                                       color: telemetry.speedEnabled
                                           ? colors.ink
                                           : colors.inkDim,
@@ -277,15 +282,15 @@ class _CarDataScreenState extends State<CarDataScreen>
                                       ],
                                     ),
                                   ),
-                                  SizedBox(width: l.dp(12)),
+                                  SizedBox(width: l.dp(10)),
                                   Text(
                                     'km/h',
                                     style: TextStyle(
                                       fontFamily: 'Manrope',
-                                      fontSize: l.sp(30),
-                                      fontWeight: FontWeight.w700,
+                                      fontSize: l.sp(23),
+                                      fontWeight: FontWeight.w600,
                                       fontVariations: const [
-                                        FontVariation('wght', 700),
+                                        FontVariation('wght', 600),
                                       ],
                                       color: colors.inkMuted,
                                     ),
@@ -300,15 +305,15 @@ class _CarDataScreenState extends State<CarDataScreen>
                             'Source',
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontSize: l.sp(21),
-                              fontWeight: FontWeight.w700,
+                              fontSize: l.sp(16),
+                              fontWeight: FontWeight.w600,
                               fontVariations: const [
-                                FontVariation('wght', 700),
+                                FontVariation('wght', 600),
                               ],
                               color: colors.inkMuted,
                             ),
                           ),
-                          SizedBox(height: l.dp(8)),
+                          SizedBox(height: l.dp(6)),
                           CockpitSegmented(
                             options: const [
                               CockpitSegmentOption(
@@ -318,7 +323,7 @@ class _CarDataScreenState extends State<CarDataScreen>
                               CockpitSegmentOption(value: 'gps', label: 'GPS'),
                             ],
                             selected: telemetry.speedUseObd ? 'obd' : 'gps',
-                            labelSize: l.sp(23),
+                            labelSize: l.sp(19),
                             onSelected: (value) async {
                               final ok = await telemetry.setSpeedUseObd(
                                 value == 'obd',
@@ -338,10 +343,10 @@ class _CarDataScreenState extends State<CarDataScreen>
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontSize: l.sp(20),
-                              fontWeight: FontWeight.w600,
+                              fontSize: l.sp(16),
+                              fontWeight: FontWeight.w500,
                               fontVariations: const [
-                                FontVariation('wght', 600),
+                                FontVariation('wght', 500),
                               ],
                               color: colors.inkMuted,
                             ),
@@ -350,19 +355,19 @@ class _CarDataScreenState extends State<CarDataScreen>
                     ),
                   ),
                 ),
-                SizedBox(width: l.dp(16)),
+                SizedBox(width: l.gap),
                 Expanded(
                   child: CockpitPanel(
-                    padding: EdgeInsets.all(l.dp(24)),
+                    padding: EdgeInsets.all(l.dp(18)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
                           children: [
-                            _HeaderChip(
+                            const _HeaderChip(
                               iconAsset: 'assets/icons/thermometer.svg',
                             ),
-                            SizedBox(width: l.dp(14)),
+                            SizedBox(width: l.dp(10)),
                             Expanded(
                               child: Text(
                                 'Temperature',
@@ -371,7 +376,7 @@ class _CarDataScreenState extends State<CarDataScreen>
                                 style: _panelTitle(context),
                               ),
                             ),
-                            SizedBox(width: l.dp(10)),
+                            SizedBox(width: l.dp(8)),
                             CockpitSwitch(
                               value: telemetry.temperatureEnabled,
                               semanticsLabel: telemetry.temperatureEnabled
@@ -401,13 +406,13 @@ class _CarDataScreenState extends State<CarDataScreen>
                                   maxLines: 1,
                                   style: TextStyle(
                                     fontFamily: 'Manrope',
-                                    fontSize: l.sp(110),
+                                    fontSize: l.sp(86),
                                     fontWeight: FontWeight.w800,
                                     fontVariations: const [
                                       FontVariation('wght', 800),
                                     ],
                                     height: 0.9,
-                                    letterSpacing: l.sp(-4),
+                                    letterSpacing: l.sp(-3.5),
                                     color: temperatureAlert
                                         ? colors.danger
                                         : (telemetry.temperatureEnabled
@@ -426,10 +431,10 @@ class _CarDataScreenState extends State<CarDataScreen>
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
-                                  fontSize: l.sp(20),
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: l.sp(16),
+                                  fontWeight: FontWeight.w500,
                                   fontVariations: const [
-                                    FontVariation('wght', 600),
+                                    FontVariation('wght', 500),
                                   ],
                                   color: colors.inkMuted,
                                 ),
@@ -443,15 +448,15 @@ class _CarDataScreenState extends State<CarDataScreen>
                             'Source',
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontSize: l.sp(21),
-                              fontWeight: FontWeight.w700,
+                              fontSize: l.sp(16),
+                              fontWeight: FontWeight.w600,
                               fontVariations: const [
-                                FontVariation('wght', 700),
+                                FontVariation('wght', 600),
                               ],
                               color: colors.inkMuted,
                             ),
                           ),
-                          SizedBox(height: l.dp(8)),
+                          SizedBox(height: l.dp(6)),
                           CockpitSegmented(
                             options: const [
                               CockpitSegmentOption(
@@ -466,7 +471,7 @@ class _CarDataScreenState extends State<CarDataScreen>
                             selected: telemetry.temperatureUseObd
                                 ? 'obd'
                                 : 'weather',
-                            labelSize: l.sp(23),
+                            labelSize: l.sp(19),
                             onSelected: (value) async {
                               final ok = await telemetry.setTemperatureUseObd(
                                 value == 'obd',
@@ -484,17 +489,17 @@ class _CarDataScreenState extends State<CarDataScreen>
                             telemetry.weatherError != null &&
                             (!telemetry.weatherEnabled ||
                                 !telemetry.temperatureUseObd)) ...[
-                          SizedBox(height: l.dp(6)),
+                          SizedBox(height: l.dp(5)),
                           Text(
                             telemetry.weatherError!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              fontSize: l.sp(18),
-                              fontWeight: FontWeight.w600,
+                              fontSize: l.sp(15),
+                              fontWeight: FontWeight.w500,
                               fontVariations: const [
-                                FontVariation('wght', 600),
+                                FontVariation('wght', 500),
                               ],
                               color: colors.inkMuted,
                             ),
@@ -516,10 +521,11 @@ class _CarDataScreenState extends State<CarDataScreen>
     final l = context.layout;
     return TextStyle(
       fontFamily: 'Manrope',
-      fontSize: l.sp(29),
-      fontWeight: FontWeight.w800,
-      fontVariations: const [FontVariation('wght', 800)],
+      fontSize: l.sp(23),
+      fontWeight: FontWeight.w700,
+      fontVariations: const [FontVariation('wght', 700)],
       height: 1.12,
+      letterSpacing: l.sp(-0.2),
       color: context.colors.ink,
     );
   }
@@ -541,15 +547,14 @@ class _HeaderChip extends StatelessWidget {
     final colors = context.colors;
     final l = context.layout;
     return Container(
-      width: l.dp(54),
-      height: l.dp(54),
+      width: l.dp(42),
+      height: l.dp(42),
       decoration: BoxDecoration(
         color: colors.accentSoft,
-        borderRadius: BorderRadius.circular(l.dp(16)),
-        border: Border.all(color: colors.accent.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(l.dp(11)),
       ),
       alignment: Alignment.center,
-      child: AppIcon(iconAsset, size: l.dp(28), color: colors.accent),
+      child: AppIcon(iconAsset, size: l.dp(22), color: colors.accent),
     );
   }
 }

@@ -160,20 +160,20 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             const _FirstRunLauncherTip(),
             Positioned(
-              top: -190,
-              right: -120,
+              top: -230,
+              right: -150,
               child: IgnorePointer(
                 child: Container(
-                  width: 560,
-                  height: 560,
+                  width: 620,
+                  height: 620,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
                         colors.accent.withValues(
                           alpha: theme.brightness == Brightness.dark
-                              ? 0.13
-                              : 0.07,
+                              ? 0.085
+                              : 0.05,
                         ),
                         colors.accent.withValues(alpha: 0),
                       ],
@@ -192,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      height: l.dp(92),
+                      height: l.dp(88),
                       child: LayoutBuilder(
                         builder: (context, constraints) {
                           return Row(
@@ -250,7 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   if (speedEnabled) ...[
                                     SizedBox(
-                                      height: l.dp(272),
+                                      height: l.dp(264),
                                       child: SpeedPod(
                                         speedKmh: speedKmh,
                                         source: speedSource,
@@ -258,7 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         isGps: !useObdSpeed,
                                       ),
                                     ),
-                                    SizedBox(height: l.dp(14)),
+                                    SizedBox(height: l.dp(12)),
                                   ],
                                   Expanded(
                                     child: MediaDeck(
@@ -283,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ),
-                          SizedBox(width: l.dp(16)),
+                          SizedBox(width: l.gap),
                           Expanded(
                             child: Column(
                               children: [

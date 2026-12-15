@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/accent_choice.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/layout_scale.dart';
 import '../../../core/widgets/app_icon.dart';
@@ -43,13 +44,30 @@ class LaunchTile extends StatelessWidget {
   final LaunchSpec spec;
   final LaunchTileStyle style;
 
+  static const _fallbackTones = <AccentChoice>[
+    AccentChoice.teal,
+    AccentChoice.rose,
+    AccentChoice.blue,
+    AccentChoice.amber,
+    AccentChoice.violet,
+  ];
+
+  AccentChoice? _categoryTone() {
+    return switch (spec.iconAsset) {
+      'assets/icons/navigation.svg' => AccentChoice.blue,
+      'assets/icons/radio.svg' => AccentChoice.amber,
+      'assets/icons/layout-grid.svg' => AccentChoice.violet,
+      _ => null,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
     final active = spec.showEqualizer;
     final placeholder = !spec.assigned;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final brightness = Theme.of(context).brightness;
 
     final double chipSize;
     final double iconSize;
@@ -61,56 +79,81 @@ class LaunchTile extends StatelessWidget {
 
     switch (style) {
       case LaunchTileStyle.hero:
-        chipSize = 120 * l.scale;
-        iconSize = 62 * l.scale;
-        radius = 30;
-        titleSize = l.sp(36);
-        subtitleSize = l.sp(24);
-        gap = l.dp(18);
+        chipSize = 104 * l.scale;
+        iconSize = 50 * l.scale;
+        radius = 22;
+        titleSize = l.sp(32);
+        subtitleSize = l.sp(21);
+        gap = l.dp(14);
         horizontal = false;
       case LaunchTileStyle.pilot:
-        chipSize = 112 * l.scale;
-        iconSize = 56 * l.scale;
-        radius = 28;
-        titleSize = l.sp(34);
-        subtitleSize = l.sp(22);
-        gap = l.dp(16);
+        chipSize = 94 * l.scale;
+        iconSize = 44 * l.scale;
+        radius = 20;
+        titleSize = l.sp(30);
+        subtitleSize = l.sp(20);
+        gap = l.dp(14);
         horizontal = true;
       case LaunchTileStyle.mini:
-        chipSize = 68 * l.scale;
-        iconSize = 34 * l.scale;
-        radius = 24;
-        titleSize = l.sp(28);
-        subtitleSize = l.sp(20);
-        gap = l.dp(12);
+        chipSize = 60 * l.scale;
+        iconSize = 29 * l.scale;
+        radius = 18;
+        titleSize = l.sp(25);
+        subtitleSize = l.sp(18);
+        gap = l.dp(10);
         horizontal = true;
       case LaunchTileStyle.vertical:
-        chipSize = 72 * l.scale;
-        iconSize = 38 * l.scale;
-        radius = 24;
-        titleSize = l.sp(26);
-        subtitleSize = null;
-        gap = l.dp(12);
-        horizontal = false;
-      case LaunchTileStyle.dense:
-        chipSize = 66 * l.scale;
-        iconSize = 36 * l.scale;
-        radius = 24;
+        chipSize = 68 * l.scale;
+        iconSize = 34 * l.scale;
+        radius = 18;
         titleSize = l.sp(24);
         subtitleSize = null;
         gap = l.dp(10);
         horizontal = false;
+      case LaunchTileStyle.dense:
+        chipSize = 58 * l.scale;
+        iconSize = 29 * l.scale;
+        radius = 18;
+        titleSize = l.sp(22);
+        subtitleSize = null;
+        gap = l.dp(8);
+        horizontal = false;
     }
 
-    final surfaceFill = active
-        ? colors.accentSoft
-        : (placeholder ? colors.surface : colors.surfaceStrong);
-    final strokeColor = active
-        ? colors.accent
-        : (placeholder
-              ? colors.accent.withValues(alpha: 0.42)
-              : colors.borderStrong);
-    final strokeWidth = l.dp(active ? 3 : 2.5);
+    // Fixed shortcuts carry a quiet color anchor so the deck scans quickly.
+    // Playing music takes precedence and uses the driver's chosen accent.
+    final category = _categoryTone();
+    Color glyphColor;
+    Color chipFill;
+    if (active) {
+      glyphColor = colors.accentInk;
+      chipFill = colors.accent;
+    } else if (placeholder) {
+      glyphColor = colors.inkMuted;
+      chipFill = colors.surfaceLayer;
+    } else if (spec.iconBytes != null) {
+      glyphColor = colors.ink;
+      chipFill = colors.surfaceLayer;
+    } else if (spec.iconAsset == 'assets/icons/music.svg') {
+      glyphColor = colors.accent;
+      chipFill = Color.alphaBlend(
+        glyphColor.withValues(alpha: colors.isDark ? 0.16 : 0.12),
+        colors.surfaceLayer,
+      );
+    } else {
+      final tone =
+          category ??
+          _fallbackTones[spec.iconAsset.codeUnits.fold<int>(
+                0,
+                (sum, unit) => sum + unit,
+              ) %
+              _fallbackTones.length];
+      glyphColor = tone.accentFor(brightness);
+      chipFill = Color.alphaBlend(
+        glyphColor.withValues(alpha: colors.isDark ? 0.16 : 0.12),
+        colors.surfaceLayer,
+      );
+    }
 
     final semantics = StringBuffer(spec.title);
     if (spec.subtitle != null && spec.subtitle!.isNotEmpty) {
@@ -125,25 +168,15 @@ class LaunchTile extends StatelessWidget {
     if (active) semantics.write(' Music playing.');
 
     final iconWidget = spec.iconBytes != null
-        ? AppIconImage(bytes: spec.iconBytes, size: iconSize * 0.95)
-        : AppIcon(
-            spec.iconAsset,
-            size: iconSize,
-            color: active
-                ? colors.accentInk
-                : (placeholder ? colors.inkMuted : colors.ink),
-          );
+        ? AppIconImage(bytes: spec.iconBytes, size: iconSize * 0.98)
+        : AppIcon(spec.iconAsset, size: iconSize * 1.08, color: glyphColor);
 
     final chip = Container(
       width: chipSize,
       height: chipSize,
       decoration: BoxDecoration(
-        color: active ? colors.accent : colors.surfaceLayer,
-        borderRadius: BorderRadius.circular(chipSize * 0.27),
-        border: Border.all(
-          color: active ? colors.accent : colors.border,
-          width: l.dp(1.5),
-        ),
+        color: chipFill,
+        borderRadius: BorderRadius.circular(chipSize * 0.24),
       ),
       alignment: Alignment.center,
       child: iconWidget,
@@ -157,8 +190,8 @@ class LaunchTile extends StatelessWidget {
       style: TextStyle(
         fontFamily: 'Manrope',
         fontSize: titleSize,
-        fontWeight: FontWeight.w800,
-        fontVariations: const [FontVariation('wght', 800)],
+        fontWeight: FontWeight.w700,
+        fontVariations: const [FontVariation('wght', 700)],
         height: 1.12,
         letterSpacing: l.sp(-0.3),
         color: active ? colors.accent : colors.ink,
@@ -175,10 +208,10 @@ class LaunchTile extends StatelessWidget {
             style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: subtitleSize,
-              fontWeight: FontWeight.w600,
-              fontVariations: const [FontVariation('wght', 600)],
+              fontWeight: FontWeight.w500,
+              fontVariations: const [FontVariation('wght', 500)],
               height: 1.2,
-              color: placeholder || active ? colors.accent : colors.inkMuted,
+              color: placeholder ? colors.accent : colors.inkMuted,
             ),
           );
 
@@ -194,7 +227,7 @@ class LaunchTile extends StatelessWidget {
                   children: [
                     titleText,
                     if (subText != null) ...[
-                      SizedBox(height: l.dp(4)),
+                      SizedBox(height: l.dp(3)),
                       subText,
                     ],
                   ],
@@ -214,7 +247,7 @@ class LaunchTile extends StatelessWidget {
                   children: [
                     titleText,
                     if (subText != null) ...[
-                      SizedBox(height: l.dp(4)),
+                      SizedBox(height: l.dp(3)),
                       subText,
                     ],
                   ],
@@ -224,75 +257,57 @@ class LaunchTile extends StatelessWidget {
           );
 
     final padding = horizontal
-        ? EdgeInsets.symmetric(horizontal: l.dp(16), vertical: l.dp(12))
-        : EdgeInsets.symmetric(horizontal: l.dp(10), vertical: l.dp(14));
+        ? EdgeInsets.symmetric(horizontal: l.dp(16), vertical: l.dp(10))
+        : EdgeInsets.symmetric(horizontal: l.dp(10), vertical: l.dp(12));
 
-    final inner = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: placeholder ? null : surfaceFill,
-        gradient: (placeholder || !active)
-            ? (placeholder
-                  ? null
-                  : LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color.alphaBlend(
-                          Colors.white.withValues(alpha: isDark ? 0.05 : 0.0),
-                          surfaceFill,
-                        ),
-                        surfaceFill,
-                      ],
-                    ))
-            : null,
-        borderRadius: BorderRadius.circular(l.dp(radius)),
-        border: placeholder
-            ? null
-            : Border.all(color: strokeColor, width: strokeWidth),
-        boxShadow: placeholder
-            ? null
-            : [
-                BoxShadow(
-                  color: colors.shadow.withValues(alpha: isDark ? 0.30 : 0.08),
-                  blurRadius: l.dp(16),
-                  offset: Offset(0, l.dp(5)),
-                ),
-              ],
-      ),
-      alignment: horizontal ? Alignment.centerLeft : Alignment.center,
-      child: body,
-    );
+    final r = l.dp(radius);
+    final Container inner;
+    if (placeholder) {
+      inner = Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(r),
+        ),
+        alignment: Alignment.center,
+        child: body,
+      );
+    } else {
+      inner = Container(
+        padding: padding,
+        decoration: colors.raisedSurface(
+          radius: r,
+          borderWidth: l.dp(active ? 1.5 : 1.25),
+          fill: active ? colors.accentSoft : null,
+          stroke: active ? colors.accent : null,
+          glow: active ? colors.accent : null,
+        ),
+        alignment: horizontal ? Alignment.centerLeft : Alignment.center,
+        child: body,
+      );
+    }
 
     final tileContent = Stack(
       children: [
         Positioned.fill(
           child: placeholder
               ? CustomPaint(
-                  painter: _DashedBorderPainter(
-                    color: strokeColor,
-                    strokeWidth: strokeWidth,
-                    radius: l.dp(radius),
+                  foregroundPainter: _DashedBorderPainter(
+                    color: colors.accent.withValues(alpha: 0.5),
+                    strokeWidth: l.dp(1.25),
+                    radius: r,
                   ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(l.dp(radius)),
-                    ),
-                    alignment: Alignment.center,
-                    padding: padding,
-                    child: body,
-                  ),
+                  child: inner,
                 )
               : inner,
         ),
         if (placeholder)
           Positioned(
-            top: l.dp(10),
-            right: l.dp(10),
+            top: l.dp(9),
+            right: l.dp(9),
             child: Container(
-              width: l.dp(34),
-              height: l.dp(34),
+              width: l.dp(28),
+              height: l.dp(28),
               decoration: BoxDecoration(
                 color: colors.accent,
                 shape: BoxShape.circle,
@@ -300,15 +315,15 @@ class LaunchTile extends StatelessWidget {
               alignment: Alignment.center,
               child: AppIcon(
                 'assets/icons/plus.svg',
-                size: l.dp(20),
+                size: l.dp(16),
                 color: colors.accentInk,
               ),
             ),
           ),
         if (active)
           Positioned(
-            top: l.dp(14),
-            right: l.dp(16),
+            top: l.dp(12),
+            right: l.dp(14),
             child: MusicEqualizer(compact: style != LaunchTileStyle.pilot),
           ),
       ],
@@ -347,8 +362,8 @@ class _DashedBorderPainter extends CustomPainter {
       Radius.circular(radius),
     );
     final path = Path()..addRRect(rrect);
-    const dash = 12.0;
-    const gap = 8.0;
+    const dash = 8.0;
+    const gap = 6.0;
     for (final metric in path.computeMetrics()) {
       var distance = 0.0;
       while (distance < metric.length) {
@@ -361,8 +376,8 @@ class _DashedBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) {
-    return oldDelegate.color != color ||
+    return oldDelegate.radius != radius ||
         oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.radius != radius;
+        oldDelegate.color != color;
   }
 }
