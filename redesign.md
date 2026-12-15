@@ -1,6 +1,6 @@
 # CarDash Mica — Applied UI Design Reference
 
-> **Status:** applied on branch `ui-redesign-ds`. This document describes the implemented CarDash interface; it replaces the earlier Horizon planning draft. Jellyfin is not part of CarDash and is absent from the code, settings, permissions and navigation. Older mockups in `docs/redesign/` are planning history only; current screenshots live in `docs/screenshots/`.
+> **Status:** applied on `main` (merged from `ui-redesign-ds`); CarDash 1.3.1 adds the larger `1.12×` interface type scale and 18 sp caption floor. This document describes the implemented CarDash interface; it replaces the earlier Horizon planning draft. Jellyfin is not part of CarDash and is absent from the code, settings, permissions and navigation. Older mockups in `docs/redesign/` are planning history only; current screenshots live in `docs/screenshots/`.
 >
 > **Target:** 10-inch landscape car tablet (`1280×800`), scaling cleanly to `1280×720` and `1024×600`.
 
@@ -12,7 +12,7 @@ CarDash keeps the Horizon cockpit architecture — one Home canvas, an instrumen
 
 1. **Calm cockpit chrome.** Cool low-chroma Basalt (dark) and Mist (light) surfaces let live readings, selected controls and tonal shortcut plates carry the color.
 2. **Flat instruments, raised touch surfaces.** Passive panels stay flat with a hairline edge. Only tappable or selected surfaces get a soft diagonal mica sheen, a short grounding shadow and, when selected, a restrained accent glow.
-3. **One compact grammar for a 10-inch dashboard.** 14–24 dp radii, 1.25 dp hairlines, Manrope 700 titles / 800 readings, a 16 sp caption floor and a dedicated `0.82` compact tier.
+3. **One compact grammar for a 10-inch dashboard.** 14–24 dp radii, 1.25 dp hairlines, Manrope 700 titles / 800 readings, a `1.12×` interface text scale with an 18 sp caption floor, and a dedicated `0.82` compact tier.
 4. **Fixed positions, simpler readings.** The cockpit layout never moves. The Speed Pod is a clean digital readout (no gauge arc/ellipse, no redundant GPS caption), and launch-tile labels shrink to fit instead of truncating with `…`.
 
 ### Visual identity
@@ -290,6 +290,8 @@ Every subpage uses `SubpageShell` (`lib/core/widgets/subpage_shell.dart`): a sin
 
 ### 5.2 Typography — Manrope (`app_theme.dart` + widget styles)
 
+Positive interface font sizes are multiplied by `1.12` (`LayoutScale.textScale`) and floored at `18 sp`; the hero Speed Pod readout (`100 sp`) and Night clock (`216 sp`) keep their fixed display sizes. Sizes below are base `l.sp` values at `1280×800` before the 1.12 multiplier.
+
 | Role | Size / weight | Where |
 |---|---|---|
 | Lock clock | `146 sp` / w800 (`-6.2`) | PIN Lock |
@@ -304,9 +306,9 @@ Every subpage uses `SubpageShell` (`lib/core/widgets/subpage_shell.dart`): a sin
 | App deck title | `24 sp` / w700 | All Apps cards |
 | Tile labels | `30–32 sp` hero/pilot; `25 sp` mini; `24 sp` vertical; `22 sp` dense | LaunchTile |
 | Metadata / subtitles | `18–23 sp` / w500–w600 | Dates, subtitles, helpers |
-| Caption floor | `16 sp` minimum for positive `LayoutScale.sp` | All compact layouts |
+| Caption floor | `18 sp` minimum for positive `LayoutScale.sp` (after `1.12×` text scale) | All compact layouts |
 
-All live numeric text uses `FontFeature.tabularFigures()`. Text theme defaults in `AppTheme`: display 84/100/52, headline 42/38/32, title 28/24/21, body 20/18/16, labels 22/18/15; `Sliders` use an 8 dp track with `12 dp` radius thumb; inputs use `14 dp` radius and `1.25 dp` borders; snackbars float with `14 dp` radius.
+All live numeric text uses `FontFeature.tabularFigures()`. Text theme defaults in `AppTheme` are base display 84/100/52, headline 42/38/32, title 28/24/21, body 20/18/16, labels 22/18/15, also multiplied by `1.12`; `Sliders` use an 8 dp track with `12 dp` radius thumb; inputs use `14 dp` radius and `1.25 dp` borders; snackbars float with `14 dp` radius.
 
 ### 5.3 LayoutScale (`layout_scale.dart`)
 
@@ -316,8 +318,8 @@ All live numeric text uses `FontFeature.tabularFigures()`. Text theme defaults i
 | **Wide** | `w ≥ 1120 && h < 740` | `0.92` | `16 / 12` | `11` | `74` | `64` | `464` |
 | **Compact** | `w < 1120 || h < 740` | `0.82` | `12 / 10` | `10` | `66` | `60` | `404` (`isCompact`) |
 
-- `l.dp(value)` scales from the `1280×800` base; `l.sp(value)` scales positive font sizes and floors them at `16 sp`; negative tracking passes through with its sign preserved.
-- The compact tier is the 10-inch readability pass: slimmer chrome and left column while keeping the 16 sp caption floor, `≥46 dp` volume steps and full touch targets.
+- `l.dp(value)` scales from the `1280×800` base; `l.sp(value)` applies `scale × 1.12` to positive font sizes and floors them at `18 sp`; `LayoutScale.scaledFont` applies the same rule to MediaDeck's local scale; negative tracking passes through with its sign preserved.
+- The compact tier is the 10-inch readability pass: slimmer chrome and left column while keeping the 18 sp caption floor, `≥46 dp` volume steps and full touch targets.
 - Required overflow matrix: `1280×800`, `1280×720`, `1024×600`; 6- and 16-button Home; dark and light themes; plus compact checks for All Apps, Home buttons, PIN lock/setup, App Picker, Pinned menu/icon picker and Bluetooth picker.
 
 ---

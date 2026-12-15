@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/layout_scale.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/cockpit_panel.dart';
 import '../../../core/widgets/pressable.dart';
@@ -126,7 +127,7 @@ class _MediaDeckState extends State<MediaDeck> {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontFamily: 'Manrope',
-                                      fontSize: math.max(16, 17 * s),
+                                      fontSize: LayoutScale.scaledFont(17, s),
                                       fontWeight: FontWeight.w700,
                                       fontVariations: const [
                                         FontVariation('wght', 700),
@@ -146,7 +147,11 @@ class _MediaDeckState extends State<MediaDeck> {
                                           widget.isMusicPlaying && hasTitle,
                                       style: TextStyle(
                                         fontFamily: 'Manrope',
-                                        fontSize: math.max(20, 31 * s),
+                                        fontSize: LayoutScale.scaledFont(
+                                          31,
+                                          s,
+                                          22,
+                                        ),
                                         fontWeight: FontWeight.w700,
                                         fontVariations: const [
                                           FontVariation('wght', 700),
@@ -165,7 +170,7 @@ class _MediaDeckState extends State<MediaDeck> {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontFamily: 'Manrope',
-                                        fontSize: math.max(16, 21 * s),
+                                        fontSize: LayoutScale.scaledFont(21, s),
                                         fontWeight: FontWeight.w500,
                                         fontVariations: const [
                                           FontVariation('wght', 500),
@@ -271,7 +276,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               fontFamily: 'Manrope',
-                                              fontSize: math.max(16, 18 * s),
+                                              fontSize: LayoutScale.scaledFont(
+                                                18,
+                                                s,
+                                              ),
                                               fontWeight: FontWeight.w600,
                                               fontVariations: const [
                                                 FontVariation('wght', 600),
@@ -286,7 +294,11 @@ class _MediaDeckState extends State<MediaDeck> {
                                           '$_percent%${widget.unconfirmed ? '?' : ''}',
                                           style: TextStyle(
                                             fontFamily: 'Manrope',
-                                            fontSize: math.max(18, 30 * s),
+                                            fontSize: LayoutScale.scaledFont(
+                                              30,
+                                              s,
+                                              20,
+                                            ),
                                             fontWeight: FontWeight.w700,
                                             fontVariations: const [
                                               FontVariation('wght', 700),
@@ -321,7 +333,10 @@ class _MediaDeckState extends State<MediaDeck> {
                                           maxLines: 1,
                                           style: TextStyle(
                                             fontFamily: 'Manrope',
-                                            fontSize: math.max(16, 16 * s),
+                                            fontSize: LayoutScale.scaledFont(
+                                              16,
+                                              s,
+                                            ),
                                             fontWeight: FontWeight.w500,
                                             fontVariations: const [
                                               FontVariation('wght', 500),
@@ -368,10 +383,11 @@ class _MediaDeckState extends State<MediaDeck> {
                                                             .ellipsis,
                                                         style: TextStyle(
                                                           fontFamily: 'Manrope',
-                                                          fontSize: math.max(
-                                                            16,
-                                                            18 * s,
-                                                          ),
+                                                          fontSize:
+                                                              LayoutScale.scaledFont(
+                                                                18,
+                                                                s,
+                                                              ),
                                                           fontWeight:
                                                               FontWeight.w600,
                                                           fontVariations:
@@ -415,10 +431,12 @@ class _MediaDeckState extends State<MediaDeck> {
                                                 '$_percent%${widget.unconfirmed ? '?' : ''}',
                                                 style: TextStyle(
                                                   fontFamily: 'Manrope',
-                                                  fontSize: math.max(
-                                                    18,
-                                                    30 * s,
-                                                  ),
+                                                  fontSize:
+                                                      LayoutScale.scaledFont(
+                                                        30,
+                                                        s,
+                                                        20,
+                                                      ),
                                                   fontWeight: FontWeight.w700,
                                                   fontVariations: const [
                                                     FontVariation('wght', 700),
@@ -526,7 +544,7 @@ class _MediaDeckState extends State<MediaDeck> {
                           widget.diagnostics!,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: math.max(11, 12 * s),
+                            fontSize: LayoutScale.scaledFont(12, s, 12),
                             fontWeight: FontWeight.w500,
                             fontVariations: const [FontVariation('wght', 500)],
                             color: colors.inkMuted,

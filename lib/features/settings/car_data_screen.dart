@@ -102,7 +102,7 @@ class _CarDataScreenState extends State<CarDataScreen>
             child: CockpitPanel(
               padding: EdgeInsets.symmetric(
                 horizontal: l.dp(20),
-                vertical: l.dp(14),
+                vertical: l.dp(10),
               ),
               child: Row(
                 children: [

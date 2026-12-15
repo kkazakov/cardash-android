@@ -23,6 +23,13 @@ class LayoutScale {
   final double homeLeftWidth;
   final bool isCompact;
 
+  /// Global interface text multiplier. Kept mild so layout positions stay
+  /// unchanged while dashboard-distance legibility improves.
+  static const double textScale = 1.12;
+
+  /// Positive font sizes never render below this value.
+  static const double captionFloor = 18;
+
   /// Standard 10-inch 1280×800 tier.
   static const standard = LayoutScale(
     scale: 1.0,
@@ -70,14 +77,18 @@ class LayoutScale {
   /// Scales a logical dp dimension from the 1280×800 base design.
   double dp(double value) => value * scale;
 
-  /// Scales a font size from the 1280×800 base design while keeping captions
-  /// readable at dashboard distance on the compact tier. Negative tracking
-  /// values are returned unscaled in sign, as expected by [TextStyle].
-  double sp(double value) {
-    final scaled = value * scale;
-    if (value > 0 && scaled < 16) return 16;
-    return scaled;
+  /// Scales a font size from the 1280×800 base design, applies the interface
+  /// text multiplier and keeps captions readable at dashboard distance.
+  /// Negative tracking values keep only the layout scale so spacing stays
+  /// stable.
+  static double scaledFont(double value, double scale, [double? minSize]) {
+    if (value <= 0) return value * scale;
+    final scaled = value * scale * textScale;
+    final minimum = minSize ?? captionFloor;
+    return scaled < minimum ? minimum : scaled;
   }
+
+  double sp(double value) => scaledFont(value, scale);
 }
 
 extension LayoutScaleContext on BuildContext {

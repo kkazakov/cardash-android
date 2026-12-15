@@ -120,7 +120,7 @@ class SpeedPod extends StatelessWidget {
                         maxLines: 1,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontSize: 21,
+                          fontSize: l.sp(21),
                           fontWeight: FontWeight.w600,
                           fontVariations: const [FontVariation('wght', 600)],
                           height: 1,

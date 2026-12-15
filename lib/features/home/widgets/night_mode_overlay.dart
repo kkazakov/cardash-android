@@ -102,7 +102,7 @@ class _NightModeOverlayState extends State<NightModeOverlay> {
                           maxLines: 1,
                           style: TextStyle(
                             fontFamily: 'Manrope',
-                            fontSize: 40,
+                            fontSize: 40 * LayoutScale.textScale,
                             fontWeight: FontWeight.w500,
                             fontVariations: const [FontVariation('wght', 500)],
                             height: 1.1,
@@ -124,7 +124,7 @@ class _NightModeOverlayState extends State<NightModeOverlay> {
                                 widget.temperatureText!,
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
-                                  fontSize: 34,
+                                  fontSize: 34 * LayoutScale.textScale,
                                   fontWeight: FontWeight.w600,
                                   fontVariations: const [
                                     FontVariation('wght', 600),

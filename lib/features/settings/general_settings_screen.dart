@@ -253,9 +253,11 @@ class GeneralSettingsScreen extends StatelessWidget {
           data: theme.copyWith(
             textTheme: theme.textTheme.copyWith(
               headlineMedium: theme.textTheme.headlineMedium?.copyWith(
-                fontSize: 32,
+                fontSize: 32 * LayoutScale.textScale,
               ),
-              titleLarge: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
+              titleLarge: theme.textTheme.titleLarge?.copyWith(
+                fontSize: 22 * LayoutScale.textScale,
+              ),
             ),
             timePickerTheme: TimePickerThemeData(
               backgroundColor: theme.colorScheme.surface,
@@ -421,55 +423,68 @@ class _AccentSelector extends StatelessWidget {
     final l = context.layout;
     final brightness = Theme.of(context).brightness;
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         for (final choice in AccentChoice.values)
-          Semantics(
-            button: true,
-            selected: choice == selected,
-            label: '${choice.label} accent',
-            child: Pressable(
-              onTap: () => onSelected(choice),
-              pressedScale: 0.94,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: l.dp(52),
-                    height: l.dp(52),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: choice.accentFor(brightness),
-                      border: Border.all(
-                        color: choice == selected ? colors.ink : colors.border,
-                        width: l.dp(choice == selected ? 2.25 : 1.25),
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: choice == selected,
+              label: '${choice.label} accent',
+              child: Pressable(
+                onTap: () => onSelected(choice),
+                pressedScale: 0.94,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: l.dp(52),
+                      height: l.dp(52),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: choice.accentFor(brightness),
+                        border: Border.all(
+                          color: choice == selected
+                              ? colors.ink
+                              : colors.border,
+                          width: l.dp(choice == selected ? 2.25 : 1.25),
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: choice == selected
+                          ? Icon(
+                              Icons.check_rounded,
+                              size: l.dp(26),
+                              color: choice.inkFor(brightness),
+                            )
+                          : null,
+                    ),
+                    SizedBox(height: l.dp(5)),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        choice.label,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: l.sp(17),
+                          fontWeight: choice == selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          fontVariations: [
+                            FontVariation(
+                              'wght',
+                              choice == selected ? 700 : 500,
+                            ),
+                          ],
+                          color: choice == selected
+                              ? colors.ink
+                              : colors.inkMuted,
+                        ),
                       ),
                     ),
-                    alignment: Alignment.center,
-                    child: choice == selected
-                        ? Icon(
-                            Icons.check_rounded,
-                            size: l.dp(26),
-                            color: choice.inkFor(brightness),
-                          )
-                        : null,
-                  ),
-                  SizedBox(height: l.dp(5)),
-                  Text(
-                    choice.label,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: l.sp(17),
-                      fontWeight: choice == selected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      fontVariations: [
-                        FontVariation('wght', choice == selected ? 700 : 500),
-                      ],
-                      color: choice == selected ? colors.ink : colors.inkMuted,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

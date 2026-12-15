@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'accent_choice.dart';
 import 'app_colors.dart';
+import 'layout_scale.dart';
 
 /// Material 3 theme built from the CarDash Mica token set.
 class AppTheme {
@@ -118,7 +119,7 @@ class AppTheme {
     }) {
       return TextStyle(
         fontFamily: 'Manrope',
-        fontSize: size,
+        fontSize: size * LayoutScale.textScale,
         fontWeight: weight,
         height: height,
         letterSpacing: letterSpacing,

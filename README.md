@@ -82,7 +82,7 @@ Flutter-rendered with sample apps, media and vehicle data. `home-16.png` and `se
 - **Music equalizer** — the Music tile shows an animated three-bar equalizer only while another app reports active playback; CarDash ignores any stale session owned by its own package.
 - **PIN protection** — optional four-digit PIN stored as a salted PBKDF2 hash in Keystore-backed storage. Requested only when the launcher process cold-starts; never re-locks on resume, screen-off, or app switches.
 - **Night mode** — long-press empty Home background for a pure-black screen with a very dim `216 sp` clock, date, temperature and dismiss hint; tap anywhere to return.
-- **Themes and accents** — Basalt dark and Mist light themes with hairline panels, soft mica sheen on touch surfaces, a 16 sp minimum caption size on compact layouts, and accent choices **Mint** (default), **Sky**, **Amber**, **Rose**, **Violet**, **Teal**.
+- **Themes and accents** — Basalt dark and Mist light themes with hairline panels, soft mica sheen on touch surfaces, a larger `1.12×` interface type scale with an 18 sp minimum caption on compact layouts, and accent choices **Mint** (default), **Sky**, **Amber**, **Rose**, **Violet**, **Teal**.
 - **Keep screen awake** — on by default through the Settings switch; no wake-lock permission.
 - **Updates** — public GitHub release check with a yellow badge on the Settings button and an Updates panel; never installs silently.
 - **Standard Android home role** — no overlay, kiosk or root. CarDash also runs as a normal app without the HOME role.

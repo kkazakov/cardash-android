@@ -24,9 +24,9 @@ CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car t
 
 | Area | Choice |
 |---|---|
-| Design system | **Mica**: Basalt dark / Mist light; Manrope 700 titles with 800 readings; Mint default accent plus Sky/Amber/Rose/Violet/Teal; `LayoutScale` tiers 1.0 / 0.92 / 0.82 for 1280×800, 1280×720, 1024×600 with a 16 sp caption floor. |
+| Design system | **Mica**: Basalt dark / Mist light; Manrope 700 titles with 800 readings; Mint default accent plus Sky/Amber/Rose/Violet/Teal; `LayoutScale` tiers 1.0 / 0.92 / 0.82 for 1280×800, 1280×720, 1024×600 with a 1.12 interface text scale and 18 sp caption floor. |
 | Surface & shape | Flat passive panels with 1.25 dp hairline edges; raised touch surfaces get a soft diagonal mica sheen, 14–24 dp radii, short grounding shadow and optional accent glow; accent is reserved for active/selected states and fixed shortcut plates carry tonal colors. |
-| Touch & text floors | Base sizes: switches 104×58 dp, action buttons 50–66 dp, settings rows ≥84 dp; driving text ≥22 sp; hero values 82–216 sp; compact text never below 16 sp. |
+| Touch & text floors | Base sizes: switches 104×58 dp, action buttons 50–66 dp, settings rows ≥84 dp; larger `1.12×` interface typography; compact text never below 18 sp. |
 | Home layout | Fixed left instrument column `492 dp` (464 / 404 scaled); adaptive launch deck fills remaining width; partial rows remain bottom-anchored; labels live inside tiles. |
 | Home buttons | `SlotType` has exactly Navigation, Music and Radio app slots + pinned apps + always-last All apps; cap 16 total. |
 | Navigation | Every subpage uses `SubpageShell` (header with Back/title/ribbon + full-width body); standalone PIN setup uses a `Back` pill header. |
@@ -94,7 +94,8 @@ android/app/src/main/kotlin/com/wasp/cardash_launcher/
 | M26 | Mica visual redesign (style only, positions unchanged): Basalt/Mist tokens, hairline surfaces, tonal shortcut plates, sleeker settings/apps/PIN surfaces, compact 1024×600 pass, refreshed screenshot set | Done |
 | M27 | Home polish: remove speed gauge ellipse and GPS caption; auto-fit launch tile labels without ellipsis; refresh Home screenshots | Done |
 | M28 | Subpage header Back button replaces the left rail; pinned-menu actions fixed and regression-tested | Done |
-| M29 | Merge the Mica redesign into `main` and prepare CarDash 1.3.0 | Done |
+| M29 | Merge the Mica redesign into `main` and publish CarDash 1.3.0 | Done |
+| M30 | CarDash 1.3.1 readability pass: 1.12× interface text scale with an 18 sp caption floor; fit adjustments for Car data header and Accent selector; refreshed screenshots | Done |
 
 ## 5. Verification checklist
 
@@ -105,7 +106,7 @@ android/app/src/main/kotlin/com/wasp/cardash_launcher/
 - [x] Flutter-rendered screenshots in `docs/screenshots/`: Home dark/light, compact 1024×600 Home (16 buttons) and Settings Hub, Settings Hub/General/Home buttons/Car data/Media/Security/Updates, All Apps, App Picker, Bluetooth picker, pinned menu/icon picker, PIN lock/setup and night screen.
 - [x] Fit checks during the redesign pass confirmed All Apps, Home buttons, PIN lock/setup, App Picker, Pinned menu/icon picker and Bluetooth picker render without overflow at 1024×600 and 1280×720.
 - [x] Jellyfin Dart code/tests, Kotlin playback service/bridge/reporter, manifest service/permissions, Gradle Media3 dependencies, strings/drawable and docs references removed.
-- [x] Universal release APK `1.3.0+32` built with JDK 21 and prepared for GitHub release `v1.3.0`.
+- [x] Universal release APK `1.3.1+33` built with JDK 21 and prepared for GitHub release `v1.3.1`.
 
 ## 6. Known limitations and risks
 
@@ -114,5 +115,5 @@ android/app/src/main/kotlin/com/wasp/cardash_launcher/
 3. **Notification access** is still user-granted and required for other apps’ now-playing title/progress; without it the media deck shows Nothing playing and media keys remain best-effort.
 4. **`QUERY_ALL_PACKAGES`** is acceptable for sideloaded launcher distribution but would need policy work for Play distribution.
 5. **PIN scope** is launcher cold-start only; it does not protect device data or replace Android keyguard.
-6. **16-button density** is the visual trade-off for the single-page launcher; tiles are `~178×160 dp` at 1280×800 and `~140×118 dp` at 1024×600 with 16 sp caption floors and 46 dp minimum transport keys.
+6. **16-button density** is the visual trade-off for the single-page launcher; tiles are `~178×160 dp` at 1280×800 and `~140×118 dp` at 1024×600 with 18 sp caption floors and 46 dp minimum transport keys.
 7. **Release deployment** still uses the documented debug keystore workflow; no signing/manifest/task-affinity changes were made.
