@@ -103,272 +103,309 @@ class _LockScreenState extends State<LockScreen>
       canPop: false,
       child: Scaffold(
         backgroundColor: colors.canvas,
-        body: DecoratedBox(
-          decoration: homeBackground(colors, Theme.of(context).brightness),
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: l.dp(40),
-                vertical: l.dp(32),
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: homeBackground(
+                  colors,
+                  Theme.of(context).brightness,
+                ),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(right: l.dp(36)),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              BrandDots(size: l.dp(10), gap: l.dp(7)),
-                              SizedBox(width: l.dp(14)),
-                              Text(
-                                'CarDash',
-                                style: TextStyle(
-                                  fontFamily: 'Manrope',
-                                  fontSize: l.sp(28),
-                                  fontWeight: FontWeight.w700,
-                                  fontVariations: const [
-                                    FontVariation('wght', 700),
-                                  ],
-                                  letterSpacing: l.sp(-0.4),
-                                  color: colors.inkMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Spacer(),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              time,
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: l.sp(146),
-                                fontWeight: FontWeight.w800,
-                                fontVariations: const [
-                                  FontVariation('wght', 800),
-                                ],
-                                height: 0.84,
-                                letterSpacing: l.sp(-6.2),
-                                color: colors.ink,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: l.dp(14)),
-                          Text(
-                            date,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: l.sp(30),
-                              fontWeight: FontWeight.w600,
-                              fontVariations: const [
-                                FontVariation('wght', 600),
-                              ],
-                              color: colors.inkMuted,
-                            ),
-                          ),
-                          if (temperatureText != null) ...[
-                            SizedBox(height: l.dp(12)),
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: l.dp(15),
-                                vertical: l.dp(6),
-                              ),
-                              decoration: colors.flatSurface(
-                                radius: l.dp(12),
-                                borderWidth: l.dp(1.25),
-                                stroke: colors.borderStrong,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  AppIcon(
-                                    'assets/icons/thermometer.svg',
-                                    size: l.dp(24),
-                                    color: colors.inkMuted,
-                                  ),
-                                  SizedBox(width: l.dp(8)),
-                                  Text(
-                                    temperatureText,
-                                    style: TextStyle(
-                                      fontFamily: 'Manrope',
-                                      fontSize: l.sp(24),
-                                      fontWeight: FontWeight.w700,
-                                      fontVariations: const [
-                                        FontVariation('wght', 700),
-                                      ],
-                                      color: colors.ink,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                          const Spacer(),
-                          Text(
-                            'PIN is requested once on cold start.',
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: l.sp(18),
-                              fontWeight: FontWeight.w500,
-                              fontVariations: const [
-                                FontVariation('wght', 500),
-                              ],
-                              color: colors.inkDim,
-                            ),
-                          ),
-                        ],
-                      ),
+            ),
+            Positioned(
+              top: -220,
+              left: -180,
+              child: IgnorePointer(
+                child: Container(
+                  width: 680,
+                  height: 680,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        colors.accent.withValues(
+                          alpha: Theme.of(context).brightness == Brightness.dark
+                              ? 0.08
+                              : 0.05,
+                        ),
+                        colors.accent.withValues(alpha: 0),
+                      ],
                     ),
                   ),
-                  SizedBox(
-                    width: l.dp(520),
-                    child: CockpitPanel(
-                      radius: 24,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: l.dp(26),
-                        vertical: l.dp(20),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  'Enter PIN',
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: l.dp(40),
+                  vertical: l.dp(32),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(right: l.dp(36)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                BrandDots(size: l.dp(10), gap: l.dp(7)),
+                                SizedBox(width: l.dp(14)),
+                                Text(
+                                  'CarDash',
                                   style: TextStyle(
                                     fontFamily: 'Manrope',
-                                    fontSize: l.sp(30),
+                                    fontSize: l.sp(28),
                                     fontWeight: FontWeight.w700,
                                     fontVariations: const [
                                       FontVariation('wght', 700),
                                     ],
-                                    letterSpacing: l.sp(-0.5),
-                                    color: colors.ink,
+                                    letterSpacing: l.sp(-0.4),
+                                    color: colors.inkMuted,
                                   ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                time,
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: l.sp(146),
+                                  fontWeight: FontWeight.w800,
+                                  fontVariations: const [
+                                    FontVariation('wght', 800),
+                                  ],
+                                  height: 0.84,
+                                  letterSpacing: l.sp(-6.2),
+                                  color: colors.ink,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
                               ),
+                            ),
+                            SizedBox(height: l.dp(14)),
+                            Text(
+                              date,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: l.sp(30),
+                                fontWeight: FontWeight.w600,
+                                fontVariations: const [
+                                  FontVariation('wght', 600),
+                                ],
+                                color: colors.inkMuted,
+                              ),
+                            ),
+                            if (temperatureText != null) ...[
+                              SizedBox(height: l.dp(12)),
                               Container(
-                                width: l.dp(44),
-                                height: l.dp(44),
-                                decoration: BoxDecoration(
-                                  color: colors.accentSoft,
-                                  borderRadius: BorderRadius.circular(l.dp(12)),
-                                  border: Border.all(
-                                    color: colors.accent.withValues(alpha: 0.2),
-                                    width: l.dp(1.25),
-                                  ),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: l.dp(15),
+                                  vertical: l.dp(6),
                                 ),
-                                alignment: Alignment.center,
-                                child: AppIcon(
-                                  'assets/icons/lock.svg',
-                                  size: l.dp(23),
-                                  color: colors.accent,
+                                decoration: colors.flatSurface(
+                                  radius: 999,
+                                  borderWidth: l.dp(1.0),
+                                  stroke: colors.borderStrong,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AppIcon(
+                                      'assets/icons/thermometer.svg',
+                                      size: l.dp(22),
+                                      color: colors.accent,
+                                    ),
+
+                                    SizedBox(width: l.dp(8)),
+                                    Text(
+                                      temperatureText,
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: l.sp(24),
+                                        fontWeight: FontWeight.w700,
+                                        fontVariations: const [
+                                          FontVariation('wght', 700),
+                                        ],
+                                        color: colors.ink,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
-                          ),
-                          SizedBox(height: l.dp(18)),
-                          Center(
-                            child: AnimatedBuilder(
-                              animation: _shake,
-                              builder: (context, child) {
-                                final progress = _shake.value;
-                                final offset =
-                                    math.sin(progress * math.pi * 6) *
-                                    l.dp(9) *
-                                    (1 - progress);
-                                return Transform.translate(
-                                  offset: Offset(offset, 0),
-                                  child: child,
-                                );
-                              },
-                              child: PinDots(
-                                length: 4,
-                                filled: _pin.length,
-                                error: error != null,
+                            const Spacer(),
+                            Text(
+                              'PIN is requested once on cold start.',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: l.sp(18),
+                                fontWeight: FontWeight.w500,
+                                fontVariations: const [
+                                  FontVariation('wght', 500),
+                                ],
+                                color: colors.inkDim,
                               ),
                             ),
-                          ),
-                          SizedBox(height: l.dp(8)),
-                          SizedBox(
-                            height: l.dp(26),
-                            child: Center(
-                              child: _busy
-                                  ? Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        SizedBox(
-                                          width: l.dp(17),
-                                          height: l.dp(17),
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: colors.accent,
-                                          ),
-                                        ),
-                                        SizedBox(width: l.dp(8)),
-                                        Text(
-                                          'Checking…',
-                                          style: TextStyle(
-                                            fontFamily: 'Manrope',
-                                            fontSize: l.sp(17),
-                                            fontWeight: FontWeight.w500,
-                                            fontVariations: const [
-                                              FontVariation('wght', 500),
-                                            ],
-                                            color: colors.inkMuted,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : error != null
-                                  ? Text(
-                                      error,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily: 'Manrope',
-                                        fontSize: l.sp(17),
-                                        fontWeight: FontWeight.w600,
-                                        fontVariations: const [
-                                          FontVariation('wght', 600),
-                                        ],
-                                        color: colors.danger,
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                          ),
-                          SizedBox(height: l.dp(6)),
-                          Expanded(
-                            child: PinKeypad(
-                              enabled: !_busy && !lock.isCoolingDown,
-                              onDigit: _onDigit,
-                              onBackspace: _onBackspace,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    SizedBox(
+                      width: l.dp(520),
+                      child: CockpitPanel(
+                        radius: 24,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: l.dp(26),
+                          vertical: l.dp(20),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'Enter PIN',
+                                    style: TextStyle(
+                                      fontFamily: 'Manrope',
+                                      fontSize: l.sp(30),
+                                      fontWeight: FontWeight.w700,
+                                      fontVariations: const [
+                                        FontVariation('wght', 700),
+                                      ],
+                                      letterSpacing: l.sp(-0.5),
+                                      color: colors.ink,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  width: l.dp(44),
+                                  height: l.dp(44),
+                                  decoration: BoxDecoration(
+                                    color: colors.accentSoft,
+                                    borderRadius: BorderRadius.circular(
+                                      l.dp(12),
+                                    ),
+                                    border: Border.all(
+                                      color: colors.accent.withValues(
+                                        alpha: 0.2,
+                                      ),
+                                      width: l.dp(1.25),
+                                    ),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: AppIcon(
+                                    'assets/icons/lock.svg',
+                                    size: l.dp(23),
+                                    color: colors.accent,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: l.dp(18)),
+                            Center(
+                              child: AnimatedBuilder(
+                                animation: _shake,
+                                builder: (context, child) {
+                                  final progress = _shake.value;
+                                  final offset =
+                                      math.sin(progress * math.pi * 6) *
+                                      l.dp(9) *
+                                      (1 - progress);
+                                  return Transform.translate(
+                                    offset: Offset(offset, 0),
+                                    child: child,
+                                  );
+                                },
+                                child: PinDots(
+                                  length: 4,
+                                  filled: _pin.length,
+                                  error: error != null,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: l.dp(8)),
+                            SizedBox(
+                              height: l.dp(26),
+                              child: Center(
+                                child: _busy
+                                    ? Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          SizedBox(
+                                            width: l.dp(17),
+                                            height: l.dp(17),
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: colors.accent,
+                                            ),
+                                          ),
+                                          SizedBox(width: l.dp(8)),
+                                          Text(
+                                            'Checking…',
+                                            style: TextStyle(
+                                              fontFamily: 'Manrope',
+                                              fontSize: l.sp(17),
+                                              fontWeight: FontWeight.w500,
+                                              fontVariations: const [
+                                                FontVariation('wght', 500),
+                                              ],
+                                              color: colors.inkMuted,
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    : error != null
+                                    ? Text(
+                                        error,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily: 'Manrope',
+                                          fontSize: l.sp(17),
+                                          fontWeight: FontWeight.w600,
+                                          fontVariations: const [
+                                            FontVariation('wght', 600),
+                                          ],
+                                          color: colors.danger,
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                            ),
+                            SizedBox(height: l.dp(6)),
+                            Expanded(
+                              child: PinKeypad(
+                                enabled: !_busy && !lock.isCoolingDown,
+                                onDigit: _onDigit,
+                                onBackspace: _onBackspace,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

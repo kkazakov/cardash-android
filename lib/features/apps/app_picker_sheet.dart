@@ -75,8 +75,9 @@ class _AppPickerSheetState extends State<AppPickerSheet>
       radius: 24,
       color: colors.surface,
       borderColor: colors.borderStrong,
-      borderWidth: 1.25,
+      borderWidth: 1.0,
       padding: EdgeInsets.all(l.dp(20)),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -200,14 +201,14 @@ class _AppPickerSheetState extends State<AppPickerSheet>
                   vertical: l.dp(13),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(l.dp(14)),
+                  borderRadius: BorderRadius.circular(999),
                   borderSide: BorderSide(
                     color: colors.borderStrong,
-                    width: l.dp(1.25),
+                    width: l.dp(1.0),
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(l.dp(14)),
+                  borderRadius: BorderRadius.circular(999),
                   borderSide: BorderSide(
                     color: colors.accent,
                     width: l.dp(1.5),
@@ -348,8 +349,9 @@ class _AppPickerSheetState extends State<AppPickerSheet>
                             ),
                             decoration: BoxDecoration(
                               color: colors.accent,
-                              borderRadius: BorderRadius.circular(l.dp(8)),
+                              borderRadius: BorderRadius.circular(999),
                             ),
+
                             child: Text(
                               'Current',
                               maxLines: 1,

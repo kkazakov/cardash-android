@@ -4,9 +4,9 @@ import '../theme/app_colors.dart';
 import '../theme/layout_scale.dart';
 import 'pressable.dart';
 
-/// The core surface of the Mica system: passive panels stay flat with a
-/// hairline edge; raised interactive surfaces get the mica sheen, a short
-/// shadow and an optional accent halo when selected.
+/// Architectural cockpit panel: passive plinths stay calm with a 1 dp hairline
+/// and satin vertical depth; raised touch surfaces add a crisp top-edge
+/// specular rim, grounded depth shadow and optional accent halo.
 class CockpitPanel extends StatelessWidget {
   const CockpitPanel({
     super.key,
@@ -15,14 +15,14 @@ class CockpitPanel extends StatelessWidget {
     this.radius = 20,
     this.color,
     this.borderColor,
-    this.borderWidth = 1.25,
+    this.borderWidth = 1.0,
     this.raised = false,
     this.showShadow = true,
     this.glowColor,
     this.onTap,
     this.onLongPress,
     this.semanticLabel,
-    this.pressedScale = 0.985,
+    this.pressedScale = 0.982,
   });
 
   final Widget child;
@@ -60,12 +60,45 @@ class CockpitPanel extends StatelessWidget {
             fill: color,
             stroke: borderColor,
           );
-    final content = Container(
+    final rimColor = glowColor != null
+        ? glowColor!.withValues(alpha: colors.isDark ? 0.55 : 0.4)
+        : colors.topHighlight;
+    final inner = Padding(
       padding: padding ?? EdgeInsets.all(l.dp(20)),
-      decoration: decoration,
-      clipBehavior: Clip.antiAlias,
       child: child,
     );
+    final content = Container(
+      decoration: decoration,
+      clipBehavior: Clip.antiAlias,
+      child: raised
+          ? Stack(
+              fit: StackFit.passthrough,
+              children: [
+                inner,
+                Positioned(
+                  top: 0,
+                  left: r * 0.65,
+                  right: r * 0.65,
+                  height: 1,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            rimColor.withValues(alpha: 0),
+                            rimColor,
+                            rimColor.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : inner,
+    );
+
     if (onTap == null && onLongPress == null) return content;
     return Pressable(
       onTap: onTap,

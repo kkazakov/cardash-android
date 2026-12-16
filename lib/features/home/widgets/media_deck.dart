@@ -94,6 +94,7 @@ class _MediaDeckState extends State<MediaDeck> {
         final stepHeight = math.max(46.0, 64 * s);
 
         return CockpitPanel(
+          radius: 22,
           padding: EdgeInsets.symmetric(horizontal: 20 * s, vertical: 16 * s),
           child: Center(
             child: SizedBox(
@@ -121,22 +122,55 @@ class _MediaDeckState extends State<MediaDeck> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    kicker,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontFamily: 'Manrope',
-                                      fontSize: LayoutScale.scaledFont(17, s),
-                                      fontWeight: FontWeight.w700,
-                                      fontVariations: const [
-                                        FontVariation('wght', 700),
+                                  Row(
+                                    children: [
+                                      if (hasTitle) ...[
+                                        Container(
+                                          width: 7 * s,
+                                          height: 7 * s,
+                                          decoration: BoxDecoration(
+                                            color: widget.isMusicPlaying
+                                                ? colors.accent
+                                                : colors.inkDim,
+                                            shape: BoxShape.circle,
+                                            boxShadow: widget.isMusicPlaying
+                                                ? [
+                                                    BoxShadow(
+                                                      color: colors.accent
+                                                          .withValues(
+                                                            alpha: 0.55,
+                                                          ),
+                                                      blurRadius: 6 * s,
+                                                    ),
+                                                  ]
+                                                : null,
+                                          ),
+                                        ),
+                                        SizedBox(width: 7 * s),
                                       ],
-                                      height: 1.1,
-                                      color: hasTitle
-                                          ? colors.accent
-                                          : colors.inkMuted,
-                                    ),
+                                      Flexible(
+                                        child: Text(
+                                          kicker,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: 'Manrope',
+                                            fontSize: LayoutScale.scaledFont(
+                                              17,
+                                              s,
+                                            ),
+                                            fontWeight: FontWeight.w700,
+                                            fontVariations: const [
+                                              FontVariation('wght', 700),
+                                            ],
+                                            height: 1.1,
+                                            color: hasTitle
+                                                ? colors.accent
+                                                : colors.inkMuted,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                   SizedBox(height: 4 * s),
                                   SizedBox(
@@ -217,22 +251,33 @@ class _MediaDeckState extends State<MediaDeck> {
                                     colors: [
                                       Color.alphaBlend(
                                         Colors.white.withValues(
-                                          alpha: colors.isDark ? 0.14 : 0.12,
+                                          alpha: colors.isDark ? 0.20 : 0.16,
                                         ),
                                         colors.accent,
                                       ),
                                       colors.accent,
+                                      Color.alphaBlend(
+                                        Colors.black.withValues(alpha: 0.10),
+                                        colors.accent,
+                                      ),
                                     ],
+                                    stops: const [0, 0.55, 1],
                                   ),
                                   shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white.withValues(
+                                      alpha: colors.isDark ? 0.24 : 0.18,
+                                    ),
+                                    width: math.max(1, 1.2 * s),
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
                                       color: colors.accent.withValues(
-                                        alpha: colors.isDark ? 0.26 : 0.20,
+                                        alpha: colors.isDark ? 0.36 : 0.26,
                                       ),
-                                      blurRadius: 18 * s,
-                                      spreadRadius: -3,
-                                      offset: Offset(0, 5 * s),
+                                      blurRadius: 24 * s,
+                                      spreadRadius: -4,
+                                      offset: Offset(0, 6 * s),
                                     ),
                                   ],
                                 ),
@@ -463,8 +508,8 @@ class _MediaDeckState extends State<MediaDeck> {
                                               data: SliderTheme.of(context)
                                                   .copyWith(
                                                     trackHeight: math.max(
-                                                      6,
-                                                      8 * s,
+                                                      7,
+                                                      10 * s,
                                                     ),
                                                     thumbShape:
                                                         RoundSliderThumbShape(
@@ -473,18 +518,24 @@ class _MediaDeckState extends State<MediaDeck> {
                                                                 9,
                                                                 12 * s,
                                                               ),
+                                                          elevation: 2,
                                                         ),
                                                     overlayShape:
                                                         RoundSliderOverlayShape(
                                                           overlayRadius: math
                                                               .max(18, 20 * s),
                                                         ),
-                                                    thumbColor: colors.accent,
+                                                    thumbColor: colors.isDark
+                                                        ? colors.ink
+                                                        : colors.accent,
                                                     activeTrackColor:
                                                         colors.accent,
                                                     inactiveTrackColor:
-                                                        colors.borderStrong,
+                                                        colors.isDark
+                                                        ? colors.surfaceLayer
+                                                        : colors.border,
                                                   ),
+
                                               child: Slider(
                                                 value: displayValue,
                                                 min: 0,
@@ -581,25 +632,39 @@ class _CoverArt extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        gradient: RadialGradient(
+          center: const Alignment(-0.35, -0.35),
+          radius: 1.15,
           colors: [
             Color.alphaBlend(
-              colors.accent.withValues(alpha: hasTitle ? 0.22 : 0.08),
+              colors.accent.withValues(
+                alpha: hasTitle ? (colors.isDark ? 0.30 : 0.22) : 0.08,
+              ),
               colors.surfaceLayer,
             ),
             colors.surfaceLayer,
             colors.surfaceStrong,
           ],
+          stops: const [0, 0.58, 1],
         ),
-        borderRadius: BorderRadius.circular(18 * scale),
+        borderRadius: BorderRadius.circular(22 * scale),
         border: Border.all(
           color: hasTitle
-              ? colors.accent.withValues(alpha: 0.22)
-              : colors.border,
-          width: math.max(1, 1.25 * scale),
+              ? colors.accent.withValues(alpha: colors.isDark ? 0.32 : 0.24)
+              : colors.borderStrong,
+          width: math.max(1, 1.0 * scale),
         ),
+        boxShadow: hasTitle
+            ? [
+                BoxShadow(
+                  color: colors.accent.withValues(
+                    alpha: colors.isDark ? 0.16 : 0.10,
+                  ),
+                  blurRadius: 18 * scale,
+                  spreadRadius: -4,
+                ),
+              ]
+            : null,
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -680,20 +745,34 @@ class _CircleControlButton extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
               colors: [
                 Color.alphaBlend(
-                  Colors.white.withValues(alpha: colors.isDark ? 0.055 : 0.55),
+                  Colors.white.withValues(alpha: colors.isDark ? 0.08 : 0.85),
                   colors.surfaceStrong,
                 ),
                 colors.surfaceStrong,
+                Color.alphaBlend(
+                  Colors.black.withValues(alpha: colors.isDark ? 0.18 : 0.04),
+                  colors.surfaceStrong,
+                ),
               ],
+              stops: const [0, 0.45, 1],
             ),
             border: Border.all(
               color: colors.borderStrong,
-              width: math.max(1, 1.25 * scale),
+              width: math.max(1, 1.0 * scale),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.shadow.withValues(
+                  alpha: colors.isDark ? 0.32 : 0.06,
+                ),
+                blurRadius: 10 * scale,
+                offset: Offset(0, 3 * scale),
+              ),
+            ],
           ),
           alignment: Alignment.center,
           child: AppIcon(asset, size: iconSize, color: colors.ink),
@@ -731,10 +810,11 @@ class _StepControlButton extends StatelessWidget {
         width: width,
         height: height,
         decoration: colors.raisedSurface(
-          radius: math.max(10, 12 * scale),
-          borderWidth: math.max(1, 1.25 * scale),
+          radius: 999,
+          borderWidth: math.max(1, 1.0 * scale),
           shadowed: false,
         ),
+
         alignment: Alignment.center,
         child: Icon(icon, size: math.max(24, 28 * scale), color: colors.ink),
       ),

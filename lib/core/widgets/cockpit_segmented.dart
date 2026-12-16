@@ -62,16 +62,29 @@ class CockpitSegmented extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: l.dp(12)),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? colors.accent : Colors.transparent,
+            gradient: isSelected
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color.alphaBlend(
+                        Colors.white.withValues(alpha: 0.15),
+                        colors.accent,
+                      ),
+                      colors.accent,
+                    ],
+                  )
+                : null,
             borderRadius: BorderRadius.circular(l.dp(10)),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
                       color: colors.accent.withValues(
-                        alpha: colors.isDark ? 0.18 : 0.14,
+                        alpha: colors.isDark ? 0.24 : 0.18,
                       ),
-                      blurRadius: l.dp(10),
+                      blurRadius: l.dp(12),
                       spreadRadius: -2,
+                      offset: Offset(0, l.dp(2)),
                     ),
                   ]
                 : null,
@@ -130,10 +143,16 @@ class CockpitSegmented extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(l.dp(4)),
         decoration: BoxDecoration(
-          color: colors.surfaceLayer,
+          color: colors.isDark
+              ? Color.alphaBlend(
+                  Colors.black.withValues(alpha: 0.35),
+                  colors.surface,
+                )
+              : colors.surfaceLayer,
           borderRadius: BorderRadius.circular(l.dp(14)),
-          border: Border.all(color: colors.border, width: l.dp(1.25)),
+          border: Border.all(color: colors.borderStrong, width: l.dp(1.0)),
         ),
+
         child: Row(
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
           children: items,

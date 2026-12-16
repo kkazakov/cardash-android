@@ -38,13 +38,28 @@ class SecuritySettingsScreen extends StatelessWidget {
                     width: l.dp(64),
                     height: l.dp(64),
                     decoration: BoxDecoration(
-                      color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(l.dp(16)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.alphaBlend(
+                            colors.accent.withValues(
+                              alpha: colors.isDark ? 0.22 : 0.14,
+                            ),
+                            colors.accentSoft,
+                          ),
+                          colors.accentSoft,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(l.dp(18)),
                       border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.18),
-                        width: l.dp(1.25),
+                        color: colors.accent.withValues(
+                          alpha: colors.isDark ? 0.30 : 0.22,
+                        ),
+                        width: l.dp(1.0),
                       ),
                     ),
+
                     alignment: Alignment.center,
                     child: AppIcon(
                       'assets/icons/lock.svg',

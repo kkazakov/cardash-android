@@ -91,12 +91,13 @@ class _StatusRibbonState extends State<StatusRibbon> {
     return SizedBox(
       height: l.ribbonHeight,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
+        padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
         decoration: colors.flatSurface(
-          radius: l.dp(18),
-          borderWidth: l.dp(1.25),
+          radius: 999,
+          borderWidth: l.dp(1.0),
           stroke: colors.borderStrong,
         ),
+
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

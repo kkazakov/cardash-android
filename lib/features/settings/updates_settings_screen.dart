@@ -47,17 +47,33 @@ class UpdatesSettingsScreen extends StatelessWidget {
                     width: l.dp(64),
                     height: l.dp(64),
                     decoration: BoxDecoration(
-                      color: available
-                          ? colors.accentSoft
-                          : colors.surfaceLayer,
-                      borderRadius: BorderRadius.circular(l.dp(16)),
+                      gradient: available
+                          ? LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color.alphaBlend(
+                                  colors.accent.withValues(
+                                    alpha: colors.isDark ? 0.22 : 0.14,
+                                  ),
+                                  colors.accentSoft,
+                                ),
+                                colors.accentSoft,
+                              ],
+                            )
+                          : null,
+                      color: available ? null : colors.surfaceLayer,
+                      borderRadius: BorderRadius.circular(l.dp(18)),
                       border: Border.all(
                         color: available
-                            ? colors.accent.withValues(alpha: 0.18)
-                            : colors.border,
-                        width: l.dp(1.25),
+                            ? colors.accent.withValues(
+                                alpha: colors.isDark ? 0.30 : 0.22,
+                              )
+                            : colors.borderStrong,
+                        width: l.dp(1.0),
                       ),
                     ),
+
                     alignment: Alignment.center,
                     child: AppIcon(
                       available

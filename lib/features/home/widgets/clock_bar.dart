@@ -77,16 +77,33 @@ class _ClockBarState extends State<ClockBar> {
           maxLines: 1,
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontSize: l.sp(82),
+            fontSize: l.sp(84),
             fontWeight: FontWeight.w800,
             fontVariations: const [FontVariation('wght', 800)],
             height: 0.86,
-            letterSpacing: l.sp(-3.4),
+            letterSpacing: l.sp(-3.6),
             color: colors.ink,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         SizedBox(width: l.dp(20)),
+        Container(
+          width: l.dp(1.5),
+          height: l.dp(46),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                colors.borderStrong.withValues(alpha: 0),
+                colors.borderStrong,
+                colors.borderStrong.withValues(alpha: 0),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(width: l.dp(18)),
         Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,10 +115,11 @@ class _ClockBarState extends State<ClockBar> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontSize: l.sp(23),
+                fontSize: l.sp(22),
                 fontWeight: FontWeight.w600,
                 fontVariations: const [FontVariation('wght', 600)],
                 height: 1.1,
+                letterSpacing: l.sp(-0.2),
                 color: colors.inkMuted,
               ),
             ),
@@ -112,15 +130,15 @@ class _ClockBarState extends State<ClockBar> {
                     widget.temperatureSemanticLabel ?? widget.temperatureText,
                 child: Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: l.dp(12),
+                    horizontal: l.dp(13),
                     vertical: l.dp(4),
                   ),
                   decoration: BoxDecoration(
                     color: alert ? colors.dangerSoft : colors.surface,
-                    borderRadius: BorderRadius.circular(l.dp(10)),
+                    borderRadius: BorderRadius.circular(999),
                     border: Border.all(
                       color: alert ? colors.danger : colors.borderStrong,
-                      width: l.dp(1.25),
+                      width: l.dp(1.0),
                     ),
                   ),
                   child: Row(
@@ -128,8 +146,8 @@ class _ClockBarState extends State<ClockBar> {
                     children: [
                       AppIcon(
                         'assets/icons/thermometer.svg',
-                        size: l.dp(18),
-                        color: alert ? colors.danger : colors.inkMuted,
+                        size: l.dp(17),
+                        color: alert ? colors.danger : colors.accent,
                       ),
                       SizedBox(width: l.dp(6)),
                       Text(
@@ -137,7 +155,7 @@ class _ClockBarState extends State<ClockBar> {
                         maxLines: 1,
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontSize: l.sp(20),
+                          fontSize: l.sp(19),
                           fontWeight: FontWeight.w700,
                           fontVariations: const [FontVariation('wght', 700)],
                           height: 1.05,

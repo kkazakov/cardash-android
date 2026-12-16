@@ -36,19 +36,32 @@ class AppChip extends StatelessWidget {
         seed.codeUnits.fold<int>(0, (sum, unit) => sum + unit) %
         AccentChoice.values.length;
     final tint = AccentChoice.values[index];
+    final accent = tint.accentFor(brightness);
+    final soft = tint.softFor(brightness);
+    final isDark = brightness == Brightness.dark;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: tint.softFor(brightness),
-        borderRadius: BorderRadius.circular(size * 0.24),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(
+              accent.withValues(alpha: isDark ? 0.22 : 0.14),
+              soft,
+            ),
+            soft,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(size * 0.28),
+        border: Border.all(
+          color: accent.withValues(alpha: isDark ? 0.28 : 0.20),
+          width: 1,
+        ),
       ),
       alignment: Alignment.center,
-      child: AppIcon(
-        fallbackIconAsset,
-        size: size * 0.54,
-        color: tint.accentFor(brightness),
-      ),
+      child: AppIcon(fallbackIconAsset, size: size * 0.52, color: accent),
     );
   }
 }

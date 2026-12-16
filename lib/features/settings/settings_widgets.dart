@@ -31,11 +31,28 @@ class SettingsIconChip extends StatelessWidget {
       width: chip,
       height: chip,
       decoration: BoxDecoration(
-        color: accent ? colors.accentSoft : colors.surfaceLayer,
-        borderRadius: BorderRadius.circular(chip * 0.24),
+        gradient: accent
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(
+                    colors.accent.withValues(
+                      alpha: colors.isDark ? 0.22 : 0.14,
+                    ),
+                    colors.accentSoft,
+                  ),
+                  colors.accentSoft,
+                ],
+              )
+            : null,
+        color: accent ? null : colors.surfaceLayer,
+        borderRadius: BorderRadius.circular(chip * 0.28),
         border: Border.all(
-          color: accent ? colors.accent.withValues(alpha: 0.18) : colors.border,
-          width: l.dp(1.25),
+          color: accent
+              ? colors.accent.withValues(alpha: colors.isDark ? 0.30 : 0.22)
+              : colors.borderStrong,
+          width: l.dp(1.0),
         ),
       ),
       alignment: Alignment.center,
@@ -148,6 +165,7 @@ class SettingsHubTile extends StatelessWidget {
     required this.onTap,
     this.dotColor,
     this.badge,
+    this.toneColor,
   });
 
   final String title;
@@ -156,20 +174,46 @@ class SettingsHubTile extends StatelessWidget {
   final VoidCallback onTap;
   final Color? dotColor;
   final String? badge;
+  final Color? toneColor;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.layout;
+    final tone = toneColor ?? colors.accent;
+    final plateBg = Color.alphaBlend(
+      tone.withValues(alpha: colors.isDark ? 0.18 : 0.13),
+      colors.surfaceLayer,
+    );
     return CockpitPanel(
       raised: true,
       onTap: onTap,
       semanticLabel: '$title. $subtitle',
       padding: EdgeInsets.all(l.dp(22)),
-      radius: 20,
+      radius: 22,
       child: Stack(
         fit: StackFit.expand,
         children: [
+          Positioned(
+            top: -l.dp(50),
+            left: -l.dp(40),
+            width: l.dp(220),
+            height: l.dp(180),
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment.topLeft,
+                    radius: 0.9,
+                    colors: [
+                      tone.withValues(alpha: colors.isDark ? 0.09 : 0.06),
+                      tone.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
           Positioned(
             right: l.dp(4),
             bottom: l.dp(4),
@@ -177,9 +221,7 @@ class SettingsHubTile extends StatelessWidget {
               child: AppIcon(
                 iconAsset,
                 size: l.dp(116),
-                color: colors.accent.withValues(
-                  alpha: colors.isDark ? 0.055 : 0.065,
-                ),
+                color: tone.withValues(alpha: colors.isDark ? 0.055 : 0.065),
               ),
             ),
           ),
@@ -192,19 +234,27 @@ class SettingsHubTile extends StatelessWidget {
                     width: l.dp(64),
                     height: l.dp(64),
                     decoration: BoxDecoration(
-                      color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(l.dp(16)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.alphaBlend(
+                            tone.withValues(alpha: colors.isDark ? 0.16 : 0.10),
+                            plateBg,
+                          ),
+                          plateBg,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(l.dp(18)),
                       border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.18),
-                        width: l.dp(1.25),
+                        color: tone.withValues(
+                          alpha: colors.isDark ? 0.30 : 0.22,
+                        ),
+                        width: l.dp(1.0),
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: AppIcon(
-                      iconAsset,
-                      size: l.dp(34),
-                      color: colors.accent,
-                    ),
+                    child: AppIcon(iconAsset, size: l.dp(34), color: tone),
                   ),
                   const Spacer(),
                   Container(
@@ -214,8 +264,8 @@ class SettingsHubTile extends StatelessWidget {
                       color: colors.surfaceLayer,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: colors.border,
-                        width: l.dp(1.25),
+                        color: colors.borderStrong,
+                        width: l.dp(1.0),
                       ),
                     ),
                     alignment: Alignment.center,
@@ -252,6 +302,12 @@ class SettingsHubTile extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: dotColor,
                         shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: dotColor!.withValues(alpha: 0.55),
+                            blurRadius: l.dp(6),
+                          ),
+                        ],
                       ),
                     ),
                     SizedBox(width: l.dp(8)),
@@ -275,12 +331,12 @@ class SettingsHubTile extends StatelessWidget {
                     SizedBox(width: l.dp(8)),
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: l.dp(9),
+                        horizontal: l.dp(10),
                         vertical: l.dp(3),
                       ),
                       decoration: BoxDecoration(
                         color: colors.warning.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(l.dp(8)),
+                        borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: colors.warning.withValues(alpha: 0.35),
                           width: l.dp(1),

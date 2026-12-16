@@ -125,9 +125,11 @@ class LaunchTile extends StatelessWidget {
     final category = _categoryTone();
     Color glyphColor;
     Color chipFill;
+    Color? plateTone;
     if (active) {
       glyphColor = colors.accentInk;
       chipFill = colors.accent;
+      plateTone = colors.accent;
     } else if (placeholder) {
       glyphColor = colors.inkMuted;
       chipFill = colors.surfaceLayer;
@@ -136,8 +138,9 @@ class LaunchTile extends StatelessWidget {
       chipFill = colors.surfaceLayer;
     } else if (spec.iconAsset == 'assets/icons/music.svg') {
       glyphColor = colors.accent;
+      plateTone = colors.accent;
       chipFill = Color.alphaBlend(
-        glyphColor.withValues(alpha: colors.isDark ? 0.16 : 0.12),
+        glyphColor.withValues(alpha: colors.isDark ? 0.18 : 0.13),
         colors.surfaceLayer,
       );
     } else {
@@ -149,8 +152,9 @@ class LaunchTile extends StatelessWidget {
               ) %
               _fallbackTones.length];
       glyphColor = tone.accentFor(brightness);
+      plateTone = glyphColor;
       chipFill = Color.alphaBlend(
-        glyphColor.withValues(alpha: colors.isDark ? 0.16 : 0.12),
+        glyphColor.withValues(alpha: colors.isDark ? 0.18 : 0.13),
         colors.surfaceLayer,
       );
     }
@@ -175,8 +179,52 @@ class LaunchTile extends StatelessWidget {
       width: chipSize,
       height: chipSize,
       decoration: BoxDecoration(
-        color: chipFill,
-        borderRadius: BorderRadius.circular(chipSize * 0.24),
+        gradient: active
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.alphaBlend(
+                    Colors.white.withValues(alpha: 0.18),
+                    colors.accent,
+                  ),
+                  colors.accent,
+                ],
+              )
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(
+                    (plateTone ?? Colors.white).withValues(
+                      alpha: colors.isDark ? 0.14 : 0.08,
+                    ),
+                    chipFill,
+                  ),
+                  chipFill,
+                ],
+              ),
+        borderRadius: BorderRadius.circular(chipSize * 0.28),
+        border: Border.all(
+          color: active
+              ? Colors.white.withValues(alpha: 0.24)
+              : (plateTone != null
+                    ? plateTone.withValues(alpha: colors.isDark ? 0.30 : 0.22)
+                    : colors.borderStrong),
+          width: l.dp(1.0),
+        ),
+        boxShadow: active
+            ? [
+                BoxShadow(
+                  color: colors.accent.withValues(
+                    alpha: colors.isDark ? 0.36 : 0.24,
+                  ),
+                  blurRadius: l.dp(18),
+                  spreadRadius: -4,
+                  offset: Offset(0, l.dp(4)),
+                ),
+              ]
+            : null,
       ),
       alignment: Alignment.center,
       child: iconWidget,
@@ -271,7 +319,12 @@ class LaunchTile extends StatelessWidget {
         : EdgeInsets.symmetric(horizontal: l.dp(10), vertical: l.dp(12));
 
     final r = l.dp(radius);
-    final Container inner;
+    final rimColor = active
+        ? colors.accent.withValues(alpha: colors.isDark ? 0.65 : 0.45)
+        : (plateTone != null
+              ? plateTone.withValues(alpha: colors.isDark ? 0.28 : 0.18)
+              : colors.topHighlight);
+    final Widget inner;
     if (placeholder) {
       inner = Container(
         padding: padding,
@@ -284,16 +337,73 @@ class LaunchTile extends StatelessWidget {
       );
     } else {
       inner = Container(
-        padding: padding,
         decoration: colors.raisedSurface(
           radius: r,
-          borderWidth: l.dp(active ? 1.5 : 1.25),
+          borderWidth: l.dp(active ? 1.5 : 1.0),
           fill: active ? colors.accentSoft : null,
           stroke: active ? colors.accent : null,
           glow: active ? colors.accent : null,
         ),
-        alignment: horizontal ? Alignment.centerLeft : Alignment.center,
-        child: body,
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (plateTone != null &&
+                (style == LaunchTileStyle.hero ||
+                    style == LaunchTileStyle.pilot ||
+                    active))
+              Positioned(
+                top: -l.dp(48),
+                left: -l.dp(24),
+                right: -l.dp(24),
+                height: l.dp(170),
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: Alignment.topCenter,
+                        radius: 0.95,
+                        colors: [
+                          plateTone.withValues(
+                            alpha: active
+                                ? (colors.isDark ? 0.22 : 0.14)
+                                : (colors.isDark ? 0.085 : 0.06),
+                          ),
+                          plateTone.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Padding(
+              padding: padding,
+              child: Align(
+                alignment: horizontal ? Alignment.centerLeft : Alignment.center,
+                child: body,
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: r * 0.65,
+              right: r * 0.65,
+              height: 1,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        rimColor.withValues(alpha: 0),
+                        rimColor,
+                        rimColor.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     }
 

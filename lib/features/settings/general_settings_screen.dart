@@ -307,14 +307,23 @@ class _ThemeChoiceCard extends StatelessWidget {
       pressedScale: 0.97,
       child: Container(
         height: l.dp(104),
-        decoration: BoxDecoration(
-          color: selected ? colors.accentSoft : colors.surfaceLayer,
-          borderRadius: BorderRadius.circular(l.dp(16)),
-          border: Border.all(
-            color: selected ? colors.accent : colors.border,
-            width: l.dp(selected ? 1.5 : 1.25),
-          ),
-        ),
+        decoration: selected
+            ? colors.raisedSurface(
+                radius: l.dp(16),
+                borderWidth: l.dp(1.5),
+                fill: colors.accentSoft,
+                stroke: colors.accent,
+                shadowed: false,
+                glow: colors.accent,
+              )
+            : BoxDecoration(
+                color: colors.surfaceLayer,
+                borderRadius: BorderRadius.circular(l.dp(16)),
+                border: Border.all(
+                  color: colors.borderStrong,
+                  width: l.dp(1.0),
+                ),
+              ),
         alignment: Alignment.center,
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -445,9 +454,24 @@ class _AccentSelector extends StatelessWidget {
                         border: Border.all(
                           color: choice == selected
                               ? colors.ink
-                              : colors.border,
-                          width: l.dp(choice == selected ? 2.25 : 1.25),
+                              : Colors.white.withValues(
+                                  alpha: colors.isDark ? 0.16 : 0.45,
+                                ),
+                          width: l.dp(choice == selected ? 2.5 : 1.25),
                         ),
+                        boxShadow: choice == selected
+                            ? [
+                                BoxShadow(
+                                  color: choice
+                                      .accentFor(brightness)
+                                      .withValues(
+                                        alpha: colors.isDark ? 0.40 : 0.30,
+                                      ),
+                                  blurRadius: l.dp(16),
+                                  spreadRadius: -2,
+                                ),
+                              ]
+                            : null,
                       ),
                       alignment: Alignment.center,
                       child: choice == selected
@@ -671,15 +695,16 @@ class _HomeRoleRow extends StatelessWidget {
           else if (isDefault)
             Container(
               height: l.dp(46),
-              padding: EdgeInsets.symmetric(horizontal: l.dp(16)),
+              padding: EdgeInsets.symmetric(horizontal: l.dp(18)),
               decoration: BoxDecoration(
                 color: colors.accentSoft,
-                borderRadius: BorderRadius.circular(l.dp(12)),
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: colors.accent.withValues(alpha: 0.25),
-                  width: l.dp(1.25),
+                  color: colors.accent.withValues(alpha: 0.30),
+                  width: l.dp(1.0),
                 ),
               ),
+
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

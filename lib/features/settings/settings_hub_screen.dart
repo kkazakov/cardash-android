@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_version.dart';
+import '../../core/theme/accent_choice.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/layout_scale.dart';
 import '../../core/theme/theme_controller.dart';
@@ -44,11 +45,13 @@ class SettingsHubScreen extends StatelessWidget {
         ? 'Connected · $speedText'
         : 'OBD-II · $speedText';
 
+    final brightness = Theme.of(context).brightness;
     final tiles = <Widget>[
       SettingsHubTile(
         title: 'General',
         subtitle: '$themeLabel theme · ${theme.accent.label} accent',
         iconAsset: 'assets/icons/sliders-horizontal.svg',
+        toneColor: context.colors.accent,
         onTap: () => _open(context, const GeneralSettingsScreen()),
       ),
       SettingsHubTile(
@@ -57,6 +60,7 @@ class SettingsHubScreen extends StatelessWidget {
             ? 'Notification access allowed'
             : 'Grant notification access',
         iconAsset: 'assets/icons/music.svg',
+        toneColor: AccentChoice.violet.accentFor(brightness),
         dotColor: system.hasMediaAccess ? context.colors.accent : null,
         onTap: () => _open(context, const MediaSettingsScreen()),
       ),
@@ -64,6 +68,7 @@ class SettingsHubScreen extends StatelessWidget {
         title: 'Car data',
         subtitle: carSubtitle,
         iconAsset: 'assets/icons/car.svg',
+        toneColor: AccentChoice.blue.accentFor(brightness),
         dotColor: obd.connected ? context.colors.accent : null,
         onTap: () => _open(context, const CarDataScreen()),
       ),
@@ -71,6 +76,7 @@ class SettingsHubScreen extends StatelessWidget {
         title: 'Security',
         subtitle: lock.pinSet ? 'PIN protection on' : 'Off',
         iconAsset: 'assets/icons/lock.svg',
+        toneColor: AccentChoice.rose.accentFor(brightness),
         dotColor: lock.pinSet ? context.colors.accent : null,
         onTap: () => _open(context, const SecuritySettingsScreen()),
       ),
@@ -81,6 +87,7 @@ class SettingsHubScreen extends StatelessWidget {
             ? '${update.latestVersion} ready'
             : null,
         iconAsset: 'assets/icons/cloud.svg',
+        toneColor: AccentChoice.amber.accentFor(brightness),
         dotColor: update.updateAvailable ? context.colors.warning : null,
         onTap: () => _open(context, const UpdatesSettingsScreen()),
       ),

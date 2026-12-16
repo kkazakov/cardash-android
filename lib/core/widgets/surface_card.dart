@@ -32,13 +32,13 @@ class SurfaceCard extends StatelessWidget {
     final decoration = showShadow
         ? colors.raisedSurface(
             radius: l.dp(radius),
-            borderWidth: l.dp(1.25),
+            borderWidth: l.dp(1.0),
             fill: color,
             stroke: borderColor,
           )
         : colors.flatSurface(
             radius: l.dp(radius),
-            borderWidth: l.dp(1.25),
+            borderWidth: l.dp(1.0),
             fill: color,
             stroke: borderColor,
           );

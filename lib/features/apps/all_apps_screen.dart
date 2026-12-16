@@ -110,14 +110,14 @@ class _AllAppsScreenState extends State<AllAppsScreen> {
                 vertical: l.dp(13),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(l.dp(14)),
+                borderRadius: BorderRadius.circular(999),
                 borderSide: BorderSide(
                   color: colors.borderStrong,
-                  width: l.dp(1.25),
+                  width: l.dp(1.0),
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(l.dp(14)),
+                borderRadius: BorderRadius.circular(999),
                 borderSide: BorderSide(color: colors.accent, width: l.dp(1.5)),
               ),
             ),
@@ -306,17 +306,18 @@ class _AppDeckCard extends StatelessWidget {
                   SizedBox(height: l.dp(5)),
                   Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: l.dp(9),
-                      vertical: l.dp(2),
+                      horizontal: l.dp(10),
+                      vertical: l.dp(3),
                     ),
                     decoration: BoxDecoration(
                       color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(l.dp(8)),
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.25),
+                        color: colors.accent.withValues(alpha: 0.30),
                         width: l.dp(1),
                       ),
                     ),
+
                     child: Text(
                       'On Home',
                       maxLines: 1,

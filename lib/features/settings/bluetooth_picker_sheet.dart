@@ -69,8 +69,9 @@ class _BluetoothPickerDialogState extends State<_BluetoothPickerDialog> {
         radius: 24,
         color: colors.surface,
         borderColor: colors.borderStrong,
-        borderWidth: 1.25,
+        borderWidth: 1.0,
         padding: EdgeInsets.all(l.dp(20)),
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

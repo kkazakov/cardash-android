@@ -81,9 +81,11 @@ class SubpageHeader extends StatelessWidget {
               height: l.dp(56),
               fontSize: l.sp(21),
               iconSize: l.dp(24),
-              padding: EdgeInsets.symmetric(horizontal: l.dp(16)),
+              radius: 999,
+              padding: EdgeInsets.symmetric(horizontal: l.dp(20)),
               onTap: onBack,
             ),
+
             SizedBox(width: l.dp(16)),
           ],
           if (center == null)

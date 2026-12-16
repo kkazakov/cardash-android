@@ -160,20 +160,20 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             const _FirstRunLauncherTip(),
             Positioned(
-              top: -230,
-              right: -150,
+              top: -260,
+              right: -160,
               child: IgnorePointer(
                 child: Container(
-                  width: 620,
-                  height: 620,
+                  width: 720,
+                  height: 720,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
                         colors.accent.withValues(
                           alpha: theme.brightness == Brightness.dark
-                              ? 0.085
-                              : 0.05,
+                              ? 0.075
+                              : 0.045,
                         ),
                         colors.accent.withValues(alpha: 0),
                       ],
@@ -182,6 +182,33 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
+            Positioned(
+              bottom: -280,
+              left: -180,
+              child: IgnorePointer(
+                child: Container(
+                  width: 640,
+                  height: 640,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        (theme.brightness == Brightness.dark
+                                ? const Color(0xFF60A5FA)
+                                : colors.accent)
+                            .withValues(
+                              alpha: theme.brightness == Brightness.dark
+                                  ? 0.045
+                                  : 0.03,
+                            ),
+                        colors.accent.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(

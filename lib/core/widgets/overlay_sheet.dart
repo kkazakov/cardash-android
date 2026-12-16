@@ -14,7 +14,7 @@ Future<T?> showHorizonOverlay<T>(
     context: context,
     barrierDismissible: barrierDismissible,
     barrierLabel: 'Close',
-    barrierColor: barrierColor ?? const Color(0xCC04070B),
+    barrierColor: barrierColor ?? const Color(0xD8030407),
     transitionDuration: const Duration(milliseconds: 140),
     pageBuilder: (overlayContext, _, _) => Material(
       type: MaterialType.transparency,

@@ -82,38 +82,49 @@ class CockpitButton extends StatelessWidget {
             end: Alignment.bottomCenter,
             colors: [
               Color.alphaBlend(
-                Colors.white.withValues(alpha: colors.isDark ? 0.12 : 0.10),
+                Colors.white.withValues(alpha: colors.isDark ? 0.18 : 0.14),
                 colors.accent,
               ),
               colors.accent,
+              Color.alphaBlend(
+                Colors.black.withValues(alpha: colors.isDark ? 0.10 : 0.08),
+                colors.accent,
+              ),
             ],
+            stops: const [0, 0.55, 1],
           ),
           borderRadius: BorderRadius.circular(r),
-          border: Border.all(color: stroke, width: l.dp(1.25)),
+          border: Border.all(
+            color: Color.alphaBlend(
+              Colors.white.withValues(alpha: 0.24),
+              stroke,
+            ),
+            width: l.dp(1.0),
+          ),
           boxShadow: [
             BoxShadow(
               color: colors.accent.withValues(
-                alpha: colors.isDark ? 0.18 : 0.16,
+                alpha: colors.isDark ? 0.28 : 0.22,
               ),
-              blurRadius: l.dp(14),
-              spreadRadius: -3,
-              offset: Offset(0, l.dp(4)),
+              blurRadius: l.dp(18),
+              spreadRadius: -4,
+              offset: Offset(0, l.dp(6)),
             ),
           ],
         );
       case CockpitButtonVariant.raised:
-        decoration = colors.raisedSurface(radius: r, borderWidth: l.dp(1.25));
+        decoration = colors.raisedSurface(radius: r, borderWidth: l.dp(1.0));
       case CockpitButtonVariant.danger:
         decoration = BoxDecoration(
           color: fill,
           borderRadius: BorderRadius.circular(r),
-          border: Border.all(color: stroke, width: l.dp(1.25)),
+          border: Border.all(color: stroke, width: l.dp(1.0)),
         );
       case CockpitButtonVariant.ghost:
         decoration = BoxDecoration(
           color: fill,
           borderRadius: BorderRadius.circular(r),
-          border: Border.all(color: stroke, width: l.dp(1.25)),
+          border: Border.all(color: stroke, width: l.dp(1.0)),
         );
     }
 

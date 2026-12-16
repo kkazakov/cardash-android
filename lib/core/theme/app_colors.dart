@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'accent_choice.dart';
 
-/// CarDash Mica design tokens: Basalt dark and Mist light.
+/// CarDash Obsidian (dark) & Ceramic (light) design tokens.
 ///
-/// The palette is deliberately cool and low-chroma so live readings, active
-/// controls and app shortcuts carry the color instead of the chrome.
+/// Neutral graphite and porcelain architectural surfaces keep the chrome crisp
+/// and glare-free while precision accent signals and tonal shortcut plates
+/// carry visual hierarchy.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -49,48 +50,53 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color shadow;
 
   static const dark = AppColors(
-    canvas: Color(0xFF06090F),
-    canvasDeep: Color(0xFF03060A),
-    surface: Color(0xFF0E141D),
-    surfaceStrong: Color(0xFF141C28),
-    surfaceLayer: Color(0xFF1B2534),
-    border: Color(0xFF192331),
-    borderStrong: Color(0xFF273548),
-    borderBright: Color(0xFF4A617C),
-    ink: Color(0xFFF4F8FC),
-    inkMuted: Color(0xFFA8B7C9),
-    inkDim: Color(0xFF7C8FA6),
-    accent: Color(0xFF64EBC0),
-    accentInk: Color(0xFF032019),
-    accentSoft: Color(0xFF0E3A2F),
-    danger: Color(0xFFFF7A6E),
-    dangerSoft: Color(0x26FF7A6E),
-    warning: Color(0xFFFFD166),
+    canvas: Color(0xFF07080B),
+    canvasDeep: Color(0xFF030406),
+    surface: Color(0xFF101318),
+    surfaceStrong: Color(0xFF171B22),
+    surfaceLayer: Color(0xFF212630),
+    border: Color(0xFF1E232D),
+    borderStrong: Color(0xFF2E3543),
+    borderBright: Color(0xFF4F5A6E),
+    ink: Color(0xFFF6F8FB),
+    inkMuted: Color(0xFFA0A9B8),
+    inkDim: Color(0xFF6B7484),
+    accent: Color(0xFF38E5B8),
+    accentInk: Color(0xFF041C16),
+    accentSoft: Color(0xFF0F2D27),
+    danger: Color(0xFFFF6B6B),
+    dangerSoft: Color(0x26FF6B6B),
+    warning: Color(0xFFFBBF24),
     shadow: Color(0xFF000000),
   );
 
   static const light = AppColors(
-    canvas: Color(0xFFE9EEF5),
-    canvasDeep: Color(0xFFDDE5EF),
+    canvas: Color(0xFFE6EBF3),
+    canvasDeep: Color(0xFFD9E1EC),
     surface: Color(0xFFF4F7FB),
     surfaceStrong: Color(0xFFFFFFFF),
-    surfaceLayer: Color(0xFFE6EDF5),
-    border: Color(0xFFD4DEEA),
-    borderStrong: Color(0xFFB8C6D8),
-    borderBright: Color(0xFF7388A2),
-    ink: Color(0xFF0B1523),
-    inkMuted: Color(0xFF41526A),
-    inkDim: Color(0xFF63758D),
-    accent: Color(0xFF0D7356),
+    surfaceLayer: Color(0xFFE4EBF3),
+    border: Color(0xFFD1DAE7),
+    borderStrong: Color(0xFFB7C4D6),
+    borderBright: Color(0xFF74849B),
+    ink: Color(0xFF0D1117),
+    inkMuted: Color(0xFF465264),
+    inkDim: Color(0xFF6E7B8F),
+    accent: Color(0xFF0B7A5C),
     accentInk: Color(0xFFFFFFFF),
-    accentSoft: Color(0xFFD7EFE7),
-    danger: Color(0xFFB3261E),
-    dangerSoft: Color(0x1FB3261E),
-    warning: Color(0xFFB57700),
-    shadow: Color(0xFF0F1B2D),
+    accentSoft: Color(0xFFD6F1E8),
+    danger: Color(0xFFC62828),
+    dangerSoft: Color(0x1AC62828),
+    warning: Color(0xFFB45E00),
+    shadow: Color(0xFF0B1320),
   );
 
   bool get isDark => canvas.computeLuminance() < 0.35;
+
+  /// Top-edge specular sheen used on elevated architectural panels.
+  Color get topHighlight => isDark
+      ? Colors.white.withValues(alpha: 0.11)
+      : Colors.white.withValues(alpha: 0.92);
 
   static AppColors lightFor(AccentChoice accent) {
     return light.copyWith(
@@ -104,15 +110,15 @@ class AppColors extends ThemeExtension<AppColors> {
     final tint = accent.darkAccent;
     return dark.copyWith(
       // A faint accent lift in the backdrop keeps each accent present without
-      // staining readings, tiles or secondary copy.
-      canvas: Color.alphaBlend(tint.withValues(alpha: 0.035), dark.canvas),
+      // tinting neutral graphite panels or secondary typography.
+      canvas: Color.alphaBlend(tint.withValues(alpha: 0.022), dark.canvas),
       canvasDeep: Color.alphaBlend(
-        tint.withValues(alpha: 0.025),
+        tint.withValues(alpha: 0.015),
         dark.canvasDeep,
       ),
-      surface: Color.alphaBlend(tint.withValues(alpha: 0.02), dark.surface),
+      surface: Color.alphaBlend(tint.withValues(alpha: 0.012), dark.surface),
       surfaceStrong: Color.alphaBlend(
-        tint.withValues(alpha: 0.018),
+        tint.withValues(alpha: 0.010),
         dark.surfaceStrong,
       ),
       accent: accent.darkAccent,
@@ -121,25 +127,47 @@ class AppColors extends ThemeExtension<AppColors> {
     );
   }
 
-  /// Passive instrument surface: one quiet fill and a hairline edge.
+  /// Passive instrument plinth: satin vertical depth and a 1 dp machined edge.
   BoxDecoration flatSurface({
     required double radius,
-    double borderWidth = 1.25,
+    double borderWidth = 1.0,
     Color? fill,
     Color? stroke,
   }) {
+    final base = fill ?? surface;
+    final top = isDark
+        ? Color.alphaBlend(Colors.white.withValues(alpha: 0.026), base)
+        : Color.alphaBlend(Colors.white.withValues(alpha: 0.72), base);
+    final bottom = isDark
+        ? Color.alphaBlend(Colors.black.withValues(alpha: 0.14), base)
+        : Color.alphaBlend(canvasDeep.withValues(alpha: 0.18), base);
     return BoxDecoration(
-      color: fill ?? surface,
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [top, base, bottom],
+        stops: const [0, 0.35, 1],
+      ),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: stroke ?? border, width: borderWidth),
+      boxShadow: isDark
+          ? null
+          : [
+              BoxShadow(
+                color: shadow.withValues(alpha: 0.032),
+                blurRadius: 12,
+                offset: const Offset(0, 3),
+              ),
+            ],
     );
   }
 
-  /// Touch surface: a soft diagonal mica sheen, a crisp hairline and a short
-  /// grounding shadow. [glow] adds a restrained halo for the selected state.
+  /// Interactive touch surface: crisp top-lit anodized gradient, sharp 1 dp
+  /// edge and a grounded contact + ambient shadow. [glow] adds a focused halo
+  /// when selected or active.
   BoxDecoration raisedSurface({
     required double radius,
-    double borderWidth = 1.25,
+    double borderWidth = 1.0,
     Color? fill,
     Color? stroke,
     bool shadowed = true,
@@ -147,32 +175,40 @@ class AppColors extends ThemeExtension<AppColors> {
   }) {
     final base = fill ?? surfaceStrong;
     final top = isDark
-        ? Color.alphaBlend(Colors.white.withValues(alpha: 0.055), base)
-        : Color.alphaBlend(Colors.white.withValues(alpha: 0.65), base);
+        ? Color.alphaBlend(Colors.white.withValues(alpha: 0.075), base)
+        : Color.alphaBlend(Colors.white.withValues(alpha: 0.85), base);
+    final mid = base;
     final bottom = isDark
-        ? Color.alphaBlend(Colors.black.withValues(alpha: 0.16), base)
-        : Color.alphaBlend(canvasDeep.withValues(alpha: 0.24), base);
+        ? Color.alphaBlend(Colors.black.withValues(alpha: 0.24), base)
+        : Color.alphaBlend(canvasDeep.withValues(alpha: 0.28), base);
     return BoxDecoration(
       gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [top, base, bottom],
-        stops: const [0, 0.52, 1],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [top, mid, bottom],
+        stops: const [0, 0.32, 1],
       ),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: stroke ?? borderStrong, width: borderWidth),
       boxShadow: [
-        if (shadowed)
+        if (shadowed) ...[
           BoxShadow(
-            color: shadow.withValues(alpha: isDark ? 0.34 : 0.065),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: shadow.withValues(alpha: isDark ? 0.42 : 0.055),
+            blurRadius: isDark ? 20 : 18,
+            offset: const Offset(0, 8),
+            spreadRadius: isDark ? -4 : -2,
           ),
+          BoxShadow(
+            color: shadow.withValues(alpha: isDark ? 0.28 : 0.045),
+            blurRadius: 4,
+            offset: const Offset(0, 1.5),
+          ),
+        ],
         if (glow != null)
           BoxShadow(
-            color: glow.withValues(alpha: isDark ? 0.22 : 0.14),
-            blurRadius: 18,
-            spreadRadius: -3,
+            color: glow.withValues(alpha: isDark ? 0.26 : 0.16),
+            blurRadius: 22,
+            spreadRadius: -4,
           ),
       ],
     );
@@ -253,14 +289,15 @@ extension AppColorsContext on BuildContext {
 
 /// Full-bleed dashboard background used by every screen.
 BoxDecoration homeBackground(AppColors colors, Brightness brightness) {
-  final top = brightness == Brightness.dark
-      ? Color.alphaBlend(colors.accent.withValues(alpha: 0.022), colors.canvas)
-      : colors.canvas;
+  final isDark = brightness == Brightness.dark;
+  final top = isDark
+      ? Color.alphaBlend(Colors.white.withValues(alpha: 0.025), colors.canvas)
+      : Color.alphaBlend(Colors.white.withValues(alpha: 0.35), colors.canvas);
   return BoxDecoration(
     gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      stops: const [0, 0.48, 1],
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      stops: const [0, 0.45, 1],
       colors: [top, colors.canvas, colors.canvasDeep],
     ),
   );

@@ -170,9 +170,9 @@ class _DigitButton extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: colors.raisedSurface(
-          radius: l.dp(14),
-          borderWidth: l.dp(1.25),
-          shadowed: false,
+          radius: l.dp(16),
+          borderWidth: l.dp(1.0),
+          shadowed: true,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -213,11 +213,21 @@ class _BackspaceButton extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: colors.accentSoft,
-          borderRadius: BorderRadius.circular(l.dp(14)),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(
+                colors.accent.withValues(alpha: colors.isDark ? 0.22 : 0.14),
+                colors.accentSoft,
+              ),
+              colors.accentSoft,
+            ],
+          ),
+          borderRadius: BorderRadius.circular(l.dp(16)),
           border: Border.all(
-            color: colors.accent.withValues(alpha: 0.22),
-            width: l.dp(1.25),
+            color: colors.accent.withValues(alpha: colors.isDark ? 0.32 : 0.24),
+            width: l.dp(1.0),
           ),
         ),
         child: Icon(

@@ -1,14 +1,14 @@
 # CarDash implementation plan
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 ## 1. Current product
 
-CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car tablet. The **Mica** redesign keeps the Horizon cockpit geometry and restyles every screen with cool Basalt (dark) and Mist (light) palettes, hairline outlines, tighter radii, quieter typography, tonal shortcut plates and a denser compact tier:
+CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car tablet. The **Obsidian & Ceramic** visual refresh evolves the Mica cockpit with neutral graphite (Obsidian dark) and architectural porcelain (Ceramic light) surfaces, `1 dp` machined hairlines, top-edge specular rims on raised surfaces, capsule utility chrome, a 16-segment OBD-II throttle meter, and category-coded Settings Hub tiles while preserving the proven cockpit layout and `1.12×` typography:
 
-- **Home cockpit**: one page, no app bar, no dock, no pages. Full-width top bar with an `82 sp` clock, date + temperature tag, Wi-Fi/battery status pill and a standalone **Settings** button (with yellow update badge). Left instrument column: clean **Speed Pod** (`100 sp` readout with source pill and optional OBD-II throttle bar; no gauge arc or GPS caption) and **Media Deck** (tonal cover tile, now-playing title/artist, previous/play-pause/next, volume fader with `−`/`+`, mute toggle, diagnostics long-press, fixed-volume banner and unconfirmed `%?`). Right **Launch Deck**: adaptive `2×2`, `2×3` pilot, `3×3` mini, `4×3` vertical or `4×4` dense tiles for up to 16 buttons including All apps; fixed slots use tonal icon plates.
-- **Shared subpage shell**: `SubpageHeader` places a raised `Back` button beside the title/subtitle with a centered optional search slot and slim top-right **StatusRibbon** (time, optional speed and temperature); the body spans the full content width below (no left rail).
-- **Settings Hub**: five raised tiles with tonal icon plates and low-opacity glyph watermarks — General, Media, Car data, Security, Updates. Each opens a dedicated panel:
+- **Home cockpit**: one page, no app bar, no dock, no pages. Full-width top bar with an `84 sp` clock, subtle vertical date divider + capsule temperature tag, capsule Wi-Fi/battery status pill and a standalone **Settings** capsule button (with accent icon badge and yellow update dot). Left instrument column: clean **Speed Pod** (`100 sp` readout with subtle ambient top glow, glowing source pill and optional 16-segment OBD-II throttle bar; no gauge arc or GPS caption) and **Media Deck** (radial-lit cover tile, live playback indicator dot, now-playing title/artist, sculpted circular previous/play-pause/next, `10 dp` volume fader with circular `−`/`+`, mute toggle, diagnostics long-press, fixed-volume banner and unconfirmed `%?`). Right **Launch Deck**: adaptive `2×2`, `2×3` pilot, `3×3` mini, `4×3` vertical or `4×4` dense top-lit tiles with specular rims and subtle category top-wash for up to 16 buttons including All apps; fixed slots use bordered tonal squircle icon plates.
+- **Shared subpage shell**: `SubpageHeader` places a raised capsule `Back` button beside the title/subtitle with a centered optional pill search slot and pill top-right **StatusRibbon** (time, optional speed and temperature); the body spans the full content width below (no left rail).
+- **Settings Hub**: five raised tiles with distinct category tones (General accent, Media violet, Car data sky, Security rose, Updates amber), subtle corner glow and low-opacity glyph watermarks. Each opens a dedicated panel:
   - **General**: Light/Dark/Auto theme cards + Auto schedule pills, accent color circles, keep-awake switch, battery switch, Home-buttons editor, default-home role.
   - **Media**: notification access state, grant/open action, active media-session readout.
   - **Car data**: OBD-II adapter panel with full-screen paired-device picker, speed switch + preview + OBD-II/GPS source, temperature switch + preview + OBD-II/Weather source.
@@ -24,8 +24,8 @@ CarDash is a Flutter/Dart Android **home-screen launcher** for a landscape car t
 
 | Area | Choice |
 |---|---|
-| Design system | **Mica**: Basalt dark / Mist light; Manrope 700 titles with 800 readings; Mint default accent plus Sky/Amber/Rose/Violet/Teal; `LayoutScale` tiers 1.0 / 0.92 / 0.82 for 1280×800, 1280×720, 1024×600 with a 1.12 interface text scale and 18 sp caption floor. |
-| Surface & shape | Flat passive panels with 1.25 dp hairline edges; raised touch surfaces get a soft diagonal mica sheen, 14–24 dp radii, short grounding shadow and optional accent glow; accent is reserved for active/selected states and fixed shortcut plates carry tonal colors. |
+| Design system | **Obsidian & Ceramic**: neutral graphite dark / architectural porcelain light; Manrope 700 titles with 800 readings; Mint default accent plus Sky/Amber/Rose/Violet/Teal; `LayoutScale` tiers 1.0 / 0.92 / 0.82 for 1280×800, 1280×720, 1024×600 with a 1.12 interface text scale and 18 sp caption floor. |
+| Surface & shape | Passive plinths with satin vertical depth and `1 dp` machined hairlines; raised touch surfaces get a top-lit anodized gradient, `1 dp` specular top rim, grounded contact+ambient shadow and optional accent glow; capsule (`999`) geometry for utility pills/Back/search, `16–24 dp` architectural radii for tiles/panels/overlays. |
 | Touch & text floors | Base sizes: switches 104×58 dp, action buttons 50–66 dp, settings rows ≥84 dp; larger `1.12×` interface typography; compact text never below 18 sp. |
 | Home layout | Fixed left instrument column `492 dp` (464 / 404 scaled); adaptive launch deck fills remaining width; partial rows remain bottom-anchored; labels live inside tiles. |
 | Home buttons | `SlotType` has exactly Navigation, Music and Radio app slots + pinned apps + always-last All apps; cap 16 total. |
@@ -96,6 +96,8 @@ android/app/src/main/kotlin/com/wasp/cardash_launcher/
 | M28 | Subpage header Back button replaces the left rail; pinned-menu actions fixed and regression-tested | Done |
 | M29 | Merge the Mica redesign into `main` and publish CarDash 1.3.0 | Done |
 | M30 | CarDash 1.3.1 readability pass: 1.12× interface text scale with an 18 sp caption floor; fit adjustments for Car data header and Accent selector; refreshed screenshots | Done |
+| M31 | Sleek modern Obsidian & Ceramic visual refresh (`ui-sleek-modern` branch): neutral graphite/porcelain tokens, top-lit specular rims, capsule utility chrome, 16-segment throttle meter, category-coded Settings Hub tiles, refreshed screenshot set | Done |
+
 
 ## 5. Verification checklist
 

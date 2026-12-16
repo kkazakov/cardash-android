@@ -35,10 +35,10 @@ class StatusCluster extends StatelessWidget {
       children: [
         Container(
           height: buttonHeight,
-          padding: EdgeInsets.symmetric(horizontal: l.dp(20)),
+          padding: EdgeInsets.symmetric(horizontal: l.dp(22)),
           decoration: colors.flatSurface(
-            radius: l.dp(16),
-            borderWidth: l.dp(1.25),
+            radius: 999,
+            borderWidth: l.dp(1.0),
             stroke: colors.borderStrong,
           ),
           child: Row(
@@ -104,29 +104,38 @@ class StatusCluster extends StatelessWidget {
               children: [
                 Container(
                   height: buttonHeight,
-                  padding: EdgeInsets.fromLTRB(l.dp(18), 0, l.dp(22), 0),
+                  padding: EdgeInsets.fromLTRB(l.dp(20), 0, l.dp(24), 0),
                   decoration: colors.raisedSurface(
-                    radius: l.dp(16),
-                    borderWidth: l.dp(1.25),
+                    radius: 999,
+                    borderWidth: l.dp(1.0),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      AppIcon(
-                        'assets/icons/settings.svg',
-                        size: l.dp(28),
-                        color: colors.accent,
+                      Container(
+                        width: l.dp(36),
+                        height: l.dp(36),
+                        decoration: BoxDecoration(
+                          color: colors.accentSoft,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: AppIcon(
+                          'assets/icons/settings.svg',
+                          size: l.dp(20),
+                          color: colors.accent,
+                        ),
                       ),
-                      SizedBox(width: l.dp(10)),
+                      SizedBox(width: l.dp(11)),
                       Text(
                         'Settings',
                         style: TextStyle(
                           fontFamily: 'Manrope',
-                          fontSize: l.sp(26),
+                          fontSize: l.sp(25),
                           fontWeight: FontWeight.w700,
                           fontVariations: const [FontVariation('wght', 700)],
                           height: 1,
-                          letterSpacing: l.sp(-0.2),
+                          letterSpacing: l.sp(-0.3),
                           color: colors.ink,
                         ),
                       ),
@@ -135,8 +144,8 @@ class StatusCluster extends StatelessWidget {
                 ),
                 if (showUpdateAvailable)
                   Positioned(
-                    top: l.dp(-2),
-                    right: l.dp(-2),
+                    top: l.dp(2),
+                    right: l.dp(6),
                     child: Container(
                       key: const Key('settings-update-dot'),
                       width: l.dp(16),

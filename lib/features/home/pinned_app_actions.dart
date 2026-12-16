@@ -54,7 +54,7 @@ class _PinnedAppMenu extends StatelessWidget {
       radius: 24,
       color: colors.surface,
       borderColor: colors.borderStrong,
-      borderWidth: 1.25,
+      borderWidth: 1.0,
       padding: EdgeInsets.all(l.dp(20)),
       child: Stack(
         children: [
@@ -249,7 +249,7 @@ class _RenameDialogState extends State<_RenameDialog> {
           radius: 22,
           color: colors.surface,
           borderColor: colors.borderStrong,
-          borderWidth: 1.25,
+          borderWidth: 1.0,
           padding: EdgeInsets.all(l.dp(22)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -355,7 +355,7 @@ class _PinnedIconPicker extends StatelessWidget {
       radius: 24,
       color: colors.surface,
       borderColor: colors.borderStrong,
-      borderWidth: 1.25,
+      borderWidth: 1.0,
       padding: EdgeInsets.all(l.dp(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

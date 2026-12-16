@@ -48,13 +48,28 @@ class MediaSettingsScreen extends StatelessWidget {
                     width: l.dp(64),
                     height: l.dp(64),
                     decoration: BoxDecoration(
-                      color: colors.accentSoft,
-                      borderRadius: BorderRadius.circular(l.dp(16)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.alphaBlend(
+                            colors.accent.withValues(
+                              alpha: colors.isDark ? 0.22 : 0.14,
+                            ),
+                            colors.accentSoft,
+                          ),
+                          colors.accentSoft,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(l.dp(18)),
                       border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.18),
-                        width: l.dp(1.25),
+                        color: colors.accent.withValues(
+                          alpha: colors.isDark ? 0.30 : 0.22,
+                        ),
+                        width: l.dp(1.0),
                       ),
                     ),
+
                     alignment: Alignment.center,
                     child: AppIcon(
                       'assets/icons/music.svg',
@@ -97,19 +112,20 @@ class MediaSettingsScreen extends StatelessWidget {
                   SizedBox(width: l.dp(12)),
                   Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: l.dp(13),
+                      horizontal: l.dp(15),
                       vertical: l.dp(7),
                     ),
                     decoration: BoxDecoration(
                       color: granted ? colors.accentSoft : colors.surfaceLayer,
-                      borderRadius: BorderRadius.circular(l.dp(10)),
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
                         color: granted
-                            ? colors.accent.withValues(alpha: 0.24)
-                            : colors.border,
-                        width: l.dp(1.25),
+                            ? colors.accent.withValues(alpha: 0.30)
+                            : colors.borderStrong,
+                        width: l.dp(1.0),
                       ),
                     ),
+
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

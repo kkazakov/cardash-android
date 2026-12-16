@@ -1,27 +1,27 @@
-# CarDash Mica — Applied UI Design Reference
+# CarDash Obsidian & Ceramic — Applied UI Design Reference
 
-> **Status:** applied on `main` (merged from `ui-redesign-ds`); CarDash 1.3.1 adds the larger `1.12×` interface type scale and 18 sp caption floor. This document describes the implemented CarDash interface; it replaces the earlier Horizon planning draft. Jellyfin is not part of CarDash and is absent from the code, settings, permissions and navigation. Older mockups in `docs/redesign/` are planning history only; current screenshots live in `docs/screenshots/`.
+> **Status:** applied on `ui-sleek-modern` (evolved from Mica 1.3.1); retains the `1.12×` interface type scale, 18 sp caption floor, and full-width subpage layout. This document describes the implemented CarDash interface. Jellyfin is not part of CarDash and is absent from the code, settings, permissions and navigation. Older mockups in `docs/redesign/` are planning history only; current screenshots live in `docs/screenshots/`.
 >
 > **Target:** 10-inch landscape car tablet (`1280×800`), scaling cleanly to `1280×720` and `1024×600`.
 
 ---
 
-## 1. Design Direction — "Mica"
+## 1. Design Direction — "Obsidian & Ceramic"
 
-CarDash keeps the Horizon cockpit architecture — one Home canvas, an instrument column on the left, an adaptive Launch Deck on the right, and a shared subpage shell — and restyles every surface with the **Mica** system:
+CarDash keeps the cockpit architecture — one Home canvas, an instrument column on the left, an adaptive Launch Deck on the right, and a shared subpage shell — and upgrades every surface to the sleek modern **Obsidian & Ceramic** visual system:
 
-1. **Calm cockpit chrome.** Cool low-chroma Basalt (dark) and Mist (light) surfaces let live readings, selected controls and tonal shortcut plates carry the color.
-2. **Flat instruments, raised touch surfaces.** Passive panels stay flat with a hairline edge. Only tappable or selected surfaces get a soft diagonal mica sheen, a short grounding shadow and, when selected, a restrained accent glow.
-3. **One compact grammar for a 10-inch dashboard.** 14–24 dp radii, 1.25 dp hairlines, Manrope 700 titles / 800 readings, a `1.12×` interface text scale with an 18 sp caption floor, and a dedicated `0.82` compact tier.
-4. **Fixed positions, simpler readings.** The cockpit layout never moves. The Speed Pod is a clean digital readout (no gauge arc/ellipse, no redundant GPS caption), and launch-tile labels shrink to fit instead of truncating with `…`.
+1. **Neutral graphite & porcelain chrome.** Neutral Obsidian dark (`#07080B` canvas, `#101318` plinths, `#171B22` raised touch surfaces) and Ceramic light (`#E6EBF3` canvas, `#F4F7FB` plinths, `#FFFFFF` raised surfaces) remove muddy navy haze so live readings, active signals and tonal shortcut plates pop with clarity.
+2. **Machined edges & top-lit depth.** Passive plinths carry subtle vertical satin depth and `1 dp` hairlines. Raised interactive tiles add a top-lit anodized vertical gradient, a `1 dp` top-edge specular highlight rim, and grounded contact + ambient shadows.
+3. **Capsule utility chrome + architectural tiles.** Top-bar status pills, Settings button, Back buttons, search fields, StatusRibbon and status badges use full capsule (`999`) geometry, contrasting cleanly against `16–24 dp` architectural tiles, panels and overlays.
+4. **Precision cockpit details.** The Speed Pod gains a soft top ambient glow behind live speed and a 16-segment OBD-II throttle meter; Media Deck gains a radial-lit cover tile, live playback status dot, sculpted circular transport keys and `10 dp` volume track; Settings Hub tiles are color-coded by category for instant peripheral recognition.
 
 ### Visual identity
 
-- **Themes:** **Basalt dark** (`#06090F` canvas, `#0E141D` panels, `#141C28` raised surfaces) and **Mist light** (`#E9EEF5` canvas, `#F4F7FB` panels, `#FFFFFF` raised surfaces).
-- **Accent:** **Mint** by default, with six persisted choices: Mint (`green` key), Sky, Amber, Rose, Violet, Teal. Accent is reserved for active/selected controls, live readings and states.
-- **Tonal shortcut plates:** Navigation uses Sky, Music uses the active accent, Radio uses Amber, All apps uses Violet; pinned apps use their real icon on a neutral plate. Tints stay quiet (`~16%` dark / `~12%` light over `surfaceLayer`).
+- **Themes:** **Obsidian dark** (`#07080B` canvas, `#101318` panels, `#171B22` raised surfaces) and **Ceramic light** (`#E6EBF3` canvas, `#F4F7FB` panels, `#FFFFFF` raised surfaces).
+- **Accent:** **Mint** (`#38E5B8` dark / `#0B7A5C` light) by default, with six persisted choices: Mint (`green` key), Sky, Amber, Rose, Violet, Teal. Accent is reserved for active/selected controls, live readings and states.
+- **Tonal shortcut plates:** Navigation uses Sky, Music uses the active accent, Radio uses Amber, All apps uses Violet; Settings Hub uses General (accent), Media (violet), Car data (sky), Security (rose), Updates (amber). Tints use bordered squircle plates (`28%` radius) with subtle top-wash gradients.
 - **Typography:** bundled **Manrope** with variable weights; w700 titles and w800 readings, w500–w600 metadata, tabular figures on live numbers.
-- **Shape & depth:** `14 dp` controls/inputs, `16–22 dp` tiles and cards, `20 dp` panels, `24 dp` overlays and lock plinth. Hairline strokes are `1.25 dp`; selected outlines are `1.5 dp`. No blur layers, no 2.5 dp outlines, no 30 dp panel radii.
+- **Shape & depth:** `999` capsule radii on utility/status/Back/search chrome; `14–16 dp` buttons and segmented trays, `16–22 dp` tiles and cards, `22 dp` Home instrument pods, `24 dp` overlays and lock plinth. Hairline strokes are `1.0 dp`; selected outlines are `1.5 dp`. No blur layers, no 2.5 dp outlines, no 30 dp panel radii.
 - **Motion:** short implicit transitions (`140–200 ms`) for fades, switches, segmented selection and press scale. No continuous decorative animation; the Music equalizer runs only while another app is actively playing.
 
 ---

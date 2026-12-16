@@ -4,7 +4,7 @@ import 'accent_choice.dart';
 import 'app_colors.dart';
 import 'layout_scale.dart';
 
-/// Material 3 theme built from the CarDash Mica token set.
+/// Material 3 theme built from the CarDash Obsidian & Ceramic token set.
 class AppTheme {
   const AppTheme._();
 
@@ -41,7 +41,7 @@ class AppTheme {
 
     final inputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide(color: colors.borderStrong, width: 1.25),
+      borderSide: BorderSide(color: colors.borderStrong, width: 1.0),
     );
 
     return ThemeData(
@@ -56,11 +56,16 @@ class AppTheme {
       dividerTheme: DividerThemeData(color: colors.border, thickness: 1),
       sliderTheme: SliderThemeData(
         activeTrackColor: colors.accent,
-        inactiveTrackColor: colors.borderStrong,
-        thumbColor: colors.accent,
-        overlayColor: colors.accent.withValues(alpha: 0.14),
-        trackHeight: 8,
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
+        inactiveTrackColor: colors.surfaceLayer,
+        thumbColor: colors.isDark ? colors.ink : colors.accent,
+
+        overlayColor: colors.accent.withValues(alpha: 0.16),
+        trackHeight: 10,
+        thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: 12,
+          elevation: 2,
+          pressedElevation: 4,
+        ),
         overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),
         trackShape: const RoundedRectSliderTrackShape(),
         tickMarkShape: SliderTickMarkShape.noTickMark,
@@ -68,6 +73,7 @@ class AppTheme {
         disabledInactiveTrackColor: colors.border,
         disabledThumbColor: colors.inkDim,
       ),
+
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colors.surfaceStrong,
